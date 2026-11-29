@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f172a">
+    <title>دوامي | سجل الحضور والانصراف</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        /* تحسين شريط التمرير الأفقي للتقويم على الموبايل */
+        .calendar-scroll::-webkit-scrollbar {
+            height: 8px;
+        }
+        .calendar-scroll::-webkit-scrollbar-track {
+            background: rgba(148, 163, 184, 0.15);
+            border-radius: 999px;
+        }
+        .calendar-scroll::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 999px;
+        }
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            filter: invert(0.5);
+        }
+        .dark input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.85);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-28 transition-colors duration-200">
+
+    <!-- الشريط العلوي -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-3 shadow-sm">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-md font-black text-lg">
+                    ⏱
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg leading-tight text-slate-900 dark:text-white">دوامي | الحضور والانصراف</h1>
+                    <div id="saveStatusBadge" class="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                        <span>محفوظ تلقائياً على جهازك</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="toggleDarkMode()" title="تبديل المظهر" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-700 transition text-base">
+                    <span id="themeIcon">🌙</span>
+                </button>
+                <button onclick="openSettingsModal()" title="الإعدادات" class="px-3 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-xs font-extrabold">
+                    <span>⚙️</span>
+                    <span class="hidden sm:inline">الإعدادات</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-5xl mx-auto px-3 sm:px-5 pt-4 space-y-4">
+
+        <!-- شريط اختيار الشهر -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 shadow-sm border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <button onclick="changeMonth(-1)" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center font-extrabold text-slate-700 dark:text-slate-200 transition">
+                ❯
+            </button>
+            <div class="text-center">
+                <h2 id="currentMonthTitle" class="font-black text-lg text-slate-900 dark:text-white">نوفمبر 2026</h2>
+                <p id="monthRuleSummary" class="text-xs text-slate-500 dark:text-slate-400 font-semibold">8 ساعات يومياً • الجمعة أجازة • سبت عمل وسبت أجازة</p>
+            </div>
+            <button onclick="changeMonth(1)" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center font-extrabold text-slate-700 dark:text-slate-200 transition">
+                ❮
+            </button>
+        </div>
+
+        <!-- بطاقة الإشعار الذكي (الزيادة أو الإنذار بالعجز) -->
+        <div id="statusAlertCard" class="rounded-2xl p-4 shadow-md border transition-all duration-300"></div>
+
+        <!-- تحذير الحد الأقصى لساعات الشهر -->
+        <div id="capAlertCard" class="hidden rounded-2xl p-3.5 shadow-sm border text-xs sm:text-sm font-bold"></div>
+
+        <!-- بطاقة تسجيل اليوم السريع -->
+        <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-4 sm:p-5 shadow-xl border border-slate-700/70">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/20 text-blue-300 border border-blue-400/30 mb-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-ping"></span>
+                        تسجيل اليوم السريع
+                    </span>
+                    <h3 id="todayDateLabel" class="font-extrabold text-base sm:text-lg text-white">الخميس، 19 نوفمبر 2026</h3>
+                </div>
+                <div class="text-left">
+                    <div id="liveClock" class="font-mono font-black text-xl sm:text-2xl text-blue-300 tracking-wider">--:--</div>
+                    <div id="todayDayTypeBadge" class="text-xs text-slate-300 font-bold">يوم عمل (8 ساعات)</div>
+                </div>
+            </div>
+
+            <!-- مربعات وقت الحضور والانصراف لليوم -->
+            <div class="grid grid-cols-2 gap-3 my-3">
+                <div class="bg-white/10 rounded-2xl p-3 border border-white/10">
+                    <div class="text-xs text-slate-300 mb-0.5">وقت الحضور اليوم</div>
+                    <div id="todayInDisplay" class="font-black text-lg sm:text-xl text-emerald-300">--:--</div>
+                </div>
+                <div class="bg-white/10 rounded-2xl p-3 border border-white/10">
+                    <div class="text-xs text-slate-300 mb-0.5">وقت الانصراف اليوم</div>
+                    <div id="todayOutDisplay" class="font-black text-lg sm:text-xl text-rose-300">--:--</div>
+                </div>
+            </div>
+
+            <!-- شريط حساب الـ 8 ساعات المتوقعة -->
+            <div class="bg-black/30 rounded-xl px-3.5 py-2 mb-3.5 text-xs text-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <span id="todayElapsedText">لم يتم تسجيل الحضور بعد</span>
+                <span id="todayExpectedOutText" class="font-extrabold text-amber-300"></span>
+            </div>
+
+            <!-- أزرار البصمة الكبيرة -->
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="quickCheckIn()" class="py-3.5 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-white font-extrabold text-sm shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition">
+                    <span>🟢</span>
+                    <span>تسجيل حضور الآن</span>
+                </button>
+                <button onclick="quickCheckOut()" class="py-3.5 px-3 rounded-2xl bg-rose-500 hover:bg-rose-600 active:scale-[0.98] text-white font-extrabold text-sm shadow-lg shadow-rose-600/30 flex items-center justify-center gap-2 transition">
+                    <span>🔴</span>
+                    <span>تسجيل انصراف الآن</span>
+                </button>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
+                <button onclick="openEditModal(TODAY_KEY)" class="hover:text-white underline font-bold py-1">
+                    ✏️ تعديل مواعيد اليوم يدوياً أو جعله أجازة
+                </button>
+                <span id="todayDiffPill" class="font-extrabold"></span>
+            </div>
+        </section>
+
+        <!-- شريط التحكم في طريقة العرض (تقويم كبير / قائمة) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div>
+                <h3 class="font-black text-base sm:text-lg text-slate-900 dark:text-white">📅 أيام الشهر (اضغط على أي يوم للتعديل)</h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">اسحب الجدول يميناً ويساراً على الموبايل لرؤية كل أيام الأسبوع بوضوح</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-200/80 dark:bg-slate-800 p-1">
+                <button id="btnViewGrid" onclick="setViewMode('grid')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs transition">
+                    عرض التقويم (شبكة)
+                </button>
+                <button id="btnViewList" onclick="setViewMode('list')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">
+                    عرض القائمة
+                </button>
+            </div>
+        </div>
+
+        <!-- حاوية التقويم الكبير (7 أعمدة من السبت للجمعة) -->
+        <section id="calendarGridWrapper" class="bg-white dark:bg-slate-900 rounded-3xl p-2.5 sm:p-4 shadow-md border border-slate-200 dark:border-slate-800">
+            <div class="overflow-x-auto calendar-scroll pb-2">
+                <!-- عرض أدنى 780px على الموبايل ليظهر كل يوم كمربع كبير ومريح للقراءة -->
+                <div class="min-w-[780px]">
+                    <!-- عناوين أيام الأسبوع -->
+                    <div class="grid grid-cols-7 gap-2 mb-2.5 text-center">
+                        <div class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-black text-xs text-slate-800 dark:text-slate-100 border border-slate-200/70 dark:border-slate-700">السبت</div>
+                        <div class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-black text-xs text-slate-800 dark:text-slate-100 border border-slate-200/70 dark:border-slate-700">الأحد</div>
+                        <div class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-black text-xs text-slate-800 dark:text-slate-100 border border-slate-200/70 dark:border-slate-700">الاثنين</div>
+                        <div class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-black text-xs text-slate-800 dark:text-slate-100 border border-slate-200/70 dark:border-slate-700">الثلاثاء</div>
+                        <div class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-black text-xs text-slate-800 dark:text-slate-100 border border-slate-200/70 dark:border-slate-700">الأربعاء</div>
+                        <div class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-black text-xs text-slate-800 dark:text-slate-100 border border-slate-200/70 dark:border-slate-700">الخميس</div>
+                        <div class="py-2.5 rounded-xl bg-emerald-100/80 dark:bg-emerald-950/70 font-black text-xs text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">الجمعة (أجازة)</div>
+                    </div>
+
+                    <!-- خلايا أيام الشهر -->
+                    <div id="calendarGridContainer" class="grid grid-cols-7 gap-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- حاوية عرض القائمة البديلة (تظهر عند اختيار عرض القائمة) -->
+        <section id="calendarListWrapper" class="hidden space-y-2.5"></section>
+
+        <!-- بطاقة ملخص إجمالي ساعات الشهر -->
+        <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 shadow-md border border-slate-200 dark:border-slate-800">
+            <h3 class="font-black text-base text-slate-900 dark:text-white mb-3">📊 إجمالي وملخص ساعات الشهر</h3>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+                <div class="bg-slate-50 dark:bg-slate-800/80 p-3 rounded-2xl border border-slate-200/60 dark:border-slate-700">
+                    <div class="text-xs text-slate-500 dark:text-slate-400 mb-1">إجمالي الساعات الفعلية</div>
+                    <div id="statTotalWorked" class="font-black text-base text-slate-900 dark:text-white">0 س 0 د</div>
+                </div>
+                <div class="bg-slate-50 dark:bg-slate-800/80 p-3 rounded-2xl border border-slate-200/60 dark:border-slate-700">
+                    <div class="text-xs text-slate-500 dark:text-slate-400 mb-1">المطلوب حتى اليوم المُسجل</div>
+                    <div id="statTargetSoFar" class="font-black text-base text-slate-900 dark:text-white">0 س 0 د</div>
+                </div>
+                <div class="bg-slate-50 dark:bg-slate-800/80 p-3 rounded-2xl border border-slate-200/60 dark:border-slate-700">
+                    <div class="text-xs text-slate-500 dark:text-slate-400 mb-1">تارجت الشهر بالكامل</div>
+                    <div id="statFullMonthTarget" class="font-black text-base text-blue-600 dark:text-blue-400">0 ساعة</div>
+                </div>
+                <div class="bg-slate-50 dark:bg-slate-800/80 p-3 rounded-2xl border border-slate-200/60 dark:border-slate-700">
+                    <div class="text-xs text-slate-500 dark:text-slate-400 mb-1">الحد الأقصى المسموح</div>
+                    <div id="statMaxCap" class="font-black text-base text-amber-600 dark:text-amber-400">184 ساعة</div>
+                </div>
+            </div>
+
+            <!-- شريط التقدم نحو الحد الأقصى للشهر -->
+            <div class="mt-4">
+                <div class="flex justify-between text-xs font-extrabold mb-1.5">
+                    <span class="text-slate-600 dark:text-slate-400">نسبة استهلاك الحد الأقصى للشهر</span>
+                    <span id="capProgressPercent" class="text-slate-800 dark:text-slate-200">0%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="capProgressBar" class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- الشريط السفلي الثابت (يوضح الصافي والتوتال في كل لحظة) -->
+    <div class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-4 py-2.5 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+            <div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 font-bold">صافي رصيد الساعات حتى الآن</div>
+                <div id="bottomNetBalance" class="font-black text-sm sm:text-base text-slate-900 dark:text-white">مظبوط (0 د)</div>
+            </div>
+            <div class="text-left">
+                <div class="text-[11px] text-slate-500 dark:text-slate-400 font-bold">إجمالي ساعات الشهر</div>
+                <div id="bottomTotalHours" class="font-black text-sm text-blue-600 dark:text-blue-400">0 س / 184 س</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل اليوم (Modal) -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                    <span class="text-xs font-extrabold text-blue-600 dark:text-blue-400">تعديل سجل اليوم</span>
+                    <h3 id="editModalTitle" class="font-black text-lg text-slate-900 dark:text-white">الخميس، 19 نوفمبر 2026</h3>
+                </div>
+                <button onclick="closeEditModal()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center">✕</button>
+            </div>
+
+            <form onsubmit="saveDayEdit(event)" class="space-y-4 mt-4">
+                <input type="hidden" id="editDateKey">
+
+                <!-- نوع اليوم -->
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-2">نوع اليوم</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="dayType" value="work" class="peer sr-only" onchange="toggleTimeInputsOpacity()">
+                            <div class="p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-blue-600 peer-checked:bg-blue-50 dark:peer-checked:bg-blue-950/50 text-center transition">
+                                <span class="text-lg block mb-0.5">💼</span>
+                                <span class="font-extrabold text-xs block text-slate-800 dark:text-slate-100">يوم عمل (8 ساعات)</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="dayType" value="off" class="peer sr-only" onchange="toggleTimeInputsOpacity()">
+                            <div class="p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-950/50 text-center transition">
+                                <span class="text-lg block mb-0.5">🏖️</span>
+                                <span class="font-extrabold text-xs block text-slate-800 dark:text-slate-100">أجازة (0 ساعات)</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- مواعيد الحضور والانصراف -->
+                <div id="timeInputsWrapper" class="space-y-3 bg-slate-50 dark:bg-slate-800/70 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1">وقت الحضور</label>
+                            <input type="time" id="editCheckIn" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-extrabold text-sm text-slate-900 dark:text-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1">وقت الانصراف</label>
+                            <input type="time" id="editCheckOut" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-extrabold text-sm text-slate-900 dark:text-white outline-none">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="button" onclick="applyPresetTimes('08:00', '16:00')" class="text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-100">
+                            ضبط قياسي (8 ص - 4 م)
+                        </button>
+                        <button type="button" onclick="clearDayTimes()" class="text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-300">
+                            مسح الوقت
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ملاحظة -->
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1">ملاحظة (اختياري)</label>
+                    <input type="text" id="editNote" placeholder="مثلاً: تأخير، شغل إضافي، سبت أجازة..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white outline-none">
+                </div>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button type="submit" class="flex-1 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-lg transition">
+                        حفظ التعديلات فوراً
+                    </button>
+                    <button type="button" onclick="closeEditModal()" class="px-5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-extrabold text-sm">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة الإعدادات -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <h3 class="font-black text-lg text-slate-900 dark:text-white">⚙️ إعدادات الدوام والنسخ الاحتياطي</h3>
+                <button onclick="closeSettingsModal()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold flex items-center justify-center">✕</button>
+            </div>
+
+            <div class="space-y-4 mt-4">
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1">ساعات العمل اليومية المطلوبة</label>
+                    <input type="number" id="settingDailyHours" min="1" max="24" step="0.5" value="8" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-extrabold text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-1">
+                        الحد الأقصى لساعات الشهر (Cap)
+                        <span class="text-[11px] font-normal text-slate-400 block">ينبهك التطبيق إذا اقتربت أو تخطيت هذا الرقم في الشهر</span>
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="number" id="settingMonthlyCap" min="1" max="400" value="184" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-extrabold text-sm">
+                        <button type="button" onclick="syncCapWithMonthTarget()" class="px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-300 text-xs font-extrabold border border-blue-200 dark:border-blue-800">
+                            مساواة بتارجت الشهر
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="saveSettings()" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-md">
+                    حفظ الإعدادات
+                </button>
+
+                <hr class="border-slate-200 dark:border-slate-800">
+
+                <div>
+                    <h4 class="font-extrabold text-xs text-slate-500 dark:text-slate-400 mb-2">النسخ الاحتياطي للبيانات</h4>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="exportData()" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-extrabold text-xs">
+                            ⬇️ تصدير نسخة
+                        </button>
+                        <label class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-extrabold text-xs text-center cursor-pointer">
+                            ⬆️ استرجاع نسخة
+                            <input type="file" accept=".json" onchange="importData(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-1">
+                    <button onclick="confirmResetMonth()" class="w-full py-2.5 rounded-xl border border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-extrabold hover:bg-rose-50 dark:hover:bg-rose-950/30">
+                        🔄 إعادة ضبط الشهر الحالي للوضع الافتراضي (8 ص - 4 م)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة التأكيد المخصصة -->
+    <div id="customConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 max-w-sm w-full shadow-2xl border border-slate-200 dark:border-slate-800 text-center">
+            <div class="text-3xl mb-2">⚠️</div>
+            <h4 id="confirmTitle" class="font-black text-base text-slate-900 dark:text-white mb-1">تأكيد الإجراء</h4>
+            <p id="confirmMessage" class="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed"></p>
+            <div class="flex gap-2">
+                <button id="confirmYesBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs">نعم، متأكد</button>
+                <button onclick="closeCustomConfirm()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-extrabold text-xs">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- حاوية الإشعارات المنبثقة (Toast) -->
+    <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-11/12 max-w-sm"></div>
+
+    <script>
+        // ==========================================
+        // 1. الإعدادات والثوابت الأساسية
+        // ==========================================
+        const STORAGE_KEY = 'attendance_tracker_v3';
+        const SETTINGS_KEY = 'attendance_settings_v3';
+        const THEME_KEY = 'attendance_theme_v3';
+
+        const ARABIC_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+        const ARABIC_MONTHS = [
+            'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+            'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+        ];
+
+        // اكتشاف تاريخ اليوم من الجهاز مع ضبطه على السياق الحالي
+        const NOW_DATE = new Date();
+        const TODAY_KEY = getLocalDateKey(NOW_DATE);
+
+        let state = {
+            currentYear: NOW_DATE.getFullYear(),
+            currentMonth: NOW_DATE.getMonth(),
+            viewMode: 'grid', // 'grid' = تقويم كبير 7 أعمدة | 'list' = قائمة
+            records: {},
+            settings: {
+                dailyRequiredHours: 8,
+                monthlyCapHours: 184
+            }
+        };
+
+        // ==========================================
+        // 2. دوال مساعدة للتاريخ والوقت
+        // ==========================================
+        function getLocalDateKey(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function parseDateKey(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function timeToMinutes(timeStr) {
+            if (!timeStr || !timeStr.includes(':')) return null;
+            const [h, m] = timeStr.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        function minutesToTime(totalMins) {
+            const normalized = ((totalMins % 1440) + 1440) % 1440;
+            const h = Math.floor(normalized / 60);
+            const m = normalized % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
+        function formatTime12(timeStr) {
+            if (!timeStr) return '--:--';
+            const [hStr, mStr] = timeStr.split(':');
+            let h = parseInt(hStr, 10);
+            const period = h >= 12 ? 'م' : 'ص';
+            h = h % 12 || 12;
+            return `${h}:${mStr} ${period}`;
+        }
+
+        function formatDurationArabic(totalMinutes) {
+            const absMins = Math.abs(Math.round(totalMinutes));
+            const h = Math.floor(absMins / 60);
+            const m = absMins % 60;
+            if (h === 0 && m === 0) return '0 دقيقة';
+            if (h > 0 && m > 0) return `${h} ساعة و ${m} دقيقة`;
+            if (h > 0) return `${h} ساعة`;
+            return `${m} دقيقة`;
+        }
+
+        function formatDurationShort(totalMinutes) {
+            const absMins = Math.abs(Math.round(totalMinutes));
+            const h = Math.floor(absMins / 60);
+            const m = absMins % 60;
+            if (h === 0 && m === 0) return '0 د';
+            if (h > 0 && m > 0) return `${h} س ${m} د`;
+            if (h > 0) return `${h} س`;
+            return `${m} د`;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success'
+                ? 'bg-slate-900 dark:bg-emerald-950 text-white border-emerald-500/40'
+                : 'bg-rose-600 text-white border-rose-400';
+
+            toast.className = `${bgClass} border px-4 py-2.5 rounded-2xl shadow-xl text-xs font-extrabold transition-all duration-300`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            const badge = document.getElementById('saveStatusBadge');
+            if (badge) {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping inline-block"></span><span>تم الحفظ الآن ✓</span>`;
+                setTimeout(() => {
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span><span>محفوظ تلقائياً على جهازك</span>`;
+                }, 2000);
+            }
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        // ==========================================
+        // 3. تهيئة البيانات والحفظ الفوري
+        // ==========================================
+        function loadState() {
+            try {
+                const savedRecords = localStorage.getItem(STORAGE_KEY);
+                const savedSettings = localStorage.getItem(SETTINGS_KEY);
+
+                if (savedSettings) {
+                    state.settings = { ...state.settings, ...JSON.parse(savedSettings) };
+                }
+                if (savedRecords) {
+                    state.records = JSON.parse(savedRecords);
+                }
+            } catch (e) {
+                console.error('Error reading storage:', e);
+                state.records = {};
+            }
+
+            ensureMonthInitialized(state.currentYear, state.currentMonth, false);
+            saveState(false);
+        }
+
+        function saveState(notify = true) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+                if (notify) showToast('تم الحفظ فوراً على جهازك ✓');
+            } catch (e) {
+                console.error('Error saving storage:', e);
+            }
+        }
+
+        /**
+         * تجهيز أيام الشهر تلقائياً:
+         * - الجمعة: أجازة
+         * - السبت: بالتبادل (السبت 1 عمل، السبت 2 أجازة، السبت 3 عمل، السبت 4 أجازة...)
+         * - من أول الشهر حتى أمس: مسجل تلقائياً من 08:00 ص إلى 04:00 م (8 ساعات) لأيام العمل
+         */
+        function ensureMonthInitialized(year, month, forceReset = false) {
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            let saturdayCounter = 0;
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateObj = new Date(year, month, day);
+                const dateKey = getLocalDateKey(dateObj);
+                const dayOfWeek = dateObj.getDay(); // 5 = الجمعة، 6 = السبت
+
+                if (dayOfWeek === 6) {
+                    saturdayCounter++;
+                }
+
+                if (!state.records[dateKey] || forceReset) {
+                    let type = 'work';
+                    let note = '';
+
+                    if (dayOfWeek === 5) {
+                        type = 'off';
+                        note = 'أجازة الجمعة';
+                    } else if (dayOfWeek === 6) {
+                        if (saturdayCounter % 2 === 1) {
+                            type = 'work';
+                            note = `السبت ${saturdayCounter} (عمل)`;
+                        } else {
+                            type = 'off';
+                            note = `السبت ${saturdayCounter} (أجازة)`;
+                        }
+                    }
+
+                    const isPastDay = dateKey < TODAY_KEY;
+                    const checkIn = (type === 'work' && isPastDay) ? '08:00' : '';
+                    const checkOut = (type === 'work' && isPastDay) ? '16:00' : '';
+
+                    state.records[dateKey] = {
+                        date: dateKey,
+                        type,
+                        checkIn,
+                        checkOut,
+                        note
+                    };
+                }
+            }
+        }
+
+        // ==========================================
+        // 4. محرك حساب الساعات والزيادة والعجز
+        // ==========================================
+        function calculateDayStats(rec) {
+            const requiredMins = rec.type === 'work' ? Math.round(state.settings.dailyRequiredHours * 60) : 0;
+            const inMins = timeToMinutes(rec.checkIn);
+            const outMins = timeToMinutes(rec.checkOut);
+
+            let workedMins = 0;
+            let isCompleted = false;
+            let isInProgress = false;
+
+            if (inMins !== null && outMins !== null) {
+                workedMins = outMins >= inMins ? (outMins - inMins) : (1440 - inMins + outMins);
+                isCompleted = true;
+            } else if (inMins !== null && outMins === null && rec.date === TODAY_KEY) {
+                const now = new Date();
+                const nowMins = now.getHours() * 60 + now.getMinutes();
+                workedMins = Math.max(0, nowMins - inMins);
+                isInProgress = true;
+            }
+
+            const diffMins = isCompleted ? (workedMins - requiredMins) : 0;
+
+            return {
+                requiredMins,
+                workedMins,
+                diffMins,
+                isCompleted,
+                isInProgress
+            };
+        }
+
+        function calculateMonthSummary(year, month) {
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            let totalWorkedMins = 0;
+            let completedWorkedMinsOnly = 0;
+            let targetSoFarMins = 0;
+            let fullMonthTargetMins = 0;
+            let fullMonthWorkDays = 0;
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateKey = getLocalDateKey(new Date(year, month, day));
+                const rec = state.records[dateKey];
+                if (!rec) continue;
+
+                const stats = calculateDayStats(rec);
+
+                if (rec.type === 'work') {
+                    fullMonthWorkDays++;
+                    fullMonthTargetMins += stats.requiredMins;
+                }
+
+                if (stats.isCompleted) {
+                    totalWorkedMins += stats.workedMins;
+                    completedWorkedMinsOnly += stats.workedMins;
+                    if (rec.type === 'work') {
+                        targetSoFarMins += stats.requiredMins;
+                    }
+                } else if (stats.isInProgress) {
+                    totalWorkedMins += stats.workedMins;
+                }
+            }
+
+            const netBalanceMins = completedWorkedMinsOnly - targetSoFarMins;
+
+            return {
+                totalWorkedMins,
+                targetSoFarMins,
+                fullMonthTargetMins,
+                fullMonthWorkDays,
+                netBalanceMins
+            };
+        }
+
+        // ==========================================
+        // 5. عرض الواجهة والتقويم الكبير
+        // ==========================================
+        function renderAll() {
+            renderHeaderAndToday();
+            renderAlertsAndSummary();
+            renderCalendarView();
+        }
+
+        function renderHeaderAndToday() {
+            document.getElementById('currentMonthTitle').textContent = `${ARABIC_MONTHS[state.currentMonth]} ${state.currentYear}`;
+
+            const todayObj = parseDateKey(TODAY_KEY);
+            document.getElementById('todayDateLabel').textContent = `${ARABIC_DAYS[todayObj.getDay()]}، ${todayObj.getDate()} ${ARABIC_MONTHS[todayObj.getMonth()]} ${todayObj.getFullYear()}`;
+
+            if (!state.records[TODAY_KEY]) {
+                ensureMonthInitialized(todayObj.getFullYear(), todayObj.getMonth(), false);
+            }
+            const todayRec = state.records[TODAY_KEY];
+            const stats = calculateDayStats(todayRec);
+
+            document.getElementById('todayDayTypeBadge').innerHTML = todayRec.type === 'off'
+                ? `<span class="text-emerald-300">أجازة (0 ساعات مطلوبة)</span>`
+                : `<span>يوم عمل (${state.settings.dailyRequiredHours} ساعات)</span>`;
+
+            document.getElementById('todayInDisplay').textContent = formatTime12(todayRec.checkIn);
+            document.getElementById('todayOutDisplay').textContent = formatTime12(todayRec.checkOut);
+
+            const elapsedEl = document.getElementById('todayElapsedText');
+            const expectedEl = document.getElementById('todayExpectedOutText');
+            const diffPill = document.getElementById('todayDiffPill');
+
+            if (todayRec.checkIn && !todayRec.checkOut) {
+                const inMins = timeToMinutes(todayRec.checkIn);
+                const targetOutMins = inMins + Math.round(state.settings.dailyRequiredHours * 60);
+                elapsedEl.innerHTML = `⏳ شغال حالياً: <strong>${formatDurationArabic(stats.workedMins)}</strong>`;
+                expectedEl.textContent = `تتم الـ ${state.settings.dailyRequiredHours} س الساعة: ${formatTime12(minutesToTime(targetOutMins))}`;
+                diffPill.textContent = '';
+            } else if (todayRec.checkIn && todayRec.checkOut) {
+                elapsedEl.innerHTML = `✅ إجمالي اليوم: <strong>${formatDurationArabic(stats.workedMins)}</strong>`;
+                expectedEl.textContent = 'تم تسجيل الانصراف ✓';
+                if (stats.diffMins > 0) {
+                    diffPill.className = 'font-extrabold text-emerald-400';
+                    diffPill.textContent = `+${formatDurationShort(stats.diffMins)} زيادة`;
+                } else if (stats.diffMins < 0) {
+                    diffPill.className = 'font-extrabold text-rose-400';
+                    diffPill.textContent = `-${formatDurationShort(stats.diffMins)} نقص`;
+                } else {
+                    diffPill.className = 'font-extrabold text-blue-300';
+                    diffPill.textContent = 'تمام 8 س ✓';
+                }
+            } else {
+                elapsedEl.textContent = todayRec.type === 'off' ? 'النهاردة أجازة — استمتع بيومك!' : 'لم يتم تسجيل الحضور بعد';
+                expectedEl.textContent = '';
+                diffPill.textContent = '';
+            }
+        }
+
+        function renderAlertsAndSummary() {
+            const summary = calculateMonthSummary(state.currentYear, state.currentMonth);
+            const alertCard = document.getElementById('statusAlertCard');
+            const net = summary.netBalanceMins;
+
+            if (net > 0) {
+                alertCard.className = 'rounded-2xl p-4 shadow-md border bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800 text-emerald-950 dark:text-emerald-100';
+                alertCard.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0 font-black text-lg">▲</div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">رصيدك ممتاز • ليك زيادة</span>
+                                <span class="text-xs font-black px-2.5 py-0.5 rounded-lg bg-emerald-200 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200">+${formatDurationShort(net)}</span>
+                            </div>
+                            <p class="font-black text-sm sm:text-base mt-1">
+                                ليك زيادة وقت: <span class="underline decoration-emerald-500 decoration-2">${formatDurationArabic(net)}</span> — تقدر تاخدهم تأخير بعدين!
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } else if (net < 0) {
+                alertCard.className = 'rounded-2xl p-4 shadow-md border bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-800 text-rose-950 dark:text-rose-100';
+                alertCard.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0 font-black text-lg">!</div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold text-rose-700 dark:text-rose-400">إنذار • عندك مشكلة عجز ساعات!</span>
+                                <span class="text-xs font-black px-2.5 py-0.5 rounded-lg bg-rose-200 dark:bg-rose-900 text-rose-900 dark:text-rose-200">-${formatDurationShort(net)}</span>
+                            </div>
+                            <p class="font-black text-sm sm:text-base mt-1">
+                                تنبيه: عليك عجز <span class="underline decoration-rose-500 decoration-2">${formatDurationArabic(net)}</span> لازم تعوضهم!
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                alertCard.className = 'rounded-2xl p-4 shadow-md border bg-blue-50 dark:bg-blue-950/50 border-blue-200 dark:border-blue-800 text-blue-950 dark:text-blue-100';
+                alertCard.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 font-black text-lg">✓</div>
+                        <div class="flex-1">
+                            <span class="text-xs font-extrabold text-blue-700 dark:text-blue-400">حسابك مظبوط بالمللي</span>
+                            <p class="font-black text-sm sm:text-base mt-0.5">
+                                ساعاتك مكتملة بالظبط (0 دقيقة زيادة أو نقص)
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // فحص الحد الأقصى للشهر (Cap)
+            const capCard = document.getElementById('capAlertCard');
+            const capMins = state.settings.monthlyCapHours * 60;
+            const remMins = capMins - summary.totalWorkedMins;
+
+            if (summary.totalWorkedMins > capMins) {
+                capCard.classList.remove('hidden');
+                capCard.className = 'rounded-2xl p-3.5 shadow-sm border border-rose-400 bg-rose-100 dark:bg-rose-950 dark:border-rose-700 text-rose-950 dark:text-rose-100 text-xs sm:text-sm font-extrabold';
+                capCard.innerHTML = `🚫 تنبيه الحد الأقصى: تخطيت الحد الأقصى لساعات الشهر (${state.settings.monthlyCapHours} ساعة) بزيادة ${formatDurationArabic(Math.abs(remMins))}!`;
+            } else if (remMins <= 480 && remMins > 0) {
+                capCard.classList.remove('hidden');
+                capCard.className = 'rounded-2xl p-3.5 shadow-sm border border-amber-300 bg-amber-50 dark:bg-amber-950/60 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs sm:text-sm font-extrabold';
+                capCard.innerHTML = `⚠️ اقتربت من الحد الأقصى للشهر: متبقي لك ${formatDurationArabic(remMins)} فقط للوصول إلى ${state.settings.monthlyCapHours} ساعة.`;
+            } else {
+                capCard.classList.add('hidden');
+            }
+
+            // تحديث الإحصائيات السفلية
+            document.getElementById('statTotalWorked').textContent = formatDurationShort(summary.totalWorkedMins);
+            document.getElementById('statTargetSoFar').textContent = formatDurationShort(summary.targetSoFarMins);
+            document.getElementById('statFullMonthTarget').textContent = `${Math.round(summary.fullMonthTargetMins / 60)} ساعة (${summary.fullMonthWorkDays} يوم)`;
+            document.getElementById('statMaxCap').textContent = `${state.settings.monthlyCapHours} ساعة`;
+
+            const pct = capMins > 0 ? Math.min(100, Math.round((summary.totalWorkedMins / capMins) * 100)) : 0;
+            document.getElementById('capProgressPercent').textContent = `${pct}% (${Math.floor(summary.totalWorkedMins / 60)} س من ${state.settings.monthlyCapHours} س)`;
+            const bar = document.getElementById('capProgressBar');
+            bar.style.width = `${pct}%`;
+            bar.className = `h-full rounded-full transition-all duration-500 ${summary.totalWorkedMins > capMins ? 'bg-rose-600' : (pct > 85 ? 'bg-amber-500' : 'bg-blue-600')}`;
+
+            // الشريط السفلي الثابت
+            const bottomNet = document.getElementById('bottomNetBalance');
+            if (net > 0) {
+                bottomNet.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400">+${formatDurationShort(net)} (ليك زيادة)</span>`;
+            } else if (net < 0) {
+                bottomNet.innerHTML = `<span class="text-rose-600 dark:text-rose-400">-${formatDurationShort(net)} (عليك عجز)</span>`;
+            } else {
+                bottomNet.innerHTML = `<span class="text-blue-600 dark:text-blue-400">مظبوط (0 د)</span>`;
+            }
+            document.getElementById('bottomTotalHours').textContent = `${formatDurationShort(summary.totalWorkedMins)} / ${state.settings.monthlyCapHours} س`;
+        }
+
+        function setViewMode(mode) {
+            state.viewMode = mode;
+            const gridWrap = document.getElementById('calendarGridWrapper');
+            const listWrap = document.getElementById('calendarListWrapper');
+            const btnGrid = document.getElementById('btnViewGrid');
+            const btnList = document.getElementById('btnViewList');
+
+            if (mode === 'grid') {
+                gridWrap.classList.remove('hidden');
+                listWrap.classList.add('hidden');
+                btnGrid.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs transition';
+                btnList.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition';
+            } else {
+                gridWrap.classList.add('hidden');
+                listWrap.classList.remove('hidden');
+                btnList.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs transition';
+                btnGrid.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition';
+            }
+            renderCalendarView();
+        }
+
+        function renderCalendarView() {
+            const gridContainer = document.getElementById('calendarGridContainer');
+            const listContainer = document.getElementById('calendarListWrapper');
+
+            const daysInMonth = new Date(state.currentYear, state.currentMonth + 1, 0).getDate();
+            const firstDayOfWeek = new Date(state.currentYear, state.currentMonth, 1).getDay(); // 0=الأحد .. 6=السبت
+            // ترتيب الأعمدة يبدأ من السبت (0) حتى الجمعة (6)
+            const startOffset = (firstDayOfWeek + 1) % 7;
+
+            let gridHtml = '';
+            let listHtml = '';
+
+            // خلايا فارغة قبل يوم 1 في الشهر
+            for (let i = 0; i < startOffset; i++) {
+                gridHtml += `<div class="min-h-[142px] rounded-2xl bg-slate-50/70 dark:bg-slate-950/50 border border-dashed border-slate-200 dark:border-slate-800"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateObj = new Date(state.currentYear, state.currentMonth, day);
+                const dateKey = getLocalDateKey(dateObj);
+                const rec = state.records[dateKey];
+                if (!rec) continue;
+
+                const dayName = ARABIC_DAYS[dateObj.getDay()];
+                const isToday = dateKey === TODAY_KEY;
+                const isSaturday = dateObj.getDay() === 6;
+                const isFriday = dateObj.getDay() === 5;
+                const stats = calculateDayStats(rec);
+
+                // تنسيق ألوان البطاقة
+                let cardStyle = 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 hover:border-blue-500';
+                if (isToday) {
+                    cardStyle = 'bg-blue-50/90 dark:bg-blue-950/50 border-blue-500 ring-2 ring-blue-500/30';
+                } else if (rec.type === 'off') {
+                    cardStyle = 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/70 hover:border-emerald-500';
+                } else if (stats.isCompleted && stats.diffMins < 0) {
+                    cardStyle = 'bg-rose-50/50 dark:bg-rose-950/25 border-rose-200 dark:border-rose-800/70 hover:border-rose-500';
+                }
+
+                // شارة الحالة
+                let statusBadge = '';
+                if (isToday) {
+                    statusBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-black bg-blue-600 text-white">اليوم</span>`;
+                } else if (rec.type === 'off') {
+                    const label = isFriday ? 'جمعة' : (isSaturday ? 'سبت أجازة' : 'أجازة');
+                    statusBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200">${label}</span>`;
+                } else {
+                    statusBadge = `<span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200">عمل</span>`;
+                }
+
+                // شارة الزيادة أو النقص
+                let diffBadge = '';
+                if (stats.isCompleted) {
+                    if (stats.diffMins > 0) {
+                        diffBadge = `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-black bg-emerald-500 text-white">+${formatDurationShort(stats.diffMins)}</span>`;
+                    } else if (stats.diffMins < 0) {
+                        diffBadge = `<span class="inline-block px-2 py-0.5 rounded-lg text-[11px] font-black bg-rose-600 text-white">-${formatDurationShort(stats.diffMins)}</span>`;
+                    } else {
+                        diffBadge = `<span class="inline-block px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">تمام 8 س ✓</span>`;
+                    }
+                } else if (stats.isInProgress) {
+                    diffBadge = `<span class="inline-block px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-amber-400 text-slate-950 animate-pulse">شغال الآن</span>`;
+                } else if (rec.type === 'off') {
+                    diffBadge = `<span class="inline-block text-[11px] font-bold text-emerald-600 dark:text-emerald-400">راحة</span>`;
+                } else {
+                    diffBadge = `<span class="inline-block text-[10px] font-semibold text-slate-400">لم يسجل</span>`;
+                }
+
+                // تفاصيل الحضور والانصراف داخل الخلية
+                const timesHtml = (rec.checkIn || rec.checkOut)
+                    ? `
+                        <div class="mt-2 space-y-1 text-[11px] bg-slate-50/90 dark:bg-slate-900/60 p-1.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500 dark:text-slate-400 font-bold">حضور:</span>
+                                <span class="font-extrabold text-emerald-700 dark:text-emerald-400">${formatTime12(rec.checkIn)}</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500 dark:text-slate-400 font-bold">انصراف:</span>
+                                <span class="font-extrabold text-rose-700 dark:text-rose-400">${formatTime12(rec.checkOut)}</span>
+                            </div>
+                        </div>
+                    `
+                    : `
+                        <div class="mt-2 py-2.5 text-center rounded-xl bg-slate-50/70 dark:bg-slate-900/40 text-[11px] text-slate-400 dark:text-slate-500 font-semibold">
+                            ${rec.type === 'off' ? '🏖️ يوم أجازة' : 'اضغط للتسجيل'}
+                        </div>
+                    `;
+
+                // زر تبديل سريع ليوم السبت مباشرة من الكارت
+                const satButtonHtml = isSaturday
+                    ? `
+                        <button type="button" onclick="event.stopPropagation(); quickToggleSaturday('${rec.date}')" class="mt-2 w-full py-1.5 px-2 rounded-xl text-[10px] font-black border transition ${rec.type === 'off' ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 hover:bg-amber-100' : 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100'}">
+                            🔄 ${rec.type === 'off' ? 'تبديل لعمل' : 'تبديل لأجازة'}
+                        </button>
+                    `
+                    : (rec.note ? `<div class="mt-1.5 truncate text-[10px] text-slate-400 dark:text-slate-500 font-semibold" title="${rec.note}">${rec.note}</div>` : '');
+
+                // بناء خلية التقويم الكبيرة
+                gridHtml += `
+                    <div onclick="openEditModal('${rec.date}')" class="min-h-[150px] rounded-2xl p-2.5 border ${cardStyle} flex flex-col justify-between cursor-pointer transition active:scale-[0.98] shadow-xs">
+                        <div>
+                            <div class="flex items-center justify-between gap-1">
+                                <div class="flex items-baseline gap-1">
+                                    <span class="font-black text-lg leading-none ${isToday ? 'text-blue-600 dark:text-blue-400' : 'text-slate-900 dark:text-white'}">${day}</span>
+                                    <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">${dayName}</span>
+                                </div>
+                                ${statusBadge}
+                            </div>
+                            ${timesHtml}
+                        </div>
+
+                        <div class="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
+                            ${diffBadge}
+                            <span class="text-[10px] text-blue-600 dark:text-blue-400 font-bold">تعديل</span>
+                        </div>
+                        ${satButtonHtml}
+                    </div>
+                `;
+
+                // بناء عنصر القائمة البديلة
+                listHtml += `
+                    <div onclick="openEditModal('${rec.date}')" class="rounded-2xl p-3.5 border ${cardStyle} flex items-center justify-between gap-3 cursor-pointer shadow-xs">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 flex flex-col items-center justify-center shrink-0">
+                                <span class="font-black text-base leading-none">${day}</span>
+                                <span class="text-[10px] font-bold text-slate-500 mt-0.5">${dayName}</span>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    ${statusBadge}
+                                    ${diffBadge}
+                                </div>
+                                <div class="text-xs text-slate-600 dark:text-slate-300 font-bold mt-1">
+                                    ${(rec.checkIn || rec.checkOut) ? `حضور: ${formatTime12(rec.checkIn)} • انصراف: ${formatTime12(rec.checkOut)}` : (rec.note || 'اضغط للتعديل')}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${isSaturday ? `<button type="button" onclick="event.stopPropagation(); quickToggleSaturday('${rec.date}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">تبديل السبت</button>` : ''}
+                            <span class="text-xs font-extrabold text-blue-600 dark:text-blue-400">تعديل</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            gridContainer.innerHTML = gridHtml;
+            listContainer.innerHTML = listHtml;
+        }
+
+        // ==========================================
+        // 6. تفاعلات المستخدم والتسجيل السريع
+        // ==========================================
+        function quickCheckIn() {
+            const now = new Date();
+            const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            if (!state.records[TODAY_KEY]) {
+                ensureMonthInitialized(now.getFullYear(), now.getMonth(), false);
+            }
+
+            const rec = state.records[TODAY_KEY];
+            if (rec.type === 'off') {
+                rec.type = 'work';
+                rec.note = 'حضور في يوم أجازة';
+            }
+            rec.checkIn = hhmm;
+
+            saveState(true);
+            renderAll();
+        }
+
+        function quickCheckOut() {
+            const now = new Date();
+            const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            if (!state.records[TODAY_KEY]) {
+                ensureMonthInitialized(now.getFullYear(), now.getMonth(), false);
+            }
+
+            const rec = state.records[TODAY_KEY];
+            if (!rec.checkIn) {
+                showToast('سجل الحضور أولاً أو اضغط على اليوم للتعديل اليدوي', 'error');
+                return;
+            }
+            rec.checkOut = hhmm;
+
+            saveState(true);
+            renderAll();
+        }
+
+        function quickToggleSaturday(dateKey) {
+            const rec = state.records[dateKey];
+            if (!rec) return;
+
+            if (rec.type === 'work') {
+                rec.type = 'off';
+                rec.checkIn = '';
+                rec.checkOut = '';
+                rec.note = 'سبت أجازة';
+            } else {
+                rec.type = 'work';
+                rec.note = 'سبت عمل';
+                if (dateKey < TODAY_KEY) {
+                    rec.checkIn = '08:00';
+                    rec.checkOut = '16:00';
+                }
+            }
+
+            saveState(true);
+            renderAll();
+        }
+
+        function changeMonth(delta) {
+            state.currentMonth += delta;
+            if (state.currentMonth > 11) {
+                state.currentMonth = 0;
+                state.currentYear++;
+            } else if (state.currentMonth < 0) {
+                state.currentMonth = 11;
+                state.currentYear--;
+            }
+            ensureMonthInitialized(state.currentYear, state.currentMonth, false);
+            saveState(false);
+            renderAll();
+        }
+
+        // ==========================================
+        // 7. النوافذ المنبثقة (التعديل والإعدادات)
+        // ==========================================
+        function openEditModal(dateKey) {
+            const rec = state.records[dateKey];
+            if (!rec) return;
+
+            const dateObj = parseDateKey(dateKey);
+            document.getElementById('editDateKey').value = dateKey;
+            document.getElementById('editModalTitle').textContent = `${ARABIC_DAYS[dateObj.getDay()]}، ${dateObj.getDate()} ${ARABIC_MONTHS[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+
+            const radios = document.getElementsByName('dayType');
+            for (const r of radios) {
+                r.checked = (r.value === rec.type);
+            }
+
+            document.getElementById('editCheckIn').value = rec.checkIn || '';
+            document.getElementById('editCheckOut').value = rec.checkOut || '';
+            document.getElementById('editNote').value = rec.note || '';
+
+            toggleTimeInputsOpacity();
+
+            const modal = document.getElementById('editModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('editModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleTimeInputsOpacity() {
+            const selected = document.querySelector('input[name="dayType"]:checked')?.value;
+            const wrap = document.getElementById('timeInputsWrapper');
+            if (selected === 'off') {
+                wrap.classList.add('opacity-50');
+            } else {
+                wrap.classList.remove('opacity-50');
+            }
+        }
+
+        function applyPresetTimes(inTime, outTime) {
+            document.getElementById('editCheckIn').value = inTime;
+            document.getElementById('editCheckOut').value = outTime;
+            const workRadio = document.querySelector('input[name="dayType"][value="work"]');
+            if (workRadio) workRadio.checked = true;
+            toggleTimeInputsOpacity();
+        }
+
+        function clearDayTimes() {
+            document.getElementById('editCheckIn').value = '';
+            document.getElementById('editCheckOut').value = '';
+        }
+
+        function saveDayEdit(e) {
+            e.preventDefault();
+            const dateKey = document.getElementById('editDateKey').value;
+            const type = document.querySelector('input[name="dayType"]:checked').value;
+            const checkIn = document.getElementById('editCheckIn').value;
+            const checkOut = document.getElementById('editCheckOut').value;
+            const note = document.getElementById('editNote').value.trim();
+
+            state.records[dateKey] = {
+                date: dateKey,
+                type,
+                checkIn,
+                checkOut,
+                note
+            };
+
+            saveState(true);
+            closeEditModal();
+            renderAll();
+        }
+
+        function openSettingsModal() {
+            document.getElementById('settingDailyHours').value = state.settings.dailyRequiredHours;
+            document.getElementById('settingMonthlyCap').value = state.settings.monthlyCapHours;
+            const modal = document.getElementById('settingsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function syncCapWithMonthTarget() {
+            const summary = calculateMonthSummary(state.currentYear, state.currentMonth);
+            document.getElementById('settingMonthlyCap').value = Math.round(summary.fullMonthTargetMins / 60);
+        }
+
+        function saveSettings() {
+            state.settings.dailyRequiredHours = parseFloat(document.getElementById('settingDailyHours').value) || 8;
+            state.settings.monthlyCapHours = parseFloat(document.getElementById('settingMonthlyCap').value) || 184;
+            saveState(true);
+            closeSettingsModal();
+            renderAll();
+        }
+
+        function confirmResetMonth() {
+            closeSettingsModal();
+            openCustomConfirm(
+                'إعادة ضبط الشهر الحالي؟',
+                `سيتم إعادة ضبط جميع أيام ${ARABIC_MONTHS[state.currentMonth]} ${state.currentYear} للوضع الافتراضي (8 ص إلى 4 م للأيام السابقة، والجمعة وسبت بعد سبت أجازة).`,
+                () => {
+                    ensureMonthInitialized(state.currentYear, state.currentMonth, true);
+                    saveState(true);
+                    renderAll();
+                }
+            );
+        }
+
+        let pendingConfirmAction = null;
+        function openCustomConfirm(title, message, callback) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            pendingConfirmAction = callback;
+            const modal = document.getElementById('customConfirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCustomConfirm() {
+            const modal = document.getElementById('customConfirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingConfirmAction = null;
+        }
+
+        document.getElementById('confirmYesBtn').addEventListener('click', () => {
+            if (pendingConfirmAction) pendingConfirmAction();
+            closeCustomConfirm();
+        });
+
+        function exportData() {
+            const payload = {
+                version: 3,
+                exportedAt: new Date().toISOString(),
+                settings: state.settings,
+                records: state.records
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `dawami_backup_${TODAY_KEY}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تحميل النسخة الاحتياطية ✓');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.records) {
+                        state.records = parsed.records;
+                        if (parsed.settings) state.settings = { ...state.settings, ...parsed.settings };
+                        saveState(true);
+                        closeSettingsModal();
+                        renderAll();
+                    } else {
+                        showToast('ملف غير صالح', 'error');
+                    }
+                } catch (err) {
+                    showToast('تعذر قراءة الملف', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ==========================================
+        // 8. المظهر والساعة الحية
+        // ==========================================
+        function initTheme() {
+            const saved = localStorage.getItem(THEME_KEY);
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (saved === 'dark' || (!saved && prefersDark)) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('themeIcon').textContent = '☀️';
+            }
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+        }
+
+        function startLiveClock() {
+            function tick() {
+                const now = new Date();
+                let h = now.getHours();
+                const m = String(now.getMinutes()).padStart(2, '0');
+                const period = h >= 12 ? 'م' : 'ص';
+                h = h % 12 || 12;
+                document.getElementById('liveClock').textContent = `${h}:${m} ${period}`;
+            }
+            tick();
+            setInterval(() => {
+                tick();
+                const todayRec = state.records[TODAY_KEY];
+                if (todayRec && todayRec.checkIn && !todayRec.checkOut) {
+                    renderHeaderAndToday();
+                    renderAlertsAndSummary();
+                }
+            }, 15000);
+        }
+
+        // تشغيل التطبيق عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadState();
+            renderAll();
+            startLiveClock();
+        });
+    </script>
+</body>
+</html>
