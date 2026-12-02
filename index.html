@@ -16228,6 +16228,14 @@ html.is-native-app #app-tabbar button.on i{transform:none!important}
 html.is-native-app #app-tabbar button.on i,html.is-native-app #app-tabbar button[data-lit] i{color:var(--brand-accent,#f59e0b)!important}
 html.is-native-app #app-tabbar.dragging button.on:not([data-lit]) i{color:inherit!important}
 html.is-native-app #app-tabbar button.on span{transform:none!important}
+/* ===== تعديلات العدسة: لون أخضر غامق بدل الدهبي + حركة جيلي خفيفة (30%) للشريط الزجاجي ===== */
+html.is-native-app #app-tabbar button.on i,html.is-native-app #app-tabbar button[data-lit] i{color:var(--brand-primary,#065f46)!important;filter:drop-shadow(0 0 3px rgba(255,255,255,.75))}
+html.dark.is-native-app #app-tabbar button.on i,html.dark.is-native-app #app-tabbar button[data-lit] i{color:#10b981!important;filter:none}
+html.is-native-app #app-tabbar button.on span,html.is-native-app #app-tabbar button.on[data-tone="dark"] span,html.is-native-app #app-tabbar button.on[data-tone="light"] span{color:var(--brand-primary,#065f46)!important}
+html.dark.is-native-app #app-tabbar button.on span,html.dark.is-native-app #app-tabbar button.on[data-tone="dark"] span,html.dark.is-native-app #app-tabbar button.on[data-tone="light"] span{color:#10b981!important}
+html.is-native-app #app-tabbar{translate:var(--tb-sk,0px) 0;transform-origin:50% 50%}
+html.is-native-app #app-tabbar.tb-wob{animation:tbBarWob .7s cubic-bezier(.3,1.2,.5,1)}
+@keyframes tbBarWob{0%{scale:1 1}25%{scale:1.011 .972}55%{scale:.996 1.012}80%{scale:1.002 .997}100%{scale:1 1}}
 /* مساحة تحت المحتوى والصفحات الكاملة علشان الشريط العايم ما يغطيش آخر الصفحة */
 html.is-native-app body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
 html.is-native-app #rp-all-page,html.is-native-app #rp-acct-page,html.is-native-app #rp-notif-page,html.is-native-app #rp-prof-page,html.is-native-app #app-search,html.is-native-app #app-lib{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
@@ -16237,17 +16245,17 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
 (function () {
   /* الشريط السفلي (زجاج سائل): فقاعة مشتركة بتنزلق + تقعير متحرك + قفل أي صفحة مفتوحة عند الضغط */
   var bar = null, bub = null, raf = 0, root = document.documentElement;
-  function clampX(x) { if (!bar) return x; var w = Math.min(84, Math.round((bar.querySelector('button') || { offsetWidth: 70 }).offsetWidth * 1.18)), W = bar.clientWidth; return Math.max(w / 2 + 3, Math.min(W - w / 2 - 3, x)); }
+  function clampX(x) { if (!bar) return x; var bs = bar.querySelectorAll('button'); if (!bs.length) return x; var f = bs[0], l = bs[bs.length - 1], a = f.offsetLeft + f.offsetWidth / 2, b = l.offsetLeft + l.offsetWidth / 2; return Math.max(Math.min(a, b), Math.min(Math.max(a, b), x)); }
   function place(first) {
     raf = 0; if (!bar) return;
     var on = bar.querySelector('button.on') || bar.querySelector('button'); if (!on) return;
     var x = on.offsetLeft + on.offsetWidth / 2; if (!isFinite(x) || x <= 0) return;
-    var w = Math.min(84, Math.round(on.offsetWidth * 1.18)); bar.style.setProperty('--tb-w', w + 'px'); x = clampX(x);
+    var w = Math.min(84, Math.round(on.offsetWidth + 4)); bar.style.setProperty('--tb-w', w + 'px'); x = clampX(x);
     if (first) { var tr = bar.style.transition; bar.style.transition = 'none'; bar.style.setProperty('--tb-x', x + 'px'); void bar.offsetWidth; bar.style.transition = tr; }
     else bar.style.setProperty('--tb-x', x + 'px');
   }
   function sched() { if (!raf) raf = requestAnimationFrame(function () { place(false); }); }
-  function jelly() { if (!bub) return; bub.classList.remove('jelly'); void bub.offsetWidth; bub.classList.add('jelly'); setTimeout(function () { bub && bub.classList.remove('jelly'); }, 650); }
+  function jelly() { if (!bub) return; bub.classList.remove('jelly'); void bub.offsetWidth; bub.classList.add('jelly'); setTimeout(function () { bub && bub.classList.remove('jelly'); }, 650); if (bar) { bar.classList.remove('tb-wob'); void bar.offsetWidth; bar.classList.add('tb-wob'); setTimeout(function () { bar && bar.classList.remove('tb-wob'); }, 700); } }
   function closeOverlays() {
     ['rpCloseNotifications', 'rpCloseProfile', 'rpCloseAll', 'rpCloseAccount'].forEach(function (f) { try { if (window[f]) window[f](); } catch (e) {} });
   }
@@ -16311,7 +16319,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
     var drag = null;
     function centers() { var br = bar.getBoundingClientRect(); return [].map.call(bar.querySelectorAll('button'), function (b) { var r = b.getBoundingClientRect(); return { b: b, x: r.left + r.width / 2 - br.left }; }); }
     function endDrag(e, commit) {
-      if (!drag) return; var d = drag; drag = null; bub.classList.remove('press'); bar.classList.remove('dragging'); [].forEach.call(bar.querySelectorAll('button[data-lit]'), function (x) { x.removeAttribute('data-lit'); });
+      if (!drag) return; var d = drag; drag = null; bub.classList.remove('press'); bar.classList.remove('dragging'); bar.style.setProperty('--tb-sk', '0px'); [].forEach.call(bar.querySelectorAll('button[data-lit]'), function (x) { x.removeAttribute('data-lit'); });
       try { bar.releasePointerCapture(d.id); } catch (x) {}
       if (!d.moved) return;
       window.__tbSwallow = true; setTimeout(function () { window.__tbSwallow = false; }, 80);
@@ -16324,7 +16332,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
       if (!drag) return; drag.last = e.clientX;
       if (!drag.moved) { if (Math.abs(e.clientX - drag.x0) < 10) return; drag.moved = true; bar.classList.add('dragging'); try { bar.setPointerCapture(drag.id); } catch (x) {} }
       var cs = centers(); if (!cs.length) return; var br = bar.getBoundingClientRect(), xs = cs.map(function (c) { return c.x; }), lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs);
-      bar.style.setProperty('--tb-x', clampX(Math.max(lo, Math.min(hi, e.clientX - br.left))) + 'px');
+      bar.style.setProperty('--tb-x', clampX(Math.max(lo, Math.min(hi, e.clientX - br.left))) + 'px'); bar.style.setProperty('--tb-sk', (((e.clientX - br.left) / br.width - 0.5) * 7).toFixed(2) + 'px');
       var cx = Math.max(lo, Math.min(hi, e.clientX - br.left)), nb = null, nd = 1e9; cs.forEach(function (c) { var dd = Math.abs(c.x - cx); if (dd < nd) { nd = dd; nb = c.b; } }); cs.forEach(function (c) { if (c.b === nb) c.b.setAttribute('data-lit', ''); else c.b.removeAttribute('data-lit'); });
     }, true);
     bar.addEventListener('pointerup', function (e) { endDrag(e, true); }, true);
