@@ -1007,7 +1007,11 @@
       'html.dark .rp-mh::before,html.dark .rp-mh::after{background:rgba(255,255,255,.045)!important}',
       'html.dark .rp-mh-av{background:#1f1f23!important}',
       'html.dark .rp-np-top{background:#17171a!important}',
-      'html.dark #app-tabbar{background:rgba(23,23,26,.60)!important;backdrop-filter:blur(22px) saturate(150%)!important;-webkit-backdrop-filter:blur(22px) saturate(150%)!important;box-shadow:0 -10px 26px -10px rgba(0,0,0,.65),0 -1px 0 rgba(255,255,255,.07)!important}',
+      /* نفس شفافية الوضع الفاتح بالظبط: الشريط نفسه شفاف والزجاج على ::before */
+      'html.dark #app-tabbar{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 12px 26px -12px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.25)!important}',
+      'html.dark #app-tabbar::before{background:transparent!important;backdrop-filter:blur(3px) saturate(1.15)!important;-webkit-backdrop-filter:blur(3px) saturate(1.15)!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.10),inset 0 3px 6px -5px rgba(255,255,255,.05)!important}',
+      /* الوضع الفاتح: بياض أقل على العدسة من غير ما يبان تقيل */
+      '#app-tabbar .tb-bub{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 45%,rgba(255,255,255,.05)),radial-gradient(120% 90% at 50% -10%,rgba(255,255,255,.14),rgba(255,255,255,0) 55%)!important;border-color:rgba(255,255,255,.26)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -2px 4px rgba(255,255,255,.10),inset 0 0 10px rgba(255,255,255,.05),0 6px 14px -6px rgba(0,0,0,.32),0 1px 3px rgba(0,0,0,.1)!important}',
       'html.dark #app-tabbar .tb-bub{background:rgba(255,255,255,.055)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 2px 8px -3px rgba(0,0,0,.55)!important;border-color:rgba(255,255,255,.07)!important}',
       'html.dark #app-tabbar{transform-origin:50% 100%;will-change:transform}',
       'html.dark #app-tabbar.rp-gel{animation:rpBarGel .46s cubic-bezier(.3,1.5,.5,1)}',
