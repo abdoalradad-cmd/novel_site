@@ -517,6 +517,29 @@ html.is-native-app #rpq-x{display:none}
       .replace(/[\u064b-\u065f\u0670]/g, '').replace(/[^ء-ي0-9a-z]+/g, ' ').trim();
   }
 
+  function edit1(a, b) {
+    if (a === b) return true;
+    if (Math.abs(a.length - b.length) > 1) return false;
+    var i = 0, j = 0, diff = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++diff > 1) return false;
+      if (a.length > b.length) i++;
+      else if (a.length < b.length) j++;
+      else { i++; j++; }
+    }
+    return diff + (a.length - i) + (b.length - j) <= 1;
+  }
+  /* بحث متسامح: «كهل» توصل لـ«الكهف» لو الحرف واحد غلط */
+  function fuzzyHas(hay, needle) {
+    if (!needle || needle.length < 3) return false;
+    for (var L = needle.length - 1; L <= needle.length + 1; L++) {
+      if (L < 1) continue;
+      for (var i = 0; i + L <= hay.length; i++) if (edit1(hay.substr(i, L), needle)) return true;
+    }
+    return false;
+  }
+
   function paintSurahs(list, q, meta) {
     if (!list) return;
     if (!meta) return;
@@ -526,6 +549,7 @@ html.is-native-app #rpq-x{display:none}
       if (/^\d+$/.test(digits.trim()) && String(s.n) === digits.trim()) return true;
       return normQ(s.name).indexOf(t) !== -1;
     });
+    if (!rows.length && t.length >= 3) rows = meta.filter(function (s) { return fuzzyHas(normQ(s.name), t); });
     if (!rows.length) { list.innerHTML = '<div class="rpq-empty"><i class="fa-solid fa-face-frown"></i>مفيش سورة بالاسم ده</div>'; return; }
     list.innerHTML = rows.map(function (s) {
       return '<button class="rpq-row" data-act="open" data-n="' + s.n + '">' +
