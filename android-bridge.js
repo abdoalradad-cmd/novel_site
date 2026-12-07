@@ -982,4 +982,151 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   })();
+
+  /* ---------- ثيم أسود للقارئ + أسطح محايدة في الوضع الليلي ---------- */
+  (function () {
+    'use strict';
+    if (window.__rpThemePlus) return;
+    window.__rpThemePlus = 1;
+
+    var CSS = [
+      /* --- الوضع الليلي: أسطح محايدة (رمادي فحمي) والأخضر للأكسنت بس --- */
+      'html.dark{--g-bg:#17171a;--g-d:#0a0a0c;--g-l:#222226;--g-t:#f4f4f5;--g-s:#a1a1aa}',
+      'html.dark .nmw{--nm-bg:#17171a;--nm-d:#0a0a0c;--nm-l:#222226;--nm-t:#f4f4f5;--nm-s:#a1a1aa;--nm-a:52,211,153}',
+      'html.dark body,html.dark body.bg-parchment{background:#0d0d0f!important}',
+      'html.dark .rp-mh{background:linear-gradient(160deg,#1d1d21 0%,#17171a 55%,#111113 100%)!important;box-shadow:0 14px 34px rgba(0,0,0,.55)!important}',
+      'html.dark .rp-mh::before,html.dark .rp-mh::after{background:rgba(255,255,255,.045)!important}',
+      'html.dark .rp-mh-av{background:#1f1f23!important}',
+      'html.dark .rp-np-top{background:#17171a!important}',
+      'html.dark #app-tabbar{background:#17171a!important;box-shadow:0 -10px 26px -10px #000,0 -1px 0 #26262b!important}',
+      'html.dark header.sticky{background:#17171a!important;background-image:none!important;box-shadow:0 10px 24px -10px #000!important;border-bottom:1px solid #26262b!important}',
+
+      /* --- رابع خيار في القارئ: أسود كامل --- */
+      '#reader-paper.rp-black{background:#000!important;color:#e8e8e8!important;border-color:rgba(255,255,255,.08)!important;box-shadow:0 18px 40px rgba(0,0,0,.6)!important}',
+      '#reader-paper.rp-black .novel-text,#reader-paper.rp-black h1,#reader-paper.rp-black #reader-chapter-title{color:#fafafa!important}',
+      '#reader-paper.rp-black #reader-novel-title{color:#a9a9af!important}',
+      '#reader-paper.rp-black #tts-start-btn{background:#0f2a1e!important;color:#5ee9b0!important;box-shadow:0 8px 20px rgba(0,0,0,.65),inset 0 0 0 1px rgba(94,233,176,.32)!important}',
+      '#reader-paper.rp-black #tts-start-btn:active{box-shadow:inset 3px 3px 9px rgba(0,0,0,.75),inset 0 0 0 1px rgba(94,233,176,.38)!important}',
+      '#reader-paper.rp-black #btn-prev-chapter,#reader-paper.rp-black #btn-next-chapter{background:rgba(255,255,255,.09)!important;color:#f0f0f2!important}',
+      '#reader-paper.rp-black #btn-prev-chapter:active,#reader-paper.rp-black #btn-next-chapter:active{background:rgba(255,255,255,.17)!important}',
+      '#reader-paper.rp-black #reader-chapter-select-bottom{background:#141417!important;color:#f0f0f2!important;border-color:rgba(255,255,255,.16)!important;box-shadow:none!important}',
+      '#reader-paper.rp-black .rp-aud{background:#1a1a1e!important;color:#e8e8ea!important}'
+    ].join('\n');
+
+    function injectCss() {
+      var st = document.getElementById('rp-theme-plus');
+      if (!st) { st = document.createElement('style'); st.id = 'rp-theme-plus'; }
+      st.textContent = CSS;
+      /* لازم يتحط في آخر <body> عشان يغلب ستايل الثيم الأصلي */
+      (document.body || document.head || document.documentElement).appendChild(st);
+    }
+
+    function save(mode) { try { localStorage.setItem('rp_reader_theme', mode); } catch (e) {} }
+    function saved() { try { return localStorage.getItem('rp_reader_theme'); } catch (e) { return null; } }
+
+    function paper() { return document.getElementById('reader-paper'); }
+
+    function modeOf(btn) {
+      if (!btn) return null;
+      var m = (btn.getAttribute('data-rp-sw') || '').trim();
+      if (m) return m;
+      var o = (btn.getAttribute('onclick') || '').match(/'([a-z]+)'/);
+      return o ? o[1] : null;
+    }
+
+    function markSwatch(mode) {
+      var btns = document.querySelectorAll('#view-reader button[onclick*="setReaderTheme"], #view-reader button[data-rp-sw]');
+      for (var i = 0; i < btns.length; i++) {
+        var b = btns[i];
+        if (modeOf(b) === mode) {
+          b.style.outline = '2px solid rgb(52,211,153)';
+          b.style.outlineOffset = '1px';
+        } else {
+          b.style.outline = '';
+          b.style.outlineOffset = '';
+        }
+      }
+    }
+
+    function applyBlack() {
+      var p = paper();
+      if (!p) return;
+      var drop = ['bg-sepiaBg', 'text-sepiaText', 'bg-white', 'text-slate-900', 'bg-slate-900', 'text-slate-100'];
+      for (var i = 0; i < drop.length; i++) p.classList.remove(drop[i]);
+      p.classList.add('rp-black');
+    }
+
+    function apply(mode) {
+      var p = paper();
+      if (!p || !mode) return;
+      p.classList.remove('rp-black');
+      if (mode === 'black') applyBlack();
+      else if (typeof window.setReaderTheme === 'function') window.setReaderTheme(mode);
+      markSwatch(mode);
+    }
+
+    function addSwatch() {
+      var first = document.querySelector('#view-reader button[onclick*="setReaderTheme"]');
+      if (!first) return false;
+      var box = first.parentNode;
+      if (!box) return false;
+      if (box.querySelector('button[data-rp-sw="black"]')) return true;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('data-rp-sw', 'black');
+      b.className = first.className;
+      b.style.background = '#000';
+      b.style.borderColor = '#3f3f46';
+      b.title = 'أسود كامل';
+      b.setAttribute('aria-label', 'ثيم أسود');
+      b.addEventListener('click', function () { apply('black'); save('black'); });
+      box.appendChild(b);
+      return true;
+    }
+
+    /* أي ضغطة على أي سويتش: نشيل الأسود لو مش هو، ونحفظ الاختيار */
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      var b = t && t.closest ? t.closest('#view-reader button[onclick*="setReaderTheme"]') : null;
+      if (!b) return;
+      var mode = modeOf(b);
+      if (!mode) return;
+      if (mode !== 'black') { var p = paper(); if (p) p.classList.remove('rp-black'); }
+      setTimeout(function () { markSwatch(mode); save(mode); }, 0);
+    }, true);
+
+    /* رجوع الثيم المحفوظ كل ما القارئ يفتح */
+    var restoring = false;
+    function restore() {
+      var m = saved();
+      if (!m || restoring) return;
+      var v = document.getElementById('view-reader');
+      if (!v || v.classList.contains('hidden') || !v.offsetWidth) return;
+      var p = paper();
+      if (!p) return;
+      var already = (m === 'black' && p.classList.contains('rp-black')) || (m === 'sepia' && p.classList.contains('bg-sepiaBg')) ||
+        (m === 'white' && p.classList.contains('bg-white')) || (m === 'dark' && p.classList.contains('bg-slate-900'));
+      if (already) { markSwatch(m); return; }
+      restoring = true;
+      try { apply(m); } catch (x) {}
+      setTimeout(function () { restoring = false; }, 60);
+    }
+
+    function boot() {
+      injectCss();
+      if (!addSwatch()) { var n = 0; var t = setInterval(function () { if (addSwatch() || ++n > 40) clearInterval(t); }, 250); }
+      var v = document.getElementById('view-reader');
+      if (v && v.tagName) {
+        new MutationObserver(function () { setTimeout(restore, 40); }).observe(v, { attributes: true, attributeFilter: ['class'] });
+      }
+      setTimeout(restore, 300);
+      var m = saved();
+      if (m) markSwatch(m);
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+    setTimeout(boot, 1500);
+    window.addEventListener('load', function () { injectCss(); setTimeout(restore, 200); });
+  })();
 })();
