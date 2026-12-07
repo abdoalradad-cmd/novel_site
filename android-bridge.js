@@ -954,7 +954,8 @@
     function makeCard() {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'rp-mi';
+      /* لازم كلاس in لأن .rp-mi بيبدأ opacity:0 والظهور بالأنيميشن بتاعه */
+      b.className = 'rp-mi in';
       b.setAttribute('data-rpq-card', '1');
       b.style.cssText = '--c:#0f766e';
       b.innerHTML = '<span class="ic"><i class="fa-solid fa-book-quran"></i></span>' +
@@ -967,7 +968,15 @@
       var body = document.getElementById('rp-ac-body');
       if (!body) return;
       var list = body.querySelector('.rp-mlist');
-      if (!list || list.querySelector('[data-rpq-card]')) return;
+      if (!list) return;
+      var existing = list.querySelector('[data-rpq-card]');
+      if (existing) {
+        /* لو الكارت موجود بس لسه مخفي نظهره فورًا */
+        if (!existing.classList.contains('in')) existing.classList.add('in');
+        existing.style.opacity = '1';
+        existing.style.transform = 'none';
+        return;
+      }
       var el = makeCard();
       el.style.setProperty('--i', '2');
       var anchor = list.querySelector('button[data-t="novels"]');
