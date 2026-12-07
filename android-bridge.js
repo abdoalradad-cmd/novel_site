@@ -1007,7 +1007,13 @@
       'html.dark .rp-mh::before,html.dark .rp-mh::after{background:rgba(255,255,255,.045)!important}',
       'html.dark .rp-mh-av{background:#1f1f23!important}',
       'html.dark .rp-np-top{background:#17171a!important}',
-      'html.dark #app-tabbar{background:#17171a!important;box-shadow:0 -10px 26px -10px #000,0 -1px 0 #26262b!important}',
+      'html.dark #app-tabbar{background:rgba(23,23,26,.60)!important;backdrop-filter:blur(22px) saturate(150%)!important;-webkit-backdrop-filter:blur(22px) saturate(150%)!important;box-shadow:0 -10px 26px -10px rgba(0,0,0,.65),0 -1px 0 rgba(255,255,255,.07)!important}',
+      'html.dark #app-tabbar .tb-bub{background:rgba(255,255,255,.055)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 2px 8px -3px rgba(0,0,0,.55)!important;border-color:rgba(255,255,255,.07)!important}',
+      '#app-tabbar{transform-origin:50% 100%;will-change:transform}',
+      '#app-tabbar.rp-gel{animation:rpBarGel .46s cubic-bezier(.3,1.5,.5,1)}',
+      '@keyframes rpBarGel{0%{transform:scale(1,1)}20%{transform:scale(1.014,.92)}52%{transform:scale(.992,1.05)}76%{transform:scale(1.004,.985)}100%{transform:scale(1,1)}}',
+      '#app-tabbar.rp-gel .tb-bub{animation:rpBubGel .46s cubic-bezier(.3,1.6,.5,1)}',
+      '@keyframes rpBubGel{0%{scale:1 1}32%{scale:1.18 .86}64%{scale:.94 1.1}100%{scale:1 1}}',
       'html.dark header.sticky{background:#17171a!important;background-image:none!important;box-shadow:0 10px 24px -10px #000!important;border-bottom:1px solid #26262b!important}',
 
       /* --- رابع خيار في القارئ: أسود كامل --- */
@@ -1132,6 +1138,18 @@
       var m = saved();
       if (m) markSwatch(m);
     }
+
+    /* جيلي: الشريط نفسه يتفاعل مع حركة العدسة */
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('#app-tabbar button') : null;
+      if (!b) return;
+      var bar = document.getElementById('app-tabbar');
+      if (!bar) return;
+      bar.classList.remove('rp-gel');
+      void bar.offsetWidth;
+      bar.classList.add('rp-gel');
+      setTimeout(function () { bar.classList.remove('rp-gel'); }, 520);
+    }, true);
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
