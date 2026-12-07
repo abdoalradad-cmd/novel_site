@@ -1018,7 +1018,10 @@
       '@keyframes rpBarGel{0%{transform:scale(1,1)}20%{transform:scale(1.014,.92)}52%{transform:scale(.992,1.05)}76%{transform:scale(1.004,.985)}100%{transform:scale(1,1)}}',
       '#app-tabbar.rp-gel .tb-bub{animation:rpBubGel .46s cubic-bezier(.3,1.6,.5,1)}',
       '@keyframes rpBubGel{0%{scale:1 1}32%{scale:1.18 .86}64%{scale:.94 1.1}100%{scale:1 1}}',
+      '#app-tabbar.dragging{--tb-sk:0px!important}',
+      '#app-tabbar{overflow:hidden!important}',
       '#app-tabbar.rp-drag{transition:none!important}',
+      '#app-tabbar.rp-drag .tb-bub{transition:none!important}',
       '#app-tabbar .tb-bub{transition:translate .42s cubic-bezier(.3,1.5,.45,1),scale .3s cubic-bezier(.3,1.5,.5,1),filter .2s}',
       'html.dark header.sticky{background:#17171a!important;background-image:none!important;box-shadow:0 10px 24px -10px #000!important;border-bottom:1px solid #26262b!important}',
 
@@ -1145,31 +1148,41 @@
       if (m) markSwatch(m);
     }
 
-    /* سحب بالإصبع: الشريط والعدسة يميلوا شوية في اتجاه السحب ويرجعوا بنطة */
-    var drag = { on: false, bar: null, bub: null, x: 0, y: 0 };
+    /* سحب بالإصبع: التطبيق بيحرك العدسة جوا حدود التابات، إحنا بس نلغي ميل الشريط
+       ونخلي الشريط يتحرك بعد ما العدسة توصل لآخر الشريط، مع إحساس الجيلي */
+    var drag = { on: false, bar: null, left: 0, lo: 0, hi: 0 };
     document.addEventListener('pointerdown', function (e) {
       var bar = e.target && e.target.closest ? e.target.closest('#app-tabbar') : null;
       if (!bar) return;
-      drag.on = true; drag.bar = bar; drag.bub = bar.querySelector('.tb-bub');
-      drag.x = e.clientX; drag.y = e.clientY;
+      var br = bar.getBoundingClientRect();
+      var cs = [].map.call(bar.querySelectorAll('button'), function (b) { return b.offsetLeft + b.offsetWidth / 2; });
+      if (!cs.length) return;
+      drag.on = true; drag.bar = bar; drag.left = br.left; drag.y0 = e.clientY;
+      drag.lo = Math.min.apply(null, cs);
+      drag.hi = Math.max.apply(null, cs);
       bar.classList.add('rp-drag');
     }, true);
     document.addEventListener('pointermove', function (e) {
       if (!drag.on) return;
-      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      var mx = Math.max(-22, Math.min(22, dx * 0.22));
-      var my = Math.max(-18, Math.min(18, dy * 0.26));
-      drag.bar.style.translate = mx.toFixed(1) + 'px ' + my.toFixed(1) + 'px';
-      var st = 1 + (Math.abs(mx) / 22) * 0.018;
-      var sg = 1 + (Math.min(0, my) / 18) * 0.045;
-      drag.bar.style.scale = st.toFixed(3) + ' ' + sg.toFixed(3);
-      if (drag.bub) drag.bub.style.translate = 'calc(var(--tb-x,50px) - var(--tb-w,84px) / 2 + ' + (dx * 0.28).toFixed(1) + 'px) ' + (dy * 0.3).toFixed(1) + 'px';
+      var px = e.clientX - drag.left;
+      var w = parseFloat(drag.bar.style.getPropertyValue('--tb-w')) || 84;
+      var barW = drag.bar.clientWidth;
+      var minC = w / 2 + 2, maxC = barW - w / 2 - 2;
+      var clamped = Math.max(minC, Math.min(maxC, px));
+      /* العدسة تفضل جوا الشريط دايمًا */
+      if (Math.abs(clamped - px) > 0.5) drag.bar.style.setProperty('--tb-x', clamped.toFixed(1) + 'px');
+      var over = px - clamped;
+      var bx = Math.max(-16, Math.min(16, over * 0.32));
+      var dy = e.clientY - (drag.y0 || e.clientY);
+      var by = Math.max(-18, Math.min(18, dy * 0.26));
+      drag.bar.style.translate = bx.toFixed(1) + 'px ' + by.toFixed(1) + 'px';
+      var sg = 1 + (Math.min(0, by) / 18) * 0.045;
+      drag.bar.style.scale = (1 + (Math.abs(bx) / 16) * 0.012).toFixed(3) + ' ' + sg.toFixed(3);
     }, true);
     function endDrag() {
       if (!drag.on) return;
       drag.on = false;
       if (drag.bar) { drag.bar.style.translate = ''; drag.bar.style.scale = ''; drag.bar.classList.remove('rp-drag'); }
-      if (drag.bub) drag.bub.style.translate = '';
     }
     document.addEventListener('pointerup', endDrag, true);
     document.addEventListener('pointercancel', endDrag, true);
