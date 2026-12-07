@@ -611,7 +611,6 @@
     { id: 'home', icon: 'fa-house', label: 'الرئيسية' },
     { id: 'library', icon: 'fa-book-open', label: 'الروايات' },
     { id: 'search', icon: 'fa-magnifying-glass', label: 'بحث' },
-    { id: 'quran', icon: 'fa-book-quran', label: 'المصحف' },
     { id: 'mylib', icon: 'fa-bookmark', label: 'المكتبة' },
     { id: 'account', icon: 'fa-user', label: 'حسابي' }
   ];
@@ -832,17 +831,7 @@
     if (!b) return;
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (x) {}
     var id = b.dataset.tab;
-    if (id !== 'quran' && window.rpQuran && window.rpQuran.isOpen()) window.rpQuran.close();
-    if (id === 'quran') {
-      closeLib(); closeSearch(true); setActive('quran');
-      var q0 = Date.now();
-      (function tryOpen() {
-        if (window.rpQuran) { window.rpQuran.open(); return; }
-        if (Date.now() - q0 < 5000) { setTimeout(tryOpen, 120); return; }
-        toast('المصحف محتاج تحديث الصفحة');
-      })();
-      return;
-    }
+    if (window.rpQuran && window.rpQuran.isOpen()) window.rpQuran.close();
     if (id === 'account') {
       closeLib(); closeSearch(true); setActive('account');
       if (typeof window.rpOpenAccount === 'function') window.rpOpenAccount();
@@ -863,7 +852,6 @@
   function onView() {
     var v = currentView();
     root.setAttribute('data-view', v);
-    if (window.rpQuran && window.rpQuran.isOpen() && activeTab !== 'quran') window.rpQuran.close();
     if (libOpen()) closeLib();
     if (searchOpen()) closeSearch(true);
     if (v === 'novel-details') setActive('library');
@@ -944,4 +932,45 @@
     var btn = card.querySelector('button[onclick*="\'details\'"]');
     if (btn) btn.click();
   });
+
+  /* كارت «المصحف والأذكار» جوه صفحة حسابي (بدل تبويب في الشريط) */
+  (function quranAccountCard() {
+    function openQuran() {
+      if (window.rpQuran) { window.rpQuran.open(); return; }
+      var t0 = Date.now();
+      (function tryOpen() {
+        if (window.rpQuran) { window.rpQuran.open(); return; }
+        if (Date.now() - t0 < 6000) { setTimeout(tryOpen, 120); return; }
+        try { toast('المصحف محتاج تحديث الصفحة'); } catch (e) {}
+      })();
+    }
+    function makeCard() {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rp-mi';
+      b.setAttribute('data-rpq-card', '1');
+      b.style.cssText = '--c:#0f766e';
+      b.innerHTML = '<span class="ic"><i class="fa-solid fa-book-quran"></i></span>' +
+        '<span class="tx"><b>المصحف والأذكار</b><small>المصحف كامل والأذكار، وتحميل للقراءة بدون إنترنت</small></span>' +
+        '<i class="fa-solid fa-chevron-left ch"></i>';
+      b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openQuran(); });
+      return b;
+    }
+    function inject() {
+      var body = document.getElementById('rp-ac-body');
+      if (!body) return;
+      var list = body.querySelector('.rp-mlist');
+      if (!list || list.querySelector('[data-rpq-card]')) return;
+      var el = makeCard();
+      el.style.setProperty('--i', String(list.children.length));
+      var logout = list.querySelector('button[data-act="logout"]');
+      if (logout) list.insertBefore(el, logout); else list.appendChild(el);
+    }
+    function start() {
+      inject();
+      try { new MutationObserver(inject).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+      setInterval(inject, 1200);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  })();
 })();
