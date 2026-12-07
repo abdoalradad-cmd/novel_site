@@ -1009,10 +1009,10 @@
       'html.dark .rp-np-top{background:#17171a!important}',
       'html.dark #app-tabbar{background:rgba(23,23,26,.60)!important;backdrop-filter:blur(22px) saturate(150%)!important;-webkit-backdrop-filter:blur(22px) saturate(150%)!important;box-shadow:0 -10px 26px -10px rgba(0,0,0,.65),0 -1px 0 rgba(255,255,255,.07)!important}',
       'html.dark #app-tabbar .tb-bub{background:rgba(255,255,255,.055)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 2px 8px -3px rgba(0,0,0,.55)!important;border-color:rgba(255,255,255,.07)!important}',
-      '#app-tabbar{transform-origin:50% 100%;will-change:transform}',
-      '#app-tabbar.rp-gel{animation:rpBarGel .46s cubic-bezier(.3,1.5,.5,1)}',
+      'html.dark #app-tabbar{transform-origin:50% 100%;will-change:transform}',
+      'html.dark #app-tabbar.rp-gel{animation:rpBarGel .46s cubic-bezier(.3,1.5,.5,1)}',
       '@keyframes rpBarGel{0%{transform:scale(1,1)}20%{transform:scale(1.014,.92)}52%{transform:scale(.992,1.05)}76%{transform:scale(1.004,.985)}100%{transform:scale(1,1)}}',
-      '#app-tabbar.rp-gel .tb-bub{animation:rpBubGel .46s cubic-bezier(.3,1.6,.5,1)}',
+      'html.dark #app-tabbar.rp-gel .tb-bub{animation:rpBubGel .46s cubic-bezier(.3,1.6,.5,1)}',
       '@keyframes rpBubGel{0%{scale:1 1}32%{scale:1.18 .86}64%{scale:.94 1.1}100%{scale:1 1}}',
       'html.dark header.sticky{background:#17171a!important;background-image:none!important;box-shadow:0 10px 24px -10px #000!important;border-bottom:1px solid #26262b!important}',
 
