@@ -1006,7 +1006,7 @@
       'html.dark .rp-mh{background:linear-gradient(160deg,#1d1d21 0%,#17171a 55%,#111113 100%)!important;box-shadow:0 14px 34px rgba(0,0,0,.55)!important}',
       'html.dark .rp-mh::before,html.dark .rp-mh::after{background:rgba(255,255,255,.045)!important}',
       'html.dark .rp-mh-av{background:#1f1f23!important}',
-      'html.dark .rp-np-top{background:#17171a!important}',
+      'html.dark .rp-np-top{background:linear-gradient(135deg,var(--brand-primary,#065f46),var(--brand-primary-dark,#022c22))!important;color:#fff!important;box-shadow:0 6px 20px rgba(2,44,34,.28)!important}',
       /* نفس شفافية الوضع الفاتح بالظبط: الشريط نفسه شفاف والزجاج على ::before */
       'html.dark #app-tabbar{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 12px 26px -12px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.25)!important}',
       'html.dark #app-tabbar::before{background:transparent!important;backdrop-filter:blur(3px) saturate(1.15)!important;-webkit-backdrop-filter:blur(3px) saturate(1.15)!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.10),inset 0 3px 6px -5px rgba(255,255,255,.05)!important}',
@@ -1023,7 +1023,6 @@
       '#app-tabbar.rp-drag{transition:none!important}',
       '#app-tabbar.rp-drag .tb-bub{transition:none!important}',
       '#app-tabbar .tb-bub{transition:translate .42s cubic-bezier(.3,1.5,.45,1),scale .3s cubic-bezier(.3,1.5,.5,1),filter .2s}',
-      'html.dark header.sticky{background:#17171a!important;background-image:none!important;box-shadow:0 10px 24px -10px #000!important;border-bottom:1px solid #26262b!important}',
 
       /* --- رابع خيار في القارئ: أسود كامل --- */
       '#reader-paper.rp-black{background:#000!important;color:#e8e8e8!important;border-color:rgba(255,255,255,.08)!important;box-shadow:0 18px 40px rgba(0,0,0,.6)!important}',
