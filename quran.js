@@ -293,7 +293,7 @@ html.is-native-app #rpq-x{display:none}
   function fetchBundle(onp) {
     return new Promise(function (res, rej) {
       var x = new XMLHttpRequest();
-      x.open('GET', BASE + '1-quran.json', true);
+      x.open('GET', BASE + 'quran.json', true);
       x.responseType = 'text';
       x.onprogress = function (e) { if (onp && e.lengthComputable && e.total) onp(e.loaded, e.total); };
       x.onload = function () {
@@ -324,7 +324,7 @@ html.is-native-app #rpq-x{display:none}
   function getAdhkar() {
     if (memA) return Promise.resolve(memA);
     var c = lsGet(LS.adh);
-    return fetch(BASE + '2-adhkar.json', { cache: 'force-cache' }).then(function (r) {
+    return fetch(BASE + 'adhkar.json', { cache: 'force-cache' }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (j) {
