@@ -1,0 +1,783 @@
+/* RadPad — تبويب «المصحف والأذكار»
+   - المصحف كامل (١١٤ سورة) يُقرأ أونلاين، وينزل نسخة محفوظة على الجهاز تقرأها بدون نت.
+   - الأذكار من حصن المسلم (١٣٢ بابًا) مع عدّاد لكل ذكر.
+   - البيانات من مشاريع مفتوحة المصدر — المصادر والرخص في quran/README.md
+   لا يعتمد على أي مكتبة خارجية، ويعمل في الموقع وفي التطبيق. */
+(function () {
+  'use strict';
+  if (window.rpQuran) return;
+
+  var BASE = (function () {
+    try { var s = document.currentScript && document.currentScript.src; if (s) return new URL('.', s).href; } catch (e) {}
+    return location.href.replace(/[^/]*$/, '');
+  })();
+  var D = BASE + 'quran/data/';
+
+  var LS = { meta: 'rpq_meta1', adh: 'rpq_adh1', off: 'rpq_off1', pos: 'rpq_pos1', fs: 'rpq_fs1', cnt: 'rpq_cnt1' };
+
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function esc(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function toast(m) { try { if (typeof window.showToast === 'function') return window.showToast(m); } catch (e) {} }
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {} }
+
+  /* ============================ التنسيقات ============================ */
+  var CSS = `
+#rpq{position:fixed;inset:0;z-index:9200;display:none;flex-direction:column;direction:rtl;
+  background:var(--g-bg,#e6ede8);color:var(--g-t,#0f3d2e);font-family:var(--ui-font,Cairo,sans-serif);
+  --rpq-bg:var(--g-bg,#e6ede8);--rpq-t:var(--g-t,#0f3d2e);--rpq-s:var(--g-s,#6b7f74);
+  --rpq-d:var(--g-d,#c3cdc6);--rpq-l:var(--g-l,#fbfffc);--rpq-a:var(--g-a,15,107,74);
+  --rpq-gold:#b8862f;--rpq-paper:#fdf8ee;--rpq-line:rgba(184,134,47,.26);--rpq-tb:0px}
+html.dark #rpq{--rpq-gold:#dcb168;--rpq-paper:#101b16;--rpq-line:rgba(220,177,104,.24)}
+#rpq.on{display:flex}
+#rpq *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html.is-native-app #rpq{--rpq-tb:calc(78px + env(safe-area-inset-bottom,0px))}
+@font-face{font-family:'RPQ Amiri';src:url('${BASE}amiri-quran.woff2') format('woff2');font-display:swap;font-weight:400;font-style:normal}
+.rpq-q{font-family:'RPQ Amiri','Amiri Quran',Amiri,'Noto Naskh Arabic',serif}
+
+/* الشريط العلوي */
+.rpq-top{position:relative;z-index:3;display:flex;align-items:center;gap:10px;flex:0 0 auto;
+  padding:calc(9px + max(var(--sat,0px),env(safe-area-inset-top,0px))) 14px 9px;
+  background:linear-gradient(180deg,var(--rpq-bg) 62%,rgba(0,0,0,0));
+  border-bottom:1px solid var(--rpq-line)}
+.rpq-top .rpq-ttl{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.rpq-top .rpq-ttl b{font-size:1.02rem;font-weight:900;letter-spacing:-.2px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rpq-top .rpq-ttl span{font-size:.68rem;color:var(--rpq-s);font-weight:700}
+.rpq-ico{flex:0 0 auto;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;cursor:pointer;
+  border-radius:14px;background:var(--rpq-bg);color:rgb(var(--rpq-a));font-size:.98rem;
+  box-shadow:5px 5px 11px var(--rpq-d),-5px -5px 11px var(--rpq-l)}
+.rpq-ico:active{box-shadow:inset 3px 3px 7px var(--rpq-d),inset -3px -3px 7px var(--rpq-l)}
+.rpq-ico[hidden]{display:none}
+.rpq-acts{display:flex;gap:8px}
+html.is-native-app #rpq-x{display:none}
+
+/* جسم الصفحة */
+#rpq-body{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:14px 14px calc(28px + var(--rpq-tb));scroll-behavior:smooth}
+.rpq-wrap{max-width:720px;margin:0 auto}
+
+/* عناوين */
+.rpq-h{display:flex;align-items:center;gap:8px;margin:22px 4px 12px;font-size:.95rem;font-weight:900}
+.rpq-h i{color:var(--rpq-gold);font-size:.82rem}
+.rpq-h em{margin-inline-start:auto;font-style:normal;font-size:.7rem;font-weight:800;color:var(--rpq-s)}
+
+/* كارت المصحف */
+.rpq-hero{position:relative;overflow:hidden;border-radius:26px;padding:20px 18px 18px;
+  background:
+    radial-gradient(120% 90% at 84% -20%,rgba(255,255,255,.5),rgba(255,255,255,0) 55%),
+    linear-gradient(160deg,rgb(var(--rpq-a)) 0%,#0b3b2c 55%,#072a1f 100%);
+  color:#f4fbf7;box-shadow:0 16px 34px -16px rgba(4,32,24,.75),inset 0 1px 0 rgba(255,255,255,.18)}
+.rpq-hero::before{content:"";position:absolute;inset:7px;border:1px solid rgba(220,177,104,.4);border-radius:20px;pointer-events:none}
+.rpq-hero::after{content:"";position:absolute;width:230px;height:230px;left:-70px;top:-90px;border-radius:50%;
+  background:radial-gradient(circle,rgba(220,177,104,.22),rgba(220,177,104,0) 70%);pointer-events:none}
+.rpq-hero .rpq-hk{font-size:.66rem;font-weight:800;letter-spacing:2.5px;color:#dcb168;opacity:.95}
+.rpq-hero .rpq-ht{font-size:1.85rem;font-weight:900;margin:6px 0 2px;line-height:1.15;letter-spacing:-.5px}
+.rpq-hero .rpq-hq{font-size:1.5rem;line-height:1.6;color:#f7e9c9;margin:2px 0 4px}
+.rpq-hero .rpq-hm{font-size:.74rem;font-weight:700;color:rgba(244,251,247,.72);display:flex;gap:10px;flex-wrap:wrap}
+.rpq-hero .rpq-hm b{color:#dcb168;font-weight:900}
+.rpq-hbtns{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}
+.rpq-b{border:0;cursor:pointer;font-family:inherit;font-weight:900;font-size:.82rem;border-radius:15px;padding:12px 16px;
+  display:inline-flex;align-items:center;gap:7px;transition:transform .12s,box-shadow .15s}
+.rpq-b:active{transform:scale(.97)}
+.rpq-b.gold{background:linear-gradient(150deg,#e9c47c,#c8933a);color:#20160a;box-shadow:0 8px 18px -8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.5)}
+.rpq-b.glass{background:rgba(255,255,255,.13);color:#f4fbf7;border:1px solid rgba(255,255,255,.22)}
+.rpq-b.solid{background:var(--rpq-bg);color:rgb(var(--rpq-a));box-shadow:6px 6px 13px var(--rpq-d),-6px -6px 13px var(--rpq-l)}
+.rpq-b.flat{background:rgba(var(--rpq-a),.12);color:rgb(var(--rpq-a));box-shadow:none}
+.rpq-hero .rpq-b.glass[disabled]{opacity:.55}
+.rpq-dl{margin-top:12px}
+.rpq-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:10px}
+.rpq-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#e9c47c,#dcb168);transition:width .3s}
+.rpq-dl-note{margin-top:7px;font-size:.68rem;font-weight:700;color:rgba(244,251,247,.72);display:flex;align-items:center;gap:6px}
+.rpq-dl-note.ok{color:#9ff0c4}
+
+/* متابعة القراءة */
+.rpq-cont{display:flex;align-items:center;gap:11px;margin-top:14px;padding:12px 14px;border-radius:19px;
+  background:var(--rpq-bg);box-shadow:6px 6px 14px var(--rpq-d),-6px -6px 14px var(--rpq-l);cursor:pointer;border:0;
+  width:100%;text-align:right;font-family:inherit;color:var(--rpq-t)}
+.rpq-cont:active{box-shadow:inset 4px 4px 9px var(--rpq-d),inset -4px -4px 9px var(--rpq-l)}
+.rpq-cont .ic{width:36px;height:36px;flex:0 0 auto;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:rgba(var(--rpq-a),.12);color:rgb(var(--rpq-a));font-size:.9rem}
+.rpq-cont b{display:block;font-size:.82rem;font-weight:900}
+.rpq-cont span{display:block;font-size:.68rem;color:var(--rpq-s);font-weight:700;margin-top:2px}
+
+/* شبكة الأذكار */
+.rpq-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.rpq-tile{position:relative;overflow:hidden;border:0;cursor:pointer;font-family:inherit;text-align:right;
+  padding:14px 13px 13px;border-radius:20px;background:var(--rpq-bg);color:var(--rpq-t);
+  box-shadow:6px 6px 14px var(--rpq-d),-6px -6px 14px var(--rpq-l);display:flex;flex-direction:column;gap:8px;min-height:96px}
+.rpq-tile:active{box-shadow:inset 4px 4px 9px var(--rpq-d),inset -4px -4px 9px var(--rpq-l)}
+.rpq-tile .ic{width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:.88rem;
+  background:linear-gradient(150deg,rgba(var(--rpq-a),.16),rgba(var(--rpq-a),.06));color:rgb(var(--rpq-a))}
+.rpq-tile b{font-size:.84rem;font-weight:900;line-height:1.25}
+.rpq-tile small{font-size:.66rem;color:var(--rpq-s);font-weight:700}
+.rpq-tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;min-height:0;gap:12px}
+.rpq-tile.wide b{flex:1}
+.rpq-tile.wide .ic{background:linear-gradient(150deg,#e9c47c,#c8933a);color:#20160a}
+
+/* قائمة السور */
+.rpq-search{position:sticky;top:0;z-index:2;padding:2px 0 10px;background:linear-gradient(180deg,var(--rpq-bg) 72%,rgba(0,0,0,0))}
+.rpq-search .box{position:relative}
+.rpq-search input{width:100%;border:0;outline:0;font-family:inherit;font-weight:700;font-size:.84rem;color:var(--rpq-t);
+  background:var(--rpq-bg);border-radius:16px;padding:13px 42px 13px 14px;
+  box-shadow:inset 4px 4px 9px var(--rpq-d),inset -4px -4px 9px var(--rpq-l)}
+.rpq-search .box>i{position:absolute;right:15px;top:50%;transform:translateY(-50%);color:var(--rpq-s);font-size:.85rem}
+.rpq-rows{display:flex;flex-direction:column;gap:8px}
+.rpq-row{display:flex;align-items:center;gap:12px;width:100%;border:0;cursor:pointer;font-family:inherit;text-align:right;
+  padding:11px 12px;border-radius:17px;background:var(--rpq-bg);color:var(--rpq-t);
+  box-shadow:5px 5px 12px var(--rpq-d),-5px -5px 12px var(--rpq-l)}
+.rpq-row:active{box-shadow:inset 4px 4px 8px var(--rpq-d),inset -4px -4px 8px var(--rpq-l)}
+.rpq-num{flex:0 0 auto;width:38px;height:38px;display:flex;align-items:center;justify-content:center;position:relative;
+  font-size:.78rem;font-weight:900;color:var(--rpq-gold)}
+.rpq-num::before,.rpq-num::after{content:"";position:absolute;inset:5px;border:1.4px solid var(--rpq-line);border-radius:9px;transform:rotate(45deg)}
+.rpq-num::after{inset:9px;border-radius:7px;transform:none}
+.rpq-num span{position:relative;z-index:1;font-family:'RPQ Amiri',serif}
+.rpq-rt{flex:1;min-width:0}
+.rpq-rt b{display:block;font-size:.9rem;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rpq-rt small{display:block;font-size:.65rem;color:var(--rpq-s);font-weight:700;margin-top:1px}
+.rpq-row>.fa-chevron-left{color:var(--rpq-s);font-size:.62rem;opacity:.6}
+
+/* صفحة القراءة */
+.rpq-reader{background:var(--rpq-paper);border:1px solid var(--rpq-line);border-radius:22px;padding:0 0 22px;
+  box-shadow:0 10px 26px -18px rgba(0,0,0,.4);position:relative;overflow:hidden}
+.rpq-reader::before{content:"";position:absolute;inset:8px;border:1px solid var(--rpq-line);border-radius:16px;pointer-events:none;opacity:.7}
+.rpq-sh{position:relative;padding:20px 18px 12px;text-align:center}
+.rpq-sh .orn{color:var(--rpq-gold);line-height:0;opacity:.85;display:flex;justify-content:center}
+.rpq-sh h2{margin:6px 0 3px;font-size:1.42rem;font-weight:900;color:var(--rpq-t)}
+.rpq-sh .m{font-size:.66rem;font-weight:800;color:var(--rpq-s);letter-spacing:.4px}
+.rpq-sh .rule{height:1px;background:linear-gradient(90deg,transparent,var(--rpq-line),transparent);margin:11px 16px 0}
+.rpq-basm{text-align:center;font-size:1.16rem;color:var(--rpq-t);margin:6px 0 14px;opacity:.95}
+.rpq-ayahs{font-size:var(--rpq-fs,1.34rem);line-height:2.3;text-align:justify;text-justify:inter-word;
+  padding:0 18px;color:var(--rpq-t);word-spacing:.02em}
+.rpq-a{cursor:pointer;border-radius:6px;transition:background .18s;padding:1px 0}
+.rpq-a.on{background:rgba(220,177,104,.24);box-shadow:0 0 0 3px rgba(220,177,104,.24)}
+.rpq-an{display:inline-flex;align-items:center;justify-content:center;min-width:1.78em;height:1.78em;margin:0 .2em;
+  font-family:'RPQ Amiri',serif;font-size:.66em;color:var(--rpq-gold);border:1.2px solid var(--rpq-line);
+  background:radial-gradient(circle at 50% 40%,rgba(220,177,104,.14),rgba(220,177,104,0) 70%);
+  border-radius:50%;vertical-align:middle;position:relative;line-height:1;padding:0 .12em;font-weight:400}
+.rpq-an::before{content:"";position:absolute;inset:-4.5px;border:1px solid var(--rpq-line);border-radius:50%;opacity:.45}
+.rpq-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.rpq-sajda{display:inline-block;font-size:.6rem;font-weight:800;color:var(--rpq-gold);border:1px solid var(--rpq-line);border-radius:8px;padding:1px 6px;margin:0 4px;vertical-align:middle}
+
+/* الأذكار */
+.rpq-adh-note{display:flex;gap:9px;align-items:flex-start;font-size:.7rem;font-weight:700;color:var(--rpq-s);
+  background:rgba(var(--rpq-a),.08);border-radius:14px;padding:10px 12px;margin-bottom:12px;line-height:1.6}
+.rpq-adh-note i{color:var(--rpq-gold);margin-top:2px}
+.rpq-adh{background:var(--rpq-bg);border-radius:20px;padding:15px 14px 13px;margin-bottom:11px;
+  box-shadow:6px 6px 14px var(--rpq-d),-6px -6px 14px var(--rpq-l);position:relative;transition:box-shadow .2s}
+.rpq-adh.done{box-shadow:6px 6px 14px var(--rpq-d),-6px -6px 14px var(--rpq-l),inset 3px 0 0 #10b981}
+.rpq-adh .tx{font-size:1.02rem;line-height:2;font-weight:500;color:var(--rpq-t);text-align:justify}
+.rpq-adh .tx .ev{color:var(--rpq-gold);font-weight:700}
+.rpq-adh .f{display:flex;align-items:center;gap:9px;margin-top:12px}
+.rpq-adh .f .sp{flex:1;font-size:.66rem;font-weight:800;color:var(--rpq-s)}
+.rpq-tap{border:0;cursor:pointer;font-family:inherit;font-weight:900;font-size:.74rem;color:#20160a;
+  background:linear-gradient(150deg,#e9c47c,#c8933a);border-radius:13px;padding:9px 14px;display:inline-flex;align-items:center;gap:6px;
+  box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
+.rpq-tap:active{transform:scale(.96)}
+.rpq-adh.done .rpq-tap{background:linear-gradient(150deg,#34d399,#059669);color:#04231a}
+.rpq-dot{width:30px;height:30px;flex:0 0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:.66rem;font-weight:900;color:rgb(var(--rpq-a));background:rgba(var(--rpq-a),.12)}
+.rpq-adh.done .rpq-dot{background:rgba(16,185,129,.16);color:#059669}
+
+/* مصدر */
+.rpq-src{margin:26px 2px 6px;padding:13px 14px;border-radius:16px;background:rgba(var(--rpq-a),.06);
+  font-size:.66rem;line-height:1.85;color:var(--rpq-s);font-weight:700}
+.rpq-src b{color:var(--rpq-t);font-weight:900}
+.rpq-src a{color:rgb(var(--rpq-a));font-weight:900;text-decoration:none}
+
+/* حالة التحميل */
+.rpq-load{display:flex;align-items:center;justify-content:center;gap:9px;padding:26px 10px;color:var(--rpq-s);
+  font-size:.8rem;font-weight:800}
+.rpq-spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--rpq-line);border-top-color:var(--rpq-gold);animation:rpqspin .8s linear infinite}
+@keyframes rpqspin{to{transform:rotate(360deg)}}
+.rpq-empty{text-align:center;padding:34px 16px;color:var(--rpq-s);font-size:.8rem;font-weight:800}
+.rpq-empty i{display:block;font-size:1.6rem;margin-bottom:10px;opacity:.4}
+@media (max-width:360px){.rpq-hero .rpq-ht{font-size:1.6rem}.rpq-grid{gap:9px}}
+`;
+
+  /* ============================ الهيكل ============================ */
+  var root = null, wrap = null, ttlEl = null, subEl = null, backBtn = null, actsEl = null;
+  var stack = [], cur = null;
+
+  function build() {
+    if (root) return;
+    var st = document.createElement('style');
+    st.id = 'rpq-css';
+    st.textContent = CSS;
+    (document.head || document.documentElement).appendChild(st);
+
+    root = document.createElement('div');
+    root.id = 'rpq';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-label', 'المصحف والأذكار');
+    root.innerHTML =
+      '<div class="rpq-top">' +
+        '<button class="rpq-ico" id="rpq-back" aria-label="رجوع" hidden><i class="fa-solid fa-arrow-right"></i></button>' +
+        '<div class="rpq-ttl"><b id="rpq-t">المصحف والأذكار</b><span id="rpq-s"></span></div>' +
+        '<div class="rpq-acts" id="rpq-acts"></div>' +
+        '<button class="rpq-ico" id="rpq-x" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>' +
+      '</div>' +
+      '<div id="rpq-body"><div class="rpq-wrap" id="rpq-wrap"></div></div>';
+    document.body.appendChild(root);
+
+    wrap = root.querySelector('#rpq-wrap');
+    ttlEl = root.querySelector('#rpq-t');
+    subEl = root.querySelector('#rpq-s');
+    backBtn = root.querySelector('#rpq-back');
+    actsEl = root.querySelector('#rpq-acts');
+    root.querySelector('#rpq-x').addEventListener('click', close);
+    backBtn.addEventListener('click', back);
+    root.addEventListener('click', onClick);
+  }
+
+  function setHead(title, sub, showBack, acts) {
+    ttlEl.textContent = title || 'المصحف والأذكار';
+    subEl.textContent = sub || '';
+    subEl.hidden = !sub;
+    backBtn.hidden = !showBack;
+    actsEl.innerHTML = acts || '';
+  }
+
+  function paint(html) {
+    wrap.innerHTML = html;
+    var b = root.querySelector('#rpq-body');
+    if (b) b.scrollTop = 0;
+  }
+
+  function go(name, arg, push) {
+    if (push !== false && cur) stack.push(cur);
+    cur = { name: name, arg: arg };
+    render(name, arg);
+  }
+
+  function render(name, arg) {
+    if (name === 'home') screenHome();
+    else if (name === 'surahs') screenSurahs(arg);
+    else if (name === 'read') screenRead(arg);
+    else if (name === 'adhkar') screenAdhkar();
+    else if (name === 'cat') screenCat(arg);
+  }
+
+  function back() {
+    if (!stack.length) { close(); return; }
+    cur = stack.pop();
+    render(cur.name, cur.arg);
+  }
+
+  function open() {
+    build();
+    root.classList.add('on');
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    if (!cur) go('home', null, false);
+    buzz(6);
+  }
+
+  function close() {
+    if (!root) return;
+    root.classList.remove('on');
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+    stack = []; cur = null;
+    if (window.__appAfterOverlay) { try { window.__appAfterOverlay(); } catch (e) {} }
+  }
+
+  /* ============================ البيانات ============================ */
+  var memB = null, memA = null;
+
+  function fetchBundle(onp) {
+    return new Promise(function (res, rej) {
+      var x = new XMLHttpRequest();
+      x.open('GET', BASE + '1-quran.json', true);
+      x.responseType = 'text';
+      x.onprogress = function (e) { if (onp && e.lengthComputable && e.total) onp(e.loaded, e.total); };
+      x.onload = function () {
+        if (x.status >= 200 && x.status < 300) {
+          try {
+            var j = JSON.parse(x.response);
+            if (!j || !j.s || !j.v) throw new Error('bad');
+            idbPut('q', j);
+            lsSet(LS.off, { at: Date.now(), bytes: (x.response.length * 1.0) | 0 });
+            res(j);
+          } catch (e) { rej(e); }
+        } else rej(new Error('HTTP ' + x.status));
+      };
+      x.onerror = function () { rej(new Error('net')); };
+      x.ontimeout = function () { rej(new Error('timeout')); };
+      x.send();
+    });
+  }
+
+  function getBundle(onp) {
+    if (memB) return Promise.resolve(memB);
+    return idbGet('q').then(function (v) {
+      if (v && v.s && v.v) { memB = v; return v; }
+      return fetchBundle(onp).then(function (j) { memB = j; return j; });
+    });
+  }
+
+  function getAdhkar() {
+    if (memA) return Promise.resolve(memA);
+    var c = lsGet(LS.adh);
+    return fetch(BASE + '2-adhkar.json', { cache: 'force-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      memA = j; lsSet(LS.adh, j); return j;
+    }, function () {
+      if (c && c.cats) { memA = c; return c; }
+      throw new Error('no adhkar');
+    });
+  }
+
+  var dbP = null;
+  function idb() {
+    if (dbP) return dbP;
+    dbP = new Promise(function (res) {
+      try {
+        if (!window.indexedDB) { res(null); return; }
+        var r = indexedDB.open('radpad_quran', 1);
+        r.onupgradeneeded = function () { try { r.result.createObjectStore('s'); } catch (e) {} };
+        r.onsuccess = function () { res(r.result); };
+        r.onerror = function () { res(null); };
+        r.onblocked = function () { res(null); };
+      } catch (e) { res(null); }
+    });
+    return dbP;
+  }
+  function idbGet(k) {
+    return idb().then(function (d) {
+      if (!d) return null;
+      return new Promise(function (res) {
+        try {
+          var q = d.transaction('s', 'readonly').objectStore('s').get(k);
+          q.onsuccess = function () { res(q.result || null); };
+          q.onerror = function () { res(null); };
+        } catch (e) { res(null); }
+      });
+    });
+  }
+  function idbPut(k, v) {
+    return idb().then(function (d) {
+      if (!d) return;
+      return new Promise(function (res) {
+        try {
+          var t = d.transaction('s', 'readwrite');
+          t.objectStore('s').put(v, k);
+          t.oncomplete = function () { res(); };
+          t.onerror = function () { res(); };
+          t.onabort = function () { res(); };
+        } catch (e) { res(); }
+      });
+    });
+  }
+  function idbClear() {
+    return idb().then(function (d) {
+      if (!d) return;
+      return new Promise(function (res) {
+        try { var t = d.transaction('s', 'readwrite'); t.objectStore('s').clear(); t.oncomplete = function () { res(); }; t.onerror = function () { res(); }; }
+        catch (e) { res(); }
+      });
+    });
+  }
+
+  function offState() { return lsGet(LS.off); }
+  function isFullOffline() { return !!offState(); }
+
+  /* عدّاد الأذكار اليومي */
+  function todayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function counts() {
+    var c = lsGet(LS.cnt);
+    if (!c || c.d !== todayKey()) { c = { d: todayKey(), c: {} }; lsSet(LS.cnt, c); }
+    return c;
+  }
+  function setCount(key, v) { var c = counts(); c.c[key] = v; lsSet(LS.cnt, c); }
+
+  /* ============================ الرئيسية ============================ */
+  var QUICK = [
+    { k: 'أذكار الصباح والمساء', mode: 'ص', t: 'أذكار الصباح', ic: 'fa-sun', s: 'أذكار الصباح' },
+    { k: 'أذكار الصباح والمساء', mode: 'م', t: 'أذكار المساء', ic: 'fa-moon', s: 'أذكار المساء' },
+    { k: 'أذكار النوم', t: 'أذكار النوم', ic: 'fa-bed', s: 'قبل ما تنام' },
+    { k: 'أذكار الاستيقاظ من النوم', t: 'أذكار الاستيقاظ', ic: 'fa-sun-plant-wilt', s: 'أول ما تصحى' },
+    { k: 'الأذكار بعد السلام من الصلاة', t: 'بعد الصلاة', ic: 'fa-mosque', s: 'بعد كل صلاة' },
+    { k: 'دعاء الهم والحزن', t: 'الهم والحزن', ic: 'fa-cloud-rain', s: 'لما يضيق صدرك' }
+  ];
+
+  function screenHome() {
+    setHead('المصحف والأذكار', '', false, '');
+    var pos = lsGet(LS.pos), off = offState(), full = isFullOffline();
+    var cont = pos && pos.n ? '<button class="rpq-cont" data-act="cont"><span class="ic"><i class="fa-solid fa-book-open-reader"></i></span>' +
+      '<span><b>واصل من حيث توقفت</b><span>' + esc('سورة ' + (pos.name || '') + (pos.a > 1 ? ' · الآية ' + ar(pos.a) : '')) + '</span></span>' +
+      '<i class="fa-solid fa-chevron-left" style="margin-inline-start:auto;color:var(--rpq-s);font-size:.62rem"></i></button>' : '';
+
+    var dl = full
+      ? '<button class="rpq-b glass" data-act="del"><i class="fa-solid fa-circle-check" style="color:#9ff0c4"></i>محفوظ على جهازك</button>' +
+        '<div class="rpq-dl-note ok"><i class="fa-solid fa-wifi"></i>تقرأه في أي وقت بدون إنترنت · ' + (off && off.bytes ? (off.bytes / 1048576).toFixed(1) + ' ميجا' : '١١٤ سورة') + '</div>'
+      : '<button class="rpq-b glass" data-act="dl"><i class="fa-solid fa-download"></i>تحميل بدون إنترنت</button>' +
+        '<div class="rpq-dl-note"><i class="fa-solid fa-circle-info"></i>نزّله مرة واحدة (حوالي ١.٣ ميجا) واقرأه بعد كده بدون نت</div>';
+
+    paint(
+      '<div class="rpq-hero">' +
+        '<div class="rpq-hk">المصحف الشريف</div>' +
+        '<div class="rpq-ht">المصحف كامل</div>' +
+        '<div class="rpq-hq rpq-q">وَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ</div>' +
+        '<div class="rpq-hm"><span><b>١١٤</b> سورة</span><span><b>٦٢٣٦</b> آية</span><span>رواية حفص عن عاصم</span></div>' +
+        '<div class="rpq-hbtns">' +
+          '<button class="rpq-b gold" data-act="read"><i class="fa-solid fa-book-open"></i>اقرأ الآن</button>' +
+          dl +
+        '</div>' +
+        '<div class="rpq-dl" id="rpq-dlbox" hidden><div class="rpq-bar"><i id="rpq-dlbar"></i></div><div class="rpq-dl-note" id="rpq-dlmsg"></div></div>' +
+      '</div>' +
+      cont +
+      '<div class="rpq-h"><i class="fa-solid fa-hands-praying"></i>الأذكار<em>من حصن المسلم</em></div>' +
+      '<div class="rpq-grid" id="rpq-quick"><div class="rpq-load"><span class="rpq-spin"></span> جاري التحميل…</div></div>' +
+      '<div class="rpq-src">' +
+        '<b>مصادر المحتوى:</b> نص المصحف من مشروع <a href="https://github.com/rn0x/Quran-Data" target="_blank" rel="noopener">Quran-Data</a> (رخصة MIT)، والأذكار من <a href="https://github.com/YousefAsalya/Islamic-Pro-azkar-API" target="_blank" rel="noopener">Islamic Pro Azkar API</a> (رخصة MIT) عن كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني. الخط: Amiri Quran (رخصة OFL). ' +
+      '</div>'
+    );
+    fillQuick();
+  }
+
+  function fillQuick() {
+    var box = root.querySelector('#rpq-quick');
+    if (!box) return;
+    getAdhkar().then(function (d) {
+      var cats = d.cats || [];
+      var byName = {};
+      cats.forEach(function (c, i) { byName[c.n] = i; });
+      var tiles = QUICK.map(function (q) {
+        var i = byName[q.k];
+        if (i == null) return '';
+        return '<button class="rpq-tile" data-act="cat" data-i="' + i + '" data-mode="' + (q.mode || '') + '">' +
+          '<span class="ic"><i class="fa-solid ' + q.ic + '"></i></span>' +
+          '<b>' + esc(q.t) + '</b><small>' + esc(cats[i].a.length + ' ذكر') + '</small></button>';
+      }).join('');
+      box.innerHTML = tiles + '<button class="rpq-tile wide" data-act="all"><span class="ic"><i class="fa-solid fa-layer-group"></i></span>' +
+        '<b>كل الأذكار<small style="display:block;font-weight:700">' + ar(cats.length) + ' بابًا · أذكار وأدعية من الكتاب والسنة</small></b>' +
+        '<i class="fa-solid fa-chevron-left" style="color:var(--rpq-s);font-size:.62rem"></i></button>';
+    }, function () {
+      box.innerHTML = '<div class="rpq-empty"><i class="fa-solid fa-plug-circle-xmark"></i>محتاج اتصال بالإنترنت أول مرة لتحميل الأذكار</div>';
+    });
+  }
+
+  function runDownload() {
+    var box = root.querySelector('#rpq-dlbox'), bar = root.querySelector('#rpq-dlbar'), msg = root.querySelector('#rpq-dlmsg');
+    if (!box) return;
+    box.hidden = false;
+    bar.style.width = '2%';
+    msg.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i>بدأ التحميل…';
+    var last = 0;
+    fetchBundle(function (got, total) {
+      var p = Math.max(2, Math.min(99, Math.round(got / total * 100)));
+      if (p - last < 2) return;
+      last = p;
+      bar.style.width = p + '%';
+      msg.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i>نزّل ' + ar(Math.round(got / 1024)) + ' من ' + ar(Math.round(total / 1024)) + ' كيلو · ' + ar(p) + '٪';
+    }).then(function (j) {
+      memB = j;
+      bar.style.width = '100%';
+      msg.innerHTML = '<i class="fa-solid fa-circle-check"></i>خلاص، المصحف كامل على جهازك';
+      toast('المصحف نزل على جهازك — تقرأه بدون نت في أي وقت');
+      buzz(20);
+      setTimeout(function () { if (cur && cur.name === 'home') screenHome(); }, 1100);
+    }, function () {
+      msg.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>التحميل ما كملش، جرّب تاني';
+    });
+  }
+
+  /* ============================ قائمة السور ============================ */
+  var lastQ = '';
+  function screenSurahs() {
+    setHead('المصحف كامل', '١١٤ سورة', true, '');
+    paint('<div class="rpq-search"><div class="box"><i class="fa-solid fa-magnifying-glass"></i>' +
+      '<input id="rpq-q" type="search" placeholder="ابحث باسم السورة أو رقمها…" value="' + esc(lastQ) + '" autocomplete="off"></div></div>' +
+      '<div class="rpq-rows" id="rpq-list"><div class="rpq-load"><span class="rpq-spin"></span> جاري التحميل…</div></div>');
+    var q = root.querySelector('#rpq-q'), list = root.querySelector('#rpq-list');
+    var timer = null;
+    q.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { lastQ = q.value; paintSurahs(list, lastQ); }, 120);
+    });
+    getBundle().then(function (b) { paintSurahs(list, lastQ, b.s); }, function () {
+      list.innerHTML = '<div class="rpq-empty"><i class="fa-solid fa-plug-circle-xmark"></i>محتاج اتصال بالإنترنت أول مرة</div>';
+    });
+  }
+
+  function normQ(s) {
+    return String(s || '').toLowerCase().replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[\u064b-\u065f\u0670]/g, '').replace(/[^ء-ي0-9a-z]+/g, ' ').trim();
+  }
+
+  function paintSurahs(list, q, meta) {
+    if (!list) return;
+    if (!meta) return;
+    var t = normQ(q), digits = String(q || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+    var rows = meta.filter(function (s) {
+      if (!t) return true;
+      if (/^\d+$/.test(digits.trim()) && String(s.n) === digits.trim()) return true;
+      return normQ(s.name).indexOf(t) !== -1;
+    });
+    if (!rows.length) { list.innerHTML = '<div class="rpq-empty"><i class="fa-solid fa-face-frown"></i>مفيش سورة بالاسم ده</div>'; return; }
+    list.innerHTML = rows.map(function (s) {
+      return '<button class="rpq-row" data-act="open" data-n="' + s.n + '">' +
+        '<span class="rpq-num"><span>' + ar(s.n) + '</span></span>' +
+        '<span class="rpq-rt"><b>' + esc(s.name) + '</b><small>' + esc(s.place + ' · ' + ar(s.count) + ' آية') + '</small></span>' +
+        '<i class="fa-solid fa-chevron-left"></i></button>';
+    }).join('');
+  }
+
+  /* ============================ صفحة السورة ============================ */
+  var fontPx = +(lsGet(LS.fs) || 0) || 21.5;
+  function setFont(d) {
+    fontPx = Math.max(17, Math.min(34, fontPx + d));
+    lsSet(LS.fs, fontPx);
+    var a = root.querySelector('#rpq-ayahs');
+    if (a) a.style.setProperty('--rpq-fs', fontPx + 'px');
+    var ar2 = root.querySelector('.rpq-ayahs');
+    if (ar2) ar2.style.fontSize = fontPx + 'px';
+  }
+
+  function screenRead(arg) {
+    var n = (arg && arg.n) || 1, at = (arg && arg.a) || 0;
+    var acts = '<button class="rpq-ico" data-act="list" aria-label="قائمة السور"><i class="fa-solid fa-list-ul"></i></button>' +
+      '<button class="rpq-ico" data-act="f-" aria-label="تصغير الخط"><i class="fa-solid fa-minus"></i></button>' +
+      '<button class="rpq-ico" data-act="f+" aria-label="تكبير الخط"><i class="fa-solid fa-plus"></i></button>';
+    setHead('المصحف', '', true, acts);
+    paint('<div class="rpq-load"><span class="rpq-spin"></span> جاري فتح السورة…</div>');
+    getBundle().then(function (b) {
+      var info = null;
+      for (var i = 0; i < b.s.length; i++) if (b.s[i].n === n) info = b.s[i];
+      var verses = b.v[n - 1] || [];
+      setHead(info ? 'سورة ' + info.name : 'المصحف', info ? info.place + ' · ' + ar(info.count) + ' آية' : '', true, acts);
+      var showBasm = n !== 1 && n !== 9;
+      var ay = verses.map(function (t, k) {
+        return '<span class="rpq-a" data-a="' + (k + 1) + '">' + esc(t) + '<b class="rpq-an">' + ar(k + 1) + '</b></span> ';
+      }).join('');
+      paint(
+        '<div class="rpq-reader">' +
+          '<div class="rpq-sh">' +
+            '<div class="orn"><svg viewBox="0 0 132 14" width="132" height="14" aria-hidden="true">' +
+              '<path d="M4 7h48M80 7h48" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".65"/>' +
+              '<path d="M66 1.6 71 7 66 12.4 61 7z" fill="currentColor"/>' +
+              '<circle cx="55" cy="7" r="1.6" fill="currentColor" opacity=".8"/><circle cx="77" cy="7" r="1.6" fill="currentColor" opacity=".8"/>' +
+            '</svg></div>' +
+            '<h2>سُورَةُ ' + esc(info ? info.name : '') + '</h2>' +
+            '<div class="m">' + esc(info ? info.place + ' · ' + ar(info.count) + ' آية' : '') + '</div>' +
+            '<div class="rule"></div>' +
+          '</div>' +
+          (showBasm ? '<div class="rpq-basm rpq-q">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' : '') +
+          '<div class="rpq-ayahs rpq-q" id="rpq-ayahs" style="font-size:' + fontPx + 'px">' + ay + '</div>' +
+        '</div>' +
+        '<div class="rpq-foot">' +
+          '<button class="rpq-b solid" data-act="s-" ' + (n <= 1 ? 'disabled style="opacity:.45"' : '') + '><i class="fa-solid fa-arrow-right"></i>السابقة</button>' +
+          '<button class="rpq-b solid" data-act="s+" ' + (n >= 114 ? 'disabled style="opacity:.45"' : '') + '>التالية<i class="fa-solid fa-arrow-left"></i></button>' +
+        '</div>' +
+        '<div class="rpq-src">المصحف بالرسم العثماني · رواية حفص عن عاصم. اضغط على أي آية علشان تحفظ مكانك فيها.</div>'
+      );
+      savePos(n, at || 1, info);
+      if (at > 1) {
+        setTimeout(function () {
+          var t = root.querySelector('.rpq-a[data-a="' + at + '"]');
+          if (t) { t.classList.add('on'); t.scrollIntoView({ block: 'center' }); }
+        }, 60);
+      }
+    }).catch(function () {
+      paint('<div class="rpq-empty"><i class="fa-solid fa-plug-circle-xmark"></i>المصحف مش محفوظ على جهازك ومحتاج نت أول مرة.<br><br>' +
+        '<button class="rpq-b flat" data-act="retry">حاول تاني</button></div>');
+    });
+  }
+
+  function savePos(n, a, info) {
+    if (!info) { var m = metaMem || lsGet(LS.meta) || []; for (var i = 0; i < m.length; i++) if (m[i].n === n) info = m[i]; }
+    lsSet(LS.pos, { n: n, a: a || 1, name: info ? info.name : '', ts: Date.now() });
+  }
+
+  /* ============================ الأذكار ============================ */
+  var lastAdhQ = '';
+  function screenAdhkar() {
+    setHead('كل الأذكار', 'من حصن المسلم', true, '');
+    paint('<div class="rpq-search"><div class="box"><i class="fa-solid fa-magnifying-glass"></i>' +
+      '<input id="rpq-q" type="search" placeholder="ابحث في الأذكار… (سفر، نوم، مطر)" value="' + esc(lastAdhQ) + '" autocomplete="off"></div></div>' +
+      '<div class="rpq-rows" id="rpq-list"><div class="rpq-load"><span class="rpq-spin"></span> جاري التحميل…</div></div>');
+    var q = root.querySelector('#rpq-q'), list = root.querySelector('#rpq-list'), timer = null;
+    q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { lastAdhQ = q.value; paintCats(list, lastAdhQ); }, 120); });
+    getAdhkar().then(function () { paintCats(list, lastAdhQ); }, function () {
+      list.innerHTML = '<div class="rpq-empty"><i class="fa-solid fa-plug-circle-xmark"></i>محتاج اتصال بالإنترنت أول مرة</div>';
+    });
+  }
+
+  function paintCats(list, q) {
+    if (!list) return;
+    var cats = (memA && memA.cats) || [];
+    var t = normQ(q);
+    var rows = cats.map(function (c, i) { return { c: c, i: i }; }).filter(function (x) {
+      return !t || normQ(x.c.n).indexOf(t) !== -1;
+    });
+    if (!rows.length) { list.innerHTML = '<div class="rpq-empty"><i class="fa-solid fa-face-frown"></i>مفيش نتائج</div>'; return; }
+    list.innerHTML = rows.map(function (x) {
+      return '<button class="rpq-row" data-act="cat" data-i="' + x.i + '">' +
+        '<span class="rpq-rt"><b>' + esc(x.c.n) + '</b><small>' + ar(x.c.a.length) + ' ذكر</small></span>' +
+        '<i class="fa-solid fa-chevron-left"></i></button>';
+    }).join('');
+  }
+
+  function hl(t) {
+    return esc(t).replace(/\[([^\]]+)\]/g, '<span class="ev">[$1]</span>');
+  }
+
+  function screenCat(arg) {
+    var i = arg && arg.i, mode = (arg && arg.mode) || '';
+    var cats = (memA && memA.cats) || [];
+    var c = cats[i];
+    if (!c) {
+      paint('<div class="rpq-load"><span class="rpq-spin"></span> جاري التحميل…</div>');
+      getAdhkar().then(function () { render('cat', arg); }, function () {
+        paint('<div class="rpq-empty"><i class="fa-solid fa-plug-circle-xmark"></i>محتاج اتصال بالإنترنت أول مرة</div>');
+      });
+      return;
+    }
+    var isMasa = /صباح/.test(c.n);
+    var head = (isMasa && mode === 'م') ? 'أذكار المساء' : (isMasa ? 'أذكار الصباح' : c.n);
+    setHead(head, ar(c.a.length) + ' ذكر', true, '');
+    var cn = counts().c;
+    var body = '';
+    if (isMasa) {
+      body += '<div class="rpq-adh-note"><i class="fa-solid fa-circle-info"></i><span>الأذكار دي تُقال صباحًا ومساءً. الكلام اللي بين الأقواس الذهبية زي «[وإذا أمسى قال…]» هو لفظ المساء، وغيره لفظ الصباح.</span></div>' +
+        '<div style="display:flex;gap:8px;margin-bottom:12px">' +
+        '<button class="rpq-b ' + (mode === 'م' ? 'flat' : 'solid') + '" data-act="mode" data-m="ص" style="flex:1;justify-content:center"><i class="fa-solid fa-sun"></i>صباح</button>' +
+        '<button class="rpq-b ' + (mode === 'م' ? 'solid' : 'flat') + '" data-act="mode" data-m="م" style="flex:1;justify-content:center"><i class="fa-solid fa-moon"></i>مساء</button></div>';
+    }
+    body += c.a.map(function (it, k) {
+      var key = i + ':' + k, n = +(cn[key] || 0), need = it.c || 1, done = n >= need;
+      return '<div class="rpq-adh' + (done ? ' done' : '') + '" data-k="' + key + '" data-need="' + need + '" data-n="' + n + '">' +
+        '<div class="tx">' + hl(it.t) + '</div>' +
+        '<div class="f"><span class="rpq-dot">' + (done ? '<i class="fa-solid fa-check"></i>' : ar(need)) + '</span>' +
+        '<span class="sp">' + (need > 1 ? 'تُقال ' + ar(need) + ' مرات' : 'مرة واحدة') + '</span>' +
+        '<button class="rpq-tap" data-act="tap"><i class="fa-solid fa-hand-pointer"></i>' + (done ? 'تم' : 'عدّ') + '</button></div></div>';
+    }).join('');
+    paint(body);
+  }
+
+  /* ============================ التفاعل ============================ */
+  function onClick(e) {
+    var a = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!a || !root.contains(a)) return;
+    var act = a.getAttribute('data-act');
+    if (act === 'read') {
+      var p = lsGet(LS.pos);
+      go('read', p && p.n ? { n: p.n, a: p.a } : { n: 1 });
+    } else if (act === 'cont') {
+      var q = lsGet(LS.pos);
+      go('read', q && q.n ? { n: q.n, a: q.a } : { n: 1 });
+    } else if (act === 'dl') {
+      runDownload();
+    } else if (act === 'del') {
+      if (!confirm('تمسح النسخة المحفوظة من المصحف؟')) return;
+      idbClear().then(function () { lsDel(LS.off); memB = null; toast('تمسح النسخة المحفوظة'); screenHome(); });
+    } else if (act === 'all') {
+      go('adhkar');
+    } else if (act === 'cat') {
+      go('cat', { i: +a.getAttribute('data-i'), mode: a.getAttribute('data-mode') || '' });
+    } else if (act === 'mode') {
+      cur.arg = { i: cur.arg.i, mode: a.getAttribute('data-m') };
+      render('cat', cur.arg);
+    } else if (act === 'list') {
+      go('surahs');
+    } else if (act === 'open') {
+      go('read', { n: +a.getAttribute('data-n') });
+    } else if (act === 's-') {
+      if (cur.arg.n > 1) go('read', { n: cur.arg.n - 1 }, false);
+    } else if (act === 's+') {
+      if (cur.arg.n < 114) go('read', { n: cur.arg.n + 1 }, false);
+    } else if (act === 'f+') {
+      setFont(1.5);
+    } else if (act === 'f-') {
+      setFont(-1.5);
+    } else if (act === 'retry') {
+      render(cur.name, cur.arg);
+    } else if (act === 'tap') {
+      var card = a.closest('.rpq-adh');
+      if (!card) return;
+      var key = card.getAttribute('data-k'), need = +card.getAttribute('data-need'), n = +card.getAttribute('data-n') || 0;
+      if (n >= need) { n = 0; }
+      else n++;
+      card.setAttribute('data-n', n);
+      setCount(key, n);
+      var dot = card.querySelector('.rpq-dot'), btn = card.querySelector('.rpq-tap');
+      var done = n >= need;
+      card.classList.toggle('done', done);
+      dot.innerHTML = done ? '<i class="fa-solid fa-check"></i>' : ar(need - n > 0 ? need - n : need);
+      btn.innerHTML = '<i class="fa-solid ' + (done ? 'fa-check' : 'fa-hand-pointer') + '"></i>' + (done ? 'تم' : 'عدّ');
+      buzz(done ? 18 : 7);
+      if (done) { try { toast('تم ✓'); } catch (er) {} }
+      return;
+    }
+
+    var ay = e.target.closest ? e.target.closest('.rpq-a') : null;
+    if (ay && cur && cur.name === 'read') {
+      [].forEach.call(root.querySelectorAll('.rpq-a.on'), function (x) { x.classList.remove('on'); });
+      ay.classList.add('on');
+      savePos(cur.arg.n, +ay.getAttribute('data-a'));
+      buzz(5);
+    }
+  }
+
+  /* ============================ التشغيل ============================ */
+  function injectHeaderButton() {
+    if (document.documentElement.classList.contains('is-native-app')) return;
+    if (document.getElementById('rpq-hbtn')) return;
+    var anchor = document.querySelector('header.sticky button[onclick*="toggleDarkMode"]');
+    if (!anchor || !anchor.parentNode) return;
+    var b = document.createElement('button');
+    b.id = 'rpq-hbtn';
+    b.type = 'button';
+    b.title = 'المصحف والأذكار';
+    b.setAttribute('aria-label', 'المصحف والأذكار');
+    b.className = anchor.className;
+    b.innerHTML = '<i class="fa-solid fa-book-quran"></i>';
+    b.addEventListener('click', function () { open(); });
+    anchor.parentNode.insertBefore(b, anchor);
+  }
+
+  /* فتح مباشر من الرابط: #rpq=read:2 أو #rpq=cat:3 */
+  function deepLink() {
+    var m = /(?:^|[#&])rpq=([^&]+)/.exec(location.hash || '');
+    if (!m) return false;
+    var p = decodeURIComponent(m[1]).split(':');
+    var k = p[0] || 'home';
+    open();
+    var tb = document.querySelector('#app-tabbar button[data-tab="quran"]');
+    if (tb) { try { tb.click(); } catch (e) {} }
+    if (k === 'read' && p[1]) go('read', { n: +p[1] || 1, a: +p[2] || 0 }, false);
+    else if (k === 'surahs') go('surahs', null, false);
+    else if (k === 'adhkar') go('adhkar', null, false);
+    else if (k === 'cat') go('cat', { i: +p[1] || 0, mode: p[2] || '' }, false);
+    return true;
+  }
+
+  function boot() {
+    build();
+    injectHeaderButton();
+    setTimeout(injectHeaderButton, 1200);
+    setTimeout(injectHeaderButton, 3000);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && root && root.classList.contains('on')) { e.preventDefault(); back(); }
+    });
+    deepLink();
+
+  }
+
+  window.rpQuran = {
+    open: open,
+    close: close,
+    back: back,
+    isOpen: function () { return !!(root && root.classList.contains('on')); }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
