@@ -1013,11 +1013,13 @@
       /* الوضع الفاتح: بياض أقل على العدسة من غير ما يبان تقيل */
       '#app-tabbar .tb-bub{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 45%,rgba(255,255,255,.05)),radial-gradient(120% 90% at 50% -10%,rgba(255,255,255,.14),rgba(255,255,255,0) 55%)!important;border-color:rgba(255,255,255,.26)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -2px 4px rgba(255,255,255,.10),inset 0 0 10px rgba(255,255,255,.05),0 6px 14px -6px rgba(0,0,0,.32),0 1px 3px rgba(0,0,0,.1)!important}',
       'html.dark #app-tabbar .tb-bub{background:rgba(255,255,255,.055)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 2px 8px -3px rgba(0,0,0,.55)!important;border-color:rgba(255,255,255,.07)!important}',
-      'html.dark #app-tabbar{transform-origin:50% 100%;will-change:transform}',
-      'html.dark #app-tabbar.rp-gel{animation:rpBarGel .46s cubic-bezier(.3,1.5,.5,1)}',
+      '#app-tabbar{transform-origin:50% 100%;will-change:transform,scale;transition:translate .42s cubic-bezier(.3,1.5,.45,1),scale .42s cubic-bezier(.3,1.5,.45,1)}',
+      '#app-tabbar.rp-gel{animation:rpBarGel .46s cubic-bezier(.3,1.5,.5,1)}',
       '@keyframes rpBarGel{0%{transform:scale(1,1)}20%{transform:scale(1.014,.92)}52%{transform:scale(.992,1.05)}76%{transform:scale(1.004,.985)}100%{transform:scale(1,1)}}',
-      'html.dark #app-tabbar.rp-gel .tb-bub{animation:rpBubGel .46s cubic-bezier(.3,1.6,.5,1)}',
+      '#app-tabbar.rp-gel .tb-bub{animation:rpBubGel .46s cubic-bezier(.3,1.6,.5,1)}',
       '@keyframes rpBubGel{0%{scale:1 1}32%{scale:1.18 .86}64%{scale:.94 1.1}100%{scale:1 1}}',
+      '#app-tabbar.rp-drag{transition:none!important}',
+      '#app-tabbar .tb-bub{transition:translate .42s cubic-bezier(.3,1.5,.45,1),scale .3s cubic-bezier(.3,1.5,.5,1),filter .2s}',
       'html.dark header.sticky{background:#17171a!important;background-image:none!important;box-shadow:0 10px 24px -10px #000!important;border-bottom:1px solid #26262b!important}',
 
       /* --- رابع خيار في القارئ: أسود كامل --- */
@@ -1142,6 +1144,35 @@
       var m = saved();
       if (m) markSwatch(m);
     }
+
+    /* سحب بالإصبع: الشريط والعدسة يميلوا شوية في اتجاه السحب ويرجعوا بنطة */
+    var drag = { on: false, bar: null, bub: null, x: 0, y: 0 };
+    document.addEventListener('pointerdown', function (e) {
+      var bar = e.target && e.target.closest ? e.target.closest('#app-tabbar') : null;
+      if (!bar) return;
+      drag.on = true; drag.bar = bar; drag.bub = bar.querySelector('.tb-bub');
+      drag.x = e.clientX; drag.y = e.clientY;
+      bar.classList.add('rp-drag');
+    }, true);
+    document.addEventListener('pointermove', function (e) {
+      if (!drag.on) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      var mx = Math.max(-22, Math.min(22, dx * 0.22));
+      var my = Math.max(-18, Math.min(18, dy * 0.26));
+      drag.bar.style.translate = mx.toFixed(1) + 'px ' + my.toFixed(1) + 'px';
+      var st = 1 + (Math.abs(mx) / 22) * 0.018;
+      var sg = 1 + (Math.min(0, my) / 18) * 0.045;
+      drag.bar.style.scale = st.toFixed(3) + ' ' + sg.toFixed(3);
+      if (drag.bub) drag.bub.style.translate = 'calc(var(--tb-x,50px) - var(--tb-w,84px) / 2 + ' + (dx * 0.28).toFixed(1) + 'px) ' + (dy * 0.3).toFixed(1) + 'px';
+    }, true);
+    function endDrag() {
+      if (!drag.on) return;
+      drag.on = false;
+      if (drag.bar) { drag.bar.style.translate = ''; drag.bar.style.scale = ''; drag.bar.classList.remove('rp-drag'); }
+      if (drag.bub) drag.bub.style.translate = '';
+    }
+    document.addEventListener('pointerup', endDrag, true);
+    document.addEventListener('pointercancel', endDrag, true);
 
     /* جيلي: الشريط نفسه يتفاعل مع حركة العدسة */
     document.addEventListener('click', function (e) {
