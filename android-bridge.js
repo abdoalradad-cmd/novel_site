@@ -935,11 +935,18 @@
 
   /* كارت «المصحف والأذكار» جوه صفحة حسابي (بدل تبويب في الشريط) */
   (function quranAccountCard() {
+    function raiseQuran() {
+      /* صفحة حسابي z-index 9310 والطبقة 9200 — نرفعها فوقها وإلا تفتح ورا الصفحة */
+      var n = document.getElementById('rpq');
+      if (n) n.style.zIndex = '9400';
+    }
     function openQuran() {
-      if (window.rpQuran) { window.rpQuran.open(); return; }
+      raiseQuran();
+      if (window.rpQuran) { window.rpQuran.open(); raiseQuran(); return; }
       var t0 = Date.now();
       (function tryOpen() {
-        if (window.rpQuran) { window.rpQuran.open(); return; }
+        raiseQuran();
+        if (window.rpQuran) { window.rpQuran.open(); raiseQuran(); return; }
         if (Date.now() - t0 < 6000) { setTimeout(tryOpen, 120); return; }
         try { toast('المصحف محتاج تحديث الصفحة'); } catch (e) {}
       })();
