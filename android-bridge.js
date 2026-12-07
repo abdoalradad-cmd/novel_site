@@ -962,7 +962,9 @@
       var list = body.querySelector('.rp-mlist');
       if (!list || list.querySelector('[data-rpq-card]')) return;
       var el = makeCard();
-      el.style.setProperty('--i', String(list.children.length));
+      el.style.setProperty('--i', '2');
+      var anchor = list.querySelector('button[data-t="novels"]');
+      if (anchor) { list.insertBefore(el, anchor); return; }
       var logout = list.querySelector('button[data-act="logout"]');
       if (logout) list.insertBefore(el, logout); else list.appendChild(el);
     }
