@@ -982,4 +982,67 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   })();
+
+  /* ===== انتقال «الزجاج المصنفر»: الصفحة تتفتح من مكان كارت الرواية ===== */
+  (function novelOpenTransition() {
+    try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+    var busy = false;
+    var st = document.createElement('style');
+    st.id = 'rp-vt-css';
+    st.textContent = '#rp-vt-veil{position:fixed;inset:0;z-index:9300;pointer-events:none;opacity:0;background:rgba(8,20,16,.16);' +
+      '-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);transition:opacity .24s ease,-webkit-backdrop-filter .3s ease,backdrop-filter .3s ease}' +
+      '@keyframes rpVtIn{from{opacity:.4;transform:scale(.9)}to{opacity:1;transform:none}}' +
+      '#view-novel-details.rp-vt-in{animation:rpVtIn .46s cubic-bezier(.16,1.04,.26,1) both!important;will-change:transform,opacity}';
+    (document.head || document.documentElement).appendChild(st);
+
+    function openFrom(r, pg) {
+      var pr = pg.getBoundingClientRect();
+      var ox = Math.max(0, Math.min(pr.width, r.left + r.width / 2 - pr.left));
+      var oy = Math.max(0, Math.min(pr.height, r.top + r.height / 2 - pr.top));
+      pg.style.transformOrigin = ox + 'px ' + oy + 'px';
+      pg.classList.remove('rp-vt-in');
+      void pg.offsetWidth;
+      pg.classList.add('rp-vt-in');
+      setTimeout(function () {
+        pg.classList.remove('rp-vt-in');
+        pg.style.transformOrigin = '';
+      }, 520);
+    }
+
+    document.addEventListener('click', function (e) {
+      if (busy) return;
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var hit = t.closest('[data-rp-read],[onclick*="requestNovelAccess"]');
+      if (!hit) return;
+      var card = hit.closest('.rp-bk, .rp-li, #novels-grid > div') || hit;
+      var r = card.getBoundingClientRect();
+      if (!r.width || !r.height || r.width < 40) return;
+      busy = true;
+
+      var veil = document.createElement('div');
+      veil.id = 'rp-vt-veil';
+      document.body.appendChild(veil);
+      requestAnimationFrame(function () {
+        veil.style.opacity = '1';
+        veil.style.webkitBackdropFilter = 'blur(12px)';
+        veil.style.backdropFilter = 'blur(12px)';
+      });
+
+      var tries = 0;
+      (function wait() {
+        var pg = document.getElementById('view-novel-details');
+        var shown = pg && pg.offsetWidth > 0 && getComputedStyle(pg).display !== 'none';
+        if (!shown && ++tries < 30) return setTimeout(wait, 16);
+        if (shown) openFrom(r, pg);
+        setTimeout(function () {
+          veil.style.opacity = '0';
+          setTimeout(function () {
+            if (veil.parentNode) veil.parentNode.removeChild(veil);
+            busy = false;
+          }, 300);
+        }, 420);
+      })();
+    }, true);
+  })();
 })();
