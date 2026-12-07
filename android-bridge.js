@@ -6,6 +6,16 @@
   if (window.__appBridgeInited) return; // يمنع التشغيل مرتين (لو الملف محمّل من التطبيق ومن الصفحة)
   window.__appBridgeInited = true;
 
+  /* تبويب «المصحف والأذكار» وحدة مستقلة (quran.js) — تتحمّل في الموقع وفي التطبيق */
+  (function loadQuran() {
+    if (window.rpQuran || document.getElementById('rpq-lib')) return;
+    var qs = document.createElement('script');
+    qs.id = 'rpq-lib';
+    qs.src = 'quran.js';
+    qs.async = true;
+    (document.head || document.documentElement).appendChild(qs);
+  })();
+
   var FORCED = /[?&]appmode=1\b/.test(location.search); // للتجربة في المتصفح: أضف ?appmode=1 للرابط
   function nativeNow() {
     var C = window.Capacitor;
@@ -601,6 +611,7 @@
     { id: 'home', icon: 'fa-house', label: 'الرئيسية' },
     { id: 'library', icon: 'fa-book-open', label: 'الروايات' },
     { id: 'search', icon: 'fa-magnifying-glass', label: 'بحث' },
+    { id: 'quran', icon: 'fa-book-quran', label: 'المصحف' },
     { id: 'mylib', icon: 'fa-bookmark', label: 'المكتبة' },
     { id: 'account', icon: 'fa-user', label: 'حسابي' }
   ];
@@ -809,6 +820,7 @@
 
   window.__appAfterOverlay = function () { if (activeTab === 'account' || activeTab === 'library') setActive(currentView() === 'novel-details' ? 'library' : 'home'); };
   window.__appBack = function () {
+    if (window.rpQuran && window.rpQuran.isOpen()) { window.rpQuran.back(); return true; }
     if (searchOpen()) { closeSearch(); return true; }
     if (libOpen()) { closeLib(); setActive('home'); return true; }
     return false;
@@ -820,6 +832,17 @@
     if (!b) return;
     try { if (navigator.vibrate) navigator.vibrate(8); } catch (x) {}
     var id = b.dataset.tab;
+    if (id !== 'quran' && window.rpQuran && window.rpQuran.isOpen()) window.rpQuran.close();
+    if (id === 'quran') {
+      closeLib(); closeSearch(true); setActive('quran');
+      var q0 = Date.now();
+      (function tryOpen() {
+        if (window.rpQuran) { window.rpQuran.open(); return; }
+        if (Date.now() - q0 < 5000) { setTimeout(tryOpen, 120); return; }
+        toast('المصحف محتاج تحديث الصفحة');
+      })();
+      return;
+    }
     if (id === 'account') {
       closeLib(); closeSearch(true); setActive('account');
       if (typeof window.rpOpenAccount === 'function') window.rpOpenAccount();
@@ -840,6 +863,7 @@
   function onView() {
     var v = currentView();
     root.setAttribute('data-view', v);
+    if (window.rpQuran && window.rpQuran.isOpen() && activeTab !== 'quran') window.rpQuran.close();
     if (libOpen()) closeLib();
     if (searchOpen()) closeSearch(true);
     if (v === 'novel-details') setActive('library');
