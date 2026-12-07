@@ -12437,7 +12437,7 @@ document.addEventListener('click', function (e) {
     var req = e.id ? api('/api/my/novels/' + e.id, { method: 'PUT', body: edPayload() }).then(function () { return e.id; })
                    : api('/api/my/novels', { method: 'POST', body: edPayload() }).then(function (d) { var old = EDK(); try { localStorage.removeItem(old); } catch (x) {} e.id = d.id; return d.id; });
     req.then(function (id) { return submit ? api('/api/my/novels/' + id + '/submit', { method: 'POST' }) : null; })
-      .then(function () { try { localStorage.removeItem(EDK()); } catch (x) {} flash(submit ? 'اتبعتت للمراجعة ✅' : 'تم حفظ المسودة ✅'); S.dirty = false; S.view = 'home'; S.tab = 'novels'; render(); top(); refresh(); })
+      .then(function () { try { localStorage.removeItem(EDK()); } catch (x) {} flash(submit ? 'اتبعتت للمراجعة ✅' : 'تم حفظ المسودة ✅'); S.dirty = false; S.view = 'home'; S.tab = 'novels'; render(); top(); refresh(); try { window.__rp && window.__rp.refreshSiteData && window.__rp.refreshSiteData(); } catch (x) {} })
       .catch(function (x) { edErr(x.message); });
   }
 
@@ -13606,16 +13606,28 @@ document.addEventListener('click', function (e) {
   try { var c0 = JSON.parse(localStorage.getItem(RDC) || 'null'); if (c0 && c0.reads) { READS = c0.reads; readsOk = true; } } catch (e) {}
   try { var c1 = JSON.parse(localStorage.getItem(TRC) || 'null'); if (c1 && c1.scores) TREND = c1.scores; } catch (e) {}
   try { var c2 = JSON.parse(localStorage.getItem(SCK) || 'null'); if (c2 && c2.covers) { SC = c2.covers; scOk = true; } } catch (e) {}
-  function applySC() { try { novels.forEach(function (n) { if (!n.isUser && SC[n.id]) { if (n._cv0 === undefined) n._cv0 = n.coverImg; n.coverImg = (/^https:\/\/[^\s<>"']+$/i.test(SC[n.id]) ? SC[n.id] : n.coverImg).replace(/&amp;/g, '&').replace(/&/g, '&amp;'); } }); } catch (e) {} }
+  var META = {};
+  try { var c3 = JSON.parse(localStorage.getItem(SCK) || 'null'); if (c3 && c3.meta) META = c3.meta; } catch (e) {}
+  /* بيانات السيرفر (العنوان/النبذة/التصنيف...) بتحل محل البيانات المدفونة في الموقع لنفس الرواية */
+  function applyMeta() { try { novels.forEach(function (n) { if (n.isUser) return; var m = META[n.id]; if (!m) return;
+    if (m.t) n.title = m.t; if (m.s !== undefined && m.s !== null) n.subtitle = m.s; if (m.a) n.author = m.a; if (m.g) n.genre = m.g; if (m.y) n.synopsis = m.y; if (m.st) n.status = m.st; }); } catch (e) {} }
+  function applySC() { applyMeta(); try { novels.forEach(function (n) { if (!n.isUser && SC[n.id]) { if (n._cv0 === undefined) n._cv0 = n.coverImg; n.coverImg = (/^https:\/\/[^\s<>"']+$/i.test(SC[n.id]) ? SC[n.id] : n.coverImg).replace(/&amp;/g, '&').replace(/&/g, '&amp;'); } }); } catch (e) {} }
   var scBusy = false;
   function loadSiteCovers() {
     if (!base() || scBusy) { if (!base()) scOk = true; return; } scBusy = true;
     var tm = setTimeout(function () { if (!scOk) { scOk = true; schedule(); } }, 4000); /* لو السيرفر اتأخر نرجع للغلاف الأصلي */
     fetch(base() + '/api/site-covers').then(function (r) { return r.json(); }).then(function (d) {
-      SC = (d && d.covers) || {}; try { localStorage.setItem(SCK, JSON.stringify({ covers: SC })); } catch (e) {}
+      SC = (d && d.covers) || {}; if (d && d.meta && typeof d.meta === 'object') META = d.meta; try { localStorage.setItem(SCK, JSON.stringify({ covers: SC, meta: META })); } catch (e) {}
     }).catch(function () {}).then(function () { clearTimeout(tm); scBusy = false; scOk = true; applySC(); schedule(); try { if (typeof renderHeroBanner === 'function') renderHeroBanner(); } catch (e) {} });
   }
   applySC();
+  /* بعد أي حفظ/نشر من التطبيق: نعيد قراءة بيانات السيرفر فورًا فتتحدّث الكروت من غير ما يقفل التطبيق */
+  function refreshSiteData() {
+    try { scOk = false; scBusy = false; loadSiteCovers(); } catch (e) {}
+    try { if (typeof loadUserNovels === 'function') loadUserNovels(); } catch (e) {}
+    try { if (typeof renderNovelsGrid === 'function') renderNovelsGrid(); } catch (e) {}
+  }
+  R.refreshSiteData = refreshSiteData;
   var GR = { 'from-emerald-900 via-slate-950 to-black': 'linear-gradient(135deg,#064e3b,#020617 60%,#000)', 'from-slate-900 via-blue-950 to-slate-950': 'linear-gradient(135deg,#0f172a,#172554 55%,#020617)', 'from-amber-950 via-stone-900 to-black': 'linear-gradient(135deg,#451a03,#1c1917 55%,#000)', 'from-rose-950 via-slate-950 to-black': 'linear-gradient(135deg,#4c0519,#020617 60%,#000)', 'from-purple-950 via-slate-900 to-black': 'linear-gradient(135deg,#3b0764,#0f172a 55%,#000)' };
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
