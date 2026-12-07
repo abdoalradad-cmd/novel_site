@@ -288,15 +288,16 @@ html.is-native-app #rpq-x{display:none}
   }
 
   /* ============================ البيانات ============================ */
-  var memB = null, memA = null;
+  var memB = null, memA = null, metaMem = null;
 
   function fetchBundle(onp) {
     return new Promise(function (res, rej) {
       var x = new XMLHttpRequest();
-      x.open('GET', BASE + 'quran.json', true);
+      x.open('GET', BASE + (window.__rpqBundleName || 'quran.json'), true);
       x.responseType = 'text';
       x.onprogress = function (e) { if (onp && e.lengthComputable && e.total) onp(e.loaded, e.total); };
       x.onload = function () {
+        if (x.status === 404 && !window.__rpqBundleName) { window.__rpqBundleName = '1-quran.json'; fetchBundle(onp).then(res, rej); return; }
         if (x.status >= 200 && x.status < 300) {
           try {
             var j = JSON.parse(x.response);
@@ -325,8 +326,11 @@ html.is-native-app #rpq-x{display:none}
     if (memA) return Promise.resolve(memA);
     var c = lsGet(LS.adh);
     return fetch(BASE + 'adhkar.json', { cache: 'force-cache' }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
+      if (r.ok) return r.json();
+      return fetch(BASE + '2-adhkar.json', { cache: 'force-cache' }).then(function (r2) {
+        if (!r2.ok) throw new Error('HTTP ' + r2.status);
+        return r2.json();
+      });
     }).then(function (j) {
       memA = j; lsSet(LS.adh, j); return j;
     }, function () {
@@ -501,9 +505,9 @@ html.is-native-app #rpq-x{display:none}
     var timer = null;
     q.addEventListener('input', function () {
       clearTimeout(timer);
-      timer = setTimeout(function () { lastQ = q.value; paintSurahs(list, lastQ); }, 120);
+      timer = setTimeout(function () { lastQ = q.value; paintSurahs(list, lastQ, metaMem); }, 120);
     });
-    getBundle().then(function (b) { paintSurahs(list, lastQ, b.s); }, function () {
+    getBundle().then(function (b) { metaMem = b.s; paintSurahs(list, lastQ, metaMem); }, function () {
       list.innerHTML = '<div class="rpq-empty"><i class="fa-solid fa-plug-circle-xmark"></i>محتاج اتصال بالإنترنت أول مرة</div>';
     });
   }
