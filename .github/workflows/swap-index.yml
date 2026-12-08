@@ -1,0 +1,23 @@
+name: swap-index-html
+on:
+  push:
+    paths:
+      - '.github/workflows/swap-index.yml'
+permissions:
+  contents: write
+jobs:
+  swap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: put the uploaded file in place
+        run: |
+          f=""
+          for c in 1-new-index.html 2-new-index.html new-index.html; do if [ -f "$c" ]; then f="$c"; fi; done
+          if [ -z "$f" ]; then echo "nothing to swap"; exit 0; fi
+          mv "$f" index.html
+          git add -A
+          git -c user.name=abdoalradad-cmd -c user.email=abdoalradad-cmd@users.noreply.github.com commit -m "Load covers and titles for the site's own novels from the server"
+          git push origin HEAD:main
