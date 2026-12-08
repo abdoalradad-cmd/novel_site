@@ -9694,6 +9694,17 @@ document.addEventListener('click', function (e) {
     try { return novels.filter(function (n) { return !n.isUser && ((!n.authorUid && isOwner()) || (n.authorUid && String(n.authorUid) === String(u.id))); }); } catch (e) { return []; }
   }
   function siteLink(n) { var L = S.mine || []; for (var i = 0; i < L.length; i++) if (String(L[i].siteId || '') === String(n.id)) return L[i]; return null; }
+  /* صف واحد لكل رواية: بنشيل أي صف قديم مكرر بيشاور على نفس رواية الموقع */
+  function mineRows() {
+    var sm = siteMine(), ids = {}, titles = {};
+    sm.forEach(function (b) { ids[String(b.id)] = 1; var t = String(b.title || '').replace(/\s+/g, ' ').trim(); if (t) titles[t] = 1; });
+    return (S.mine || []).filter(function (x) {
+      if (x.siteId && ids[String(x.siteId)]) return false;
+      var t = String(x.title || '').replace(/\s+/g, ' ').trim();
+      if (x.siteId && t && titles[t]) return false;
+      return true;
+    });
+  }
   function siteRow(n) {
     var cover = n.coverImg && httpsUrl(String(n.coverImg).replace(/&amp;/g, '&')), lnk = siteLink(n), rd = false; try { rd = !!isReaderOnlyMode; } catch (e) {}
     var cv = '<div class="rp-cv" style="background:linear-gradient(135deg,#065f46,#022c22)">' + (cover ? '<img src="' + esc(cover) + '" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">' : ic('book')) + '</div>';
@@ -9738,9 +9749,9 @@ document.addEventListener('click', function (e) {
     var u = me(); setTitle('حسابي'); var admin = isAdmin(); if (!PREM.info) loadPremInfo();
     if (!S.myEarn && !S._ern) { S._ern = 1; loadEarn(); } if (!PREM.orders && !S._lib) { S._lib = 1; loadLibrary(function () { if (S.view === 'home' && S.tab === 'about') render(); }); }
     var SM = siteMine(), smCh = SM.reduce(function (a, n) { return a + (n.chapters || []).length; }, 0);
-    var chs = S.mine.reduce(function (a, n) { return a + (n.chaptersCount || 0); }, 0), liveN = S.mine.filter(function (n) { return n.isLive; }).length;
+    var MR = mineRows(), chs = MR.reduce(function (a, n) { return a + (n.chaptersCount || 0); }, 0), liveN = MR.filter(function (n) { return n.isLive; }).length;
     var hero = '<div class="rp-prof"><div class="rp-row" style="gap:14px;flex-wrap:nowrap"><div class="rp-av" data-act="viewprofile" style="cursor:pointer">' + (u.avatar ? '<img loading="lazy" decoding="async" src="' + esc(u.avatar) + '" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" onerror="this.remove()">' : esc((u.name || '?').charAt(0))) + '</div><div style="min-width:0;flex:1"><b data-act="viewprofile" style="font-size:1.15rem;display:block;cursor:pointer">' + esc(u.name) + '</b><div dir="ltr" style="text-align:right;font-size:.78rem;opacity:.85;overflow:hidden;text-overflow:ellipsis">' + esc(u.email) + '</div><span class="rp-pill" style="margin-top:6px">' + (admin ? '🛡️ أدمن' : '✍️ كاتب') + '</span> <button type="button" class="rp-pill" data-act="viewprofile" style="margin-top:6px;border:0;cursor:pointer">' + ic('user') + ' صفحتي</button></div></div>' +
-      '<div class="rp-stats"><div class="rp-stat"><b>' + (S.mine.length + SM.length) + '</b><span>رواياتي</span></div><div class="rp-stat"><b>' + (liveN + SM.length) + '</b><span>منشورة</span></div><div class="rp-stat"><b>' + (chs + smCh) + '</b><span>فصل</span></div><div class="rp-stat"><b>' + S.mine.filter(function (n) { return n.status === 'pending'; }).length + '</b><span>مراجعة</span></div></div></div>';
+      '<div class="rp-stats"><div class="rp-stat"><b>' + (MR.length + SM.length) + '</b><span>رواياتي</span></div><div class="rp-stat"><b>' + (liveN + SM.length) + '</b><span>منشورة</span></div><div class="rp-stat"><b>' + (chs + smCh) + '</b><span>فصل</span></div><div class="rp-stat"><b>' + MR.filter(function (n) { return n.status === 'pending'; }).length + '</b><span>مراجعة</span></div></div></div>';
     if (S.myPts == null && !S._pt) { S._pt = 1; api('/api/me/points').then(function (d) { S.myPts = d.points || 0; if (S.view === 'home' && S.tab === 'about') render(); }).catch(function () {}); }
     hero += streakCard() + achCard() + premCard() + libraryCard() + earnCard() + ptsMini();
     var html = '';
@@ -9804,7 +9815,7 @@ document.addEventListener('click', function (e) {
     if (t === 'backup') return '<div class="rp-card"><h3>' + ic('database') + ' النسخ الاحتياطي</h3><p class="rp-sub">روايات الناس وحساباتهم محفوظة على Cloudflare. حمّل نسخة احتياطية كل فترة واحتفظ بيها في مكان آمن (فيها بيانات الحسابات، فما تشاركهاش مع حد) وتقدر ترجّعها لو حصلت مشكلة.</p><div class="rp-row"><button type="button" class="rp-btn" data-act="backup">' + ic('download') + ' تحميل نسخة</button><button type="button" class="rp-btn sec" data-act="restore">' + ic('upload') + ' استعادة من ملف</button></div><input id="rp-restore-file" type="file" accept=".json,application/json" style="display:none"><div class="rp-err" id="rp-bk-msg" style="color:' + (S.bkColor || '#047857') + '">' + esc(S.bkMsg || '') + '</div></div>';
     return '<div class="rp-card"><h3>' + ic('feather-pointed') + ' انشر روايتك</h3><p class="rp-sub">اكتب روايتك وفصولها، اقفلها بباسورد لو عايز، حط برومو، وابعتها للمراجعة. بعد ما الأدمن يوافق هتظهر للناس في الموقع والتطبيق.</p><button type="button" class="rp-btn block" data-act="new">' + ic('plus') + ' رواية جديدة</button></div>' +
       (1 ? '<div class="rp-card"><h3>' + ic('cloud-arrow-down') + ' استيراد رواية من واتباد</h3><p class="rp-sub">حط لينك روايتك على واتباد، والتطبيق يجيب كل فصولها وينشئ الرواية بدل ما تنسخ فصل فصل. ' + (isAdmin() ? 'بتتنشر علطول.' : 'وبعدها بتتبعت للمراجعة قبل النشر.') + '</p><input id="rp-wp-url" class="rp-in" dir="ltr" placeholder="https://www.wattpad.com/story/..."><label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-weight:700;font-size:.82rem"><input type="checkbox" id="rp-wp-own"> أؤكد إن الرواية دي بتاعتي أو معايا إذن بنشرها</label><button type="button" class="rp-btn block" data-act="wpimp">' + ic('cloud-arrow-down') + (isAdmin() ? ' استيراد ونشر' : ' استيراد وإرسال للمراجعة') + '</button><div id="rp-wp-prog" class="rp-sub" style="margin-top:8px"></div></div>' : '') +
-      siteCard() + (function () { var sm = siteMine(), ids = {}; sm.forEach(function (b) { ids[String(b.id)] = 1; }); var rows = (S.mine || []).filter(function (x) { return !(x.siteId && ids[String(x.siteId)]); }).map(novelRow).join(''); return rows || (sm.length ? '' : '<div class="rp-card"><div class="rp-empty">' + ic('book-open') + (S.loading ? 'جاري التحميل…' : 'لسه ما كتبتش أي رواية.<br>ابدأ بأول رواية دلوقتي!') + '</div></div>'); })();
+      siteCard() + (function () { var sm = siteMine(); var rows = mineRows().map(novelRow).join(''); return rows || (sm.length ? '' : '<div class="rp-card"><div class="rp-empty">' + ic('book-open') + (S.loading ? 'جاري التحميل…' : 'لسه ما كتبتش أي رواية.<br>ابدأ بأول رواية دلوقتي!') + '</div></div>'); })();
   }
   function admin_only(t) { return t === 'sales' || t === 'pending' || t === 'live' || t === 'users' || t === 'backup' || t === 'premium' || /^rd[1-6]$/.test(t) || t === 'actest' || t === 'wd' || t === 'bc' || t === 'msgs' || t === 'soc'; }
   function settingsTab() {
