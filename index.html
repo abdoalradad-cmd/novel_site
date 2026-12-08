@@ -11546,7 +11546,7 @@ document.addEventListener('click', function (e) {
   function mapNovel(u) {
     var pw = u.locked ? '•' : '';
     return {
-      id: 'u' + u.id, apiId: u.id, isUser: true, title: esc(u.title), subtitle: esc(u.subtitle || ''), author: esc(u.author || u.owner), genre: esc(u.genre || 'عام'),
+      id: u.siteId || ('u' + u.id), apiId: u.id, isUser: true, siteId: u.siteId || '', title: esc(u.title), subtitle: esc(u.subtitle || ''), author: esc(u.author || u.owner), genre: esc(u.genre || 'عام'),
       tags: (u.tags || []).map(esc), status: u.novelStatus === 'مكتملة' ? 'مكتملة' : 'مستمرة', views: '0', rating: '5.0', ratingsCount: 0,
       synopsis: esc(u.synopsis), coverGradient: u.grad || GRADS[0][0], accentIcon: u.icon || 'fa-book',
       price: u.price || 0, oldPrice: u.oldPrice || 0, uid: u.uid, publishedAt: u.publishedAt || 0, isPdfLocked: !!u.pdfLocked, pdfPassword: u.pdfLocked ? '•' : '',
@@ -11578,7 +11578,7 @@ document.addEventListener('click', function (e) {
     novels.forEach(function (n, i) { pos.set(n, i); });
     data.novels.forEach(function (u) {
       var nv = mapNovel(u), st = null;
-      for (var k = 0; k < novels.length; k++) { var c = novels[k]; if (c.srcUserNovel === u.id && !rm.has(c)) { st = c; break; } }
+      for (var k = 0; k < novels.length; k++) { var c = novels[k]; if (!rm.has(c) && (c.srcUserNovel === u.id || (u.siteId && String(c.id) === String(u.siteId)))) { st = c; break; } }
       if (st) { nv.id = st.id; nv.dupOf = st.id; if (st.views) nv.views = st.views; rm.add(st); SHADOW.push({ i: pos.get(st), n: st }); }
       twins.push(nv);
     });
@@ -13654,6 +13654,29 @@ document.addEventListener('click', function (e) {
     if (typeof _navTo === 'function') {
       window.navigateTo = function (v) { var r = _navTo.apply(this, arguments); try { if (v === 'home') setTimeout(autoRefresh, 350); } catch (e) {} return r; };
     }
+  } catch (e) {}
+  /* صفحة الرواية المفتوحة: فصل جديد أو تعديل يوصل من غير ما يقفل الصفحة */
+  function syncOpenNovel() {
+    var cid = ''; try { cid = String(window.currentNovelId || ''); } catch (e) { return; }
+    if (!cid) return;
+    var vd = document.getElementById('view-novel-details'); if (!vd || vd.classList.contains('hidden')) return;
+    var n = null; try { n = findNovel(cid); } catch (e) {}
+    if (!n) { try { novels.forEach(function (x) { if (String(x.id) === cid) n = x; }); } catch (e) {} }
+    if (!n) return;
+    var chs = n.chapters || [], sig = cid + ':' + chs.length + ':' + chs.map(function (c) { return String(c.title || ''); }).join('|');
+    if (sig === window.__rpNdSig) return;
+    window.__rpNdSig = sig;
+    try { if (typeof renderChaptersList === 'function') renderChaptersList(n); } catch (e) {}
+    try { var h = document.getElementById('novel-details-content'); if (h) h.removeAttribute('data-rpnd'); } catch (e) {}
+  }
+  window.rpSyncOpenNovel = syncOpenNovel;
+  try {
+    setInterval(function () {
+      try { if (document.hidden) return; } catch (e) { return; }
+      var vd = document.getElementById('view-novel-details'); if (!vd || vd.classList.contains('hidden')) return;
+      try { if (typeof window.rpReloadUserNovels === 'function') window.rpReloadUserNovels(); } catch (e) {}
+      setTimeout(syncOpenNovel, 1500);
+    }, 60000);
   } catch (e) {}
   try {
     setInterval(autoRefresh, 60000);
