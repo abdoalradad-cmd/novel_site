@@ -12009,33 +12009,39 @@ function actBox() {
           g.addColorStop(0, '#012018'); g.addColorStop(.5, '#065f46'); g.addColorStop(1, '#022c22');
           x.fillStyle = g; x.fillRect(0, 0, W, H);
           var rg = x.createRadialGradient(W * .78, H * .14, 30, W * .78, H * .14, 760);
-          rg.addColorStop(0, 'rgba(16,185,129,.32)'); rg.addColorStop(1, 'rgba(16,185,129,0)');
+          rg.addColorStop(0, 'rgba(16,185,129,.30)'); rg.addColorStop(1, 'rgba(16,185,129,0)');
           x.fillStyle = rg; x.fillRect(0, 0, W, H);
           x.strokeStyle = 'rgba(255,255,255,.16)'; x.lineWidth = 3; x.strokeRect(44, 44, W - 88, H - 88);
           x.textAlign = 'center'; x.direction = 'rtl';
-          x.fillStyle = '#a7f3d0'; x.font = '800 36px Cairo, system-ui, sans-serif'; x.fillText('RadPad', W / 2, 136);
+          x.fillStyle = '#a7f3d0'; x.font = '800 36px Cairo, system-ui, sans-serif'; x.fillText('RadPad', W / 2, 134);
           x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '600 25px Cairo, system-ui, sans-serif';
-          x.fillText('روايات عبدالرحمن الرداد', W / 2, 182);
-          x.fillStyle = 'rgba(167,243,208,.9)'; x.font = '900 140px Cairo, Georgia, serif'; x.fillText('\u275D', W / 2, 352);
-          var maxW = W - 240, size = 58, lines;
-          do { x.font = '700 ' + size + 'px Cairo, system-ui, sans-serif'; lines = wrapLines(x, q.t, maxW); size -= 3; }
-          while ((lines.length * size * 1.8 > 600 || lines.length > 9) && size > 30);
-          var lh = size * 1.8, blockH = Math.min(lines.length, 9) * lh;
-          var y = 452 + Math.max(0, (600 - blockH) / 2) + size * .8;
+          x.fillText('روايات عبدالرحمن الرداد', W / 2, 180);
+          x.fillStyle = 'rgba(167,243,208,.9)'; x.font = '900 130px Cairo, Georgia, serif'; x.fillText('\u275D', W / 2, 340);
+
+          var footerY = H - 80, chapterY = footerY - 74, authorY = chapterY - 56;
+          x.font = '900 42px Cairo, system-ui, sans-serif';
+          var tl = wrapLines(x, q.n || '', W - 260).slice(0, 2);
+          var titleLastY = authorY - 64, titleFirstY = titleLastY - (tl.length - 1) * 50;
+          var divY = titleFirstY - 58;
+
+          var areaTop = 402, areaBot = divY - 34, size = 58, lines;
+          do { x.font = '700 ' + size + 'px Cairo, system-ui, sans-serif'; lines = wrapLines(x, q.t, W - 240); size -= 3; }
+          while ((lines.length * (size + 3) * 1.8 > (areaBot - areaTop) || lines.length > 9) && size > 30);
+          var lh = (size + 3) * 1.8, shown = lines.slice(0, 9);
+          var y = areaTop + Math.max(0, ((areaBot - areaTop) - shown.length * lh) / 2) + size * .85;
           x.fillStyle = '#ffffff'; x.font = '700 ' + size + 'px Cairo, system-ui, sans-serif';
-          lines.slice(0, 9).forEach(function (l) { x.fillText(l, W / 2, y); y += lh; });
-          var ly = Math.max(y + 24, 1108);
+          shown.forEach(function (l) { x.fillText(l, W / 2, y); y += lh; });
+
           var lg = x.createLinearGradient(W * .2, 0, W * .8, 0);
           lg.addColorStop(0, 'rgba(167,243,208,0)'); lg.addColorStop(.5, 'rgba(167,243,208,.8)'); lg.addColorStop(1, 'rgba(167,243,208,0)');
-          x.fillStyle = lg; x.fillRect(W * .2, ly, W * .6, 3);
-          var ty = ly + 76;
+          x.fillStyle = lg; x.fillRect(W * .2, divY, W * .6, 3);
           x.fillStyle = '#ffffff'; x.font = '900 42px Cairo, system-ui, sans-serif';
-          wrapLines(x, q.n || '', W - 260).slice(0, 2).forEach(function (l) { x.fillText(l, W / 2, ty); ty += 52; });
+          tl.forEach(function (l, i) { x.fillText(l, W / 2, titleFirstY + i * 50); });
           x.fillStyle = '#fcd34d'; x.font = '800 34px Cairo, system-ui, sans-serif';
-          x.fillText('بقلم ' + (q.a || 'عبدالرحمن الرداد'), W / 2, ty + 16);
-          if (q.c) { x.fillStyle = 'rgba(255,255,255,.62)'; x.font = '600 26px Cairo, system-ui, sans-serif'; x.fillText(q.c, W / 2, ty + 66); }
+          x.fillText('بقلم ' + (q.a || 'عبدالرحمن الرداد'), W / 2, authorY);
+          if (q.c) { x.fillStyle = 'rgba(255,255,255,.62)'; x.font = '600 26px Cairo, system-ui, sans-serif'; x.fillText(q.c, W / 2, chapterY); }
           x.fillStyle = 'rgba(255,255,255,.42)'; x.font = '600 24px Cairo, system-ui, sans-serif';
-          x.fillText('abdoalradad-cmd.github.io/novel_site', W / 2, H - 86);
+          x.fillText('abdoalradad-cmd.github.io/novel_site', W / 2, footerY);
           cv.toBlob(fin, 'image/png');
         } catch (e) { fin(null); }
       };
@@ -14822,7 +14828,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
       'background:rgba(6,95,70,.10);color:#065f46;display:inline-flex;align-items:center;gap:5px;-webkit-tap-highlight-color:transparent}',
       '.rp-pcb:active{transform:scale(.94)}',
       'html.dark .rp-pcb{background:rgba(16,185,129,.16);color:#6ee7b7}',
-      '.rp-pc-hint{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 16px;padding:10px 14px;border-radius:16px;',
+      '.rp-pc-hint{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 22px;padding:11px 14px;border-radius:16px;',
       'background:rgba(6,95,70,.08);border:1px dashed rgba(6,95,70,.28);font:700 .8rem/1.7 Cairo,system-ui,sans-serif;color:#065f46}',
       '.rp-pc-hint button{border:0;border-radius:999px;padding:5px 14px;font:800 .74rem Cairo,sans-serif;background:#065f46;color:#fff;cursor:pointer;flex:none}',
       'html.dark .rp-pc-hint{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.4);color:#a7f3d0}',
@@ -14922,7 +14928,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
     var bar = document.createElement('div'); bar.id = 'rp-pc-hintbar'; bar.className = 'rp-pc-hint';
     bar.innerHTML = '<span>💬 اضغط على أي فقرة تعلّق عليها أو ترد على حد</span><button type="button">تمام</button>';
     bar.querySelector('button').onclick = function () { try { localStorage.setItem(HINT_KEY, '1'); } catch (e) {} bar.remove(); };
-    b.parentNode.insertBefore(bar, b);
+    b.insertBefore(bar, b.firstChild);
   }
 
   /* ---------- الشيت ---------- */
