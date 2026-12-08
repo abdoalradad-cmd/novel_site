@@ -11588,13 +11588,15 @@ document.addEventListener('click', function (e) {
     try { if (typeof renderHeroBanner === 'function') renderHeroBanner(); } catch (e) {}
     try { if (typeof renderNovelsGrid === 'function') renderNovelsGrid(); } catch (e) {}
   }
-  var loadedOnce = false;
+  var loadedOnce = false, lastNvSig = '';
   function loadUserNovels() {
     if (!base()) return;
     if (!loadedOnce) { try { var cc = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if (cc && cc.novels) mergeNovels(cc); } catch (e) {} } /* عرض فوري من آخر نسخة ثم التحديث */
     fetch(base() + '/api/novels').then(function (r) { if (!r.ok) throw new Error('x'); return r.json(); }).then(function (d) {
       if (!d || !d.novels) throw new Error('x');
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {} mergeNovels(d);
+      var sig = ''; try { sig = JSON.stringify(d); } catch (e) {}
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
+      if (!(loadedOnce && sig && sig === lastNvSig)) { lastNvSig = sig; mergeNovels(d); } /* نفس البيانات: مفيش رندر تاني */
     }).catch(function () {
       if (!loadedOnce) { try { mergeNovels(JSON.parse(localStorage.getItem(CACHE_KEY) || 'null')); } catch (e) {} }
       fallbackStatic(); /* مفيش نت/السيرفر مش بيرد: نرجع لنسخة الـ index */
@@ -13606,7 +13608,7 @@ document.addEventListener('click', function (e) {
   try { var c0 = JSON.parse(localStorage.getItem(RDC) || 'null'); if (c0 && c0.reads) { READS = c0.reads; readsOk = true; } } catch (e) {}
   try { var c1 = JSON.parse(localStorage.getItem(TRC) || 'null'); if (c1 && c1.scores) TREND = c1.scores; } catch (e) {}
   try { var c2 = JSON.parse(localStorage.getItem(SCK) || 'null'); if (c2 && c2.covers) { SC = c2.covers; scOk = true; } } catch (e) {}
-  var META = {};
+  var META = {}, scSig = '', scChanged = true;
   try { var c3 = JSON.parse(localStorage.getItem(SCK) || 'null'); if (c3 && c3.meta) META = c3.meta; } catch (e) {}
   /* بيانات السيرفر (العنوان/النبذة/التصنيف...) بتحل محل البيانات المدفونة في الموقع لنفس الرواية */
   function applyMeta() { try { novels.forEach(function (n) { if (n.isUser) return; var m = META[n.id]; if (!m) return;
@@ -13618,8 +13620,12 @@ document.addEventListener('click', function (e) {
     var tm = setTimeout(function () { if (!scOk) { scOk = true; schedule(); } }, 4000); /* لو السيرفر اتأخر نرجع للغلاف الأصلي */
     var _ids = novels.filter(function (n) { return !n.isUser && /^[A-Za-z0-9._-]{2,64}$/.test(String(n.id || '')); }).map(function (n) { return String(n.id); }).slice(0, 200);
     fetch(base() + '/api/site-covers' + (_ids.length ? '?ids=' + _ids.join(',') : '')).then(function (r) { return r.json(); }).then(function (d) {
-      SC = (d && d.covers) || {}; if (d && d.meta && typeof d.meta === 'object') META = d.meta; try { localStorage.setItem(SCK, JSON.stringify({ covers: SC, meta: META })); } catch (e) {}
-    }).catch(function () {}).then(function () { clearTimeout(tm); scBusy = false; scOk = true; applySC(); schedule(); try { if (typeof renderHeroBanner === 'function') renderHeroBanner(); } catch (e) {} });
+      var nc = (d && d.covers) || {}, nm = (d && d.meta && typeof d.meta === 'object') ? d.meta : META;
+      var sg = ''; try { sg = JSON.stringify([nc, nm]); } catch (e) {}
+      if (sg !== scSig) { scSig = sg; scChanged = true; }
+      SC = nc; META = nm; try { localStorage.setItem(SCK, JSON.stringify({ covers: SC, meta: META })); } catch (e) {}
+    }).catch(function () {}).then(function () { clearTimeout(tm); scBusy = false; scOk = true;
+      if (scChanged) { scChanged = false; applySC(); schedule(); try { if (typeof renderHeroBanner === 'function') renderHeroBanner(); } catch (e) {} try { if (typeof renderNovelsGrid === 'function') renderNovelsGrid(); } catch (e) {} } });
   }
   applySC();
   /* بعد أي حفظ/نشر من التطبيق: نعيد قراءة بيانات السيرفر فورًا فتتحدّث الكروت من غير ما يقفل التطبيق */
@@ -13629,6 +13635,26 @@ document.addEventListener('click', function (e) {
     try { if (typeof renderNovelsGrid === 'function') renderNovelsGrid(); } catch (e) {}
   }
   R.refreshSiteData = refreshSiteData;
+  /* ---------- تحديث تلقائي: تعديل أو رواية جديدة تظهر للقارئ من غير ما يقفل الصفحة ---------- */
+  function autoSkip() {
+    try { if (document.hidden) return true; } catch (e) { return true; }
+    try { if (document.querySelector('.rp-savebar')) return true; } catch (e) {} /* محرّر مفتوح: منقفش في نص الشغل */
+    try { var g = document.getElementById('novels-grid'); if (!g || !g.offsetParent) return true; } catch (e) {} /* مش في الصفحة الرئيسية */
+    try { var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true; } catch (e) {}
+    return false;
+  }
+  function autoRefresh() {
+    if (autoSkip()) return;
+    try { scOk = false; scBusy = false; loadSiteCovers(); } catch (e) {}
+    try { if (typeof window.rpReloadUserNovels === 'function') window.rpReloadUserNovels(); } catch (e) {}
+  }
+  try {
+    setInterval(autoRefresh, 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(autoRefresh, 400); });
+    window.addEventListener('focus', function () { setTimeout(autoRefresh, 400); });
+    window.addEventListener('online', function () { setTimeout(autoRefresh, 400); });
+    window.addEventListener('pageshow', function () { setTimeout(autoRefresh, 400); });
+  } catch (e) {}
   var GR = { 'from-emerald-900 via-slate-950 to-black': 'linear-gradient(135deg,#064e3b,#020617 60%,#000)', 'from-slate-900 via-blue-950 to-slate-950': 'linear-gradient(135deg,#0f172a,#172554 55%,#020617)', 'from-amber-950 via-stone-900 to-black': 'linear-gradient(135deg,#451a03,#1c1917 55%,#000)', 'from-rose-950 via-slate-950 to-black': 'linear-gradient(135deg,#4c0519,#020617 60%,#000)', 'from-purple-950 via-slate-900 to-black': 'linear-gradient(135deg,#3b0764,#0f172a 55%,#000)' };
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
