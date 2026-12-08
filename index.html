@@ -9927,7 +9927,7 @@ document.addEventListener('click', function (e) {
       .then(function (r) {
         AL.d = r.site || {};
         window.__rpSrvSite = r.site || null;
-        try { if (window.siteConfig) { if (u) window.siteConfig.appDownloadUrl = u; if (v) window.siteConfig.appVersion = v; } } catch (e) {}
+        try { var c2 = cfg(); if (c2) { if (u) c2.appDownloadUrl = u; if (v) c2.appVersion = v; } } catch (e) {}
         AL.msg = '✅ اتحفظ على السيرفر وظهر لكل الناس';
         render();
       })
@@ -14706,16 +14706,17 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
 <script id="rp-site-server">
 (function () {
   window.__rpSrvSite = null;
+  function sc() { try { return (typeof siteConfig !== 'undefined' && siteConfig) ? siteConfig : null; } catch (e) { return null; } }
   function merge() {
-    var s = window.__rpSrvSite;
-    if (!s || !window.siteConfig) return false;
-    if (s.appDownloadUrl) window.siteConfig.appDownloadUrl = s.appDownloadUrl;
-    if (s.appVersion) window.siteConfig.appVersion = s.appVersion;
+    var s = window.__rpSrvSite, c = sc();
+    if (!s || !c) return false;
+    if (s.appDownloadUrl) c.appDownloadUrl = s.appDownloadUrl;
+    if (s.appVersion) c.appVersion = s.appVersion;
     return true;
   }
   window.rpAppUrl = function () {
     try { var s = window.__rpSrvSite; if (s && s.appDownloadUrl) return s.appDownloadUrl; } catch (e) {}
-    try { return (window.siteConfig && window.siteConfig.appDownloadUrl) || ''; } catch (e) { return ''; }
+    try { var c = sc(); return (c && c.appDownloadUrl) || ''; } catch (e) { return ''; }
   };
   function load() {
     try {
