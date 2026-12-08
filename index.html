@@ -184,6 +184,12 @@ header #rp-bell,header #rp-theme-btn{width:38px!important;height:38px!important;
 header #rp-dl-btn#rp-dl-btn{flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;height:38px!important;min-height:38px!important;padding:0 9px!important;gap:5px!important;border-radius:12px!important}
 header #rp-dl-btn#rp-dl-btn i{flex:0 0 auto!important}
 header #rp-dl-btn#rp-dl-btn span{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important}
+html.rp-hfs-11 header #rp-dl-btn#rp-dl-btn{font-size:11px!important;padding:0 6px!important;height:37px!important;min-height:37px!important}
+html.rp-hfs-10_5 header #rp-dl-btn#rp-dl-btn{font-size:10.5px!important;padding:0 6px!important;height:36px!important;min-height:36px!important}
+html.rp-hfs-10 header #rp-dl-btn#rp-dl-btn{font-size:10px!important;padding:0 6px!important;height:35px!important;min-height:35px!important}
+html.rp-hfs-9_5 header #rp-dl-btn#rp-dl-btn{font-size:9.5px!important;padding:0 5px!important;height:34px!important;min-height:34px!important}
+html.rp-hfs-9 header #rp-dl-btn#rp-dl-btn{font-size:9px!important;padding:0 5px!important;height:33px!important;min-height:33px!important}
+html.rp-hfs-8_5 header #rp-dl-btn#rp-dl-btn{font-size:8.5px!important;padding:0 5px!important;height:32px!important;min-height:32px!important}
 header .rp-dl-short{display:none!important}
 header .rp-dl-long{display:inline!important}
 @media (max-width:430px){header .max-w-7xl{gap:6px!important}header #rp-dl-btn#rp-dl-btn{font-size:10px!important;padding:0 6px!important;height:34px!important;gap:4px!important}header #rp-dl-btn#rp-dl-btn i{font-size:11px!important}header #rp-bell,header #rp-theme-btn{width:38px!important;height:38px!important;flex:0 0 38px!important}header #header-site-title{font-size:15px!important}}
@@ -14172,7 +14178,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   document.addEventListener('copy', function (e) { if (!off() && e.target && e.target.closest && e.target.closest('#reader-paper,#chapter-content,.chapter-content')) e.preventDefault(); });
 })();
 </script>
-<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=27"></script><script id="rp-admin-copy-chapter">
+<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=28"></script><script id="rp-admin-copy-chapter">
 /* أدمن بس: دوسة مطولة على أي فصل في فهرس الفصول = نسخ نص الفصل كله */
 (function () {
   function isAdm() { try { if (window.__alradadAdmin === true) return true; var r = window.__rp; return !!(r && r.me && r.me() && r.me().role === 'admin'); } catch (e) { return false; } }
@@ -14709,21 +14715,22 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
     var acts=h.querySelector('.max-w-7xl>div:last-child');
     var brand=h.querySelector('.max-w-7xl>div:first-child');
     if(!dl||!acts||!brand) return;
-    h.classList.remove('rp-brand-shrink');
-    var cs=getComputedStyle(row);
-    var padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
-    var avail=row.clientWidth-padX-4;
-    var fs=11, pad=9, hgt=38;
-    function apply(){ dl.style.fontSize=fs+'px'; dl.style.paddingLeft=pad+'px'; dl.style.paddingRight=pad+'px'; dl.style.height=hgt+'px'; dl.style.minHeight=hgt+'px'; }
-    function need(){ return brand.scrollWidth + acts.scrollWidth + 8; }
-    apply();
-    while(need() > avail && fs > 8.5){
-      fs=Math.round((fs-0.5)*10)/10;
-      pad=Math.max(4, Math.round(fs*0.55));
-      hgt=Math.max(32, hgt-1);
-      apply();
+    var html=document.documentElement;
+    var steps=['11','10_5','10','9_5','9','8_5'];
+    function clear(){ steps.forEach(function(k){ html.classList.remove('rp-hfs-'+k); }); html.classList.remove('rp-brand-shrink'); }
+    function fits(){
+      var cs=getComputedStyle(row);
+      var padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+      var avail=row.clientWidth-padX-4;
+      return (brand.scrollWidth + acts.scrollWidth + 8) <= avail;
     }
-    if(need() > avail) h.classList.add('rp-brand-shrink');
+    clear();
+    if(fits()) return;
+    for(var i=0;i<steps.length;i++){
+      html.classList.add('rp-hfs-'+steps[i]);
+      if(fits()) return;
+    }
+    html.classList.add('rp-brand-shrink');
   }
   window.addEventListener('resize', fitHeader);
   setTimeout(fitHeader,900); setTimeout(fitHeader,2000); setInterval(fitHeader,2500);
