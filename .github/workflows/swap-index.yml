@@ -1,0 +1,22 @@
+name: swap-index
+on:
+  push:
+    paths:
+      - '.github/workflows/swap-index.yml'
+permissions:
+  contents: write
+jobs:
+  swap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: move build into place
+        run: |
+          set -e
+          shopt -s nullglob
+          for f in *new-index.html; do git mv -f "$f" index.html; done
+          git config user.name radpad-bot
+          git config user.email radpad-bot@users.noreply.github.com
+          git add -A
+          git commit -m "deploy index.html" || true
+          git push
