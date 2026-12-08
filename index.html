@@ -170,14 +170,14 @@ html.dark #rp-webbar{background:rgba(12,12,14,.62)!important;border-color:rgba(2
 /* زر تحميل التطبيق يفضل ظاهر في هيدر وضع التطبيق */
 html.is-native-app #rp-dl-btn{display:flex!important}
 /* 1) زر التحميل: ظاهر في وضع التطبيق ومش بيغطي اسم الموقع */
-html.is-native-app body header #rp-dl-btn{display:flex!important;min-width:0!important;height:34px!important;padding:0 10px!important;font-size:11px!important;gap:5px!important}
+html.is-native-app header #rp-dl-btn#rp-dl-btn{display:flex!important;min-width:0!important;height:34px!important;padding:0 9px!important;font-size:11px!important;gap:5px!important;border-radius:12px!important}
 header #rp-dl-btn span{white-space:nowrap}
 @media (max-width:1024px){header #rp-dl-btn{min-width:0!important;height:36px!important;padding:0 9px!important;font-size:10.5px!important}}
 @media (max-width:430px){header #rp-dl-btn{font-size:10px!important;padding:0 7px!important;height:34px!important}header #rp-dl-btn i{font-size:11px!important}}
 /* 2) الشريط السفلي يختفي في صفحة القراءة وإضافة رواية */
 html.rp-nobar #app-tabbar,html.rp-nobar #rp-wp-bar{display:none!important}
 /* 3) الرسايل والتنبيهات فوق الشريط السفلي */
-#toast{z-index:100000!important;bottom:calc(98px + env(safe-area-inset-bottom,0px))!important}
+html #toast#toast{z-index:100000!important;bottom:calc(116px + env(safe-area-inset-bottom,0px))!important}
 </style>
 </head>
 <body class="bg-parchment text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300"><style id="rp-notify-style">
@@ -14148,7 +14148,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   document.addEventListener('copy', function (e) { if (!off() && e.target && e.target.closest && e.target.closest('#reader-paper,#chapter-content,.chapter-content')) e.preventDefault(); });
 })();
 </script>
-<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=19"></script><script id="rp-admin-copy-chapter">
+<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=20"></script><script id="rp-admin-copy-chapter">
 /* أدمن بس: دوسة مطولة على أي فصل في فهرس الفصول = نسخ نص الفصل كله */
 (function () {
   function isAdm() { try { if (window.__alradadAdmin === true) return true; var r = window.__rp; return !!(r && r.me && r.me() && r.me().role === 'admin'); } catch (e) { return false; } }
@@ -14670,7 +14670,8 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
     var r=document.getElementById('view-reader');
     if(r){ reading = !r.classList.contains('hidden') && r.getBoundingClientRect().height>0; }
     var a=document.getElementById('rp-pop-add');
-    if(a){ var cs=getComputedStyle(a); adding = cs.display!=='none' && cs.visibility!=='hidden' && cs.opacity!=='0'; }
+    if(a){ var cs=getComputedStyle(a), ar=a.getBoundingClientRect();
+      adding = cs.display!=='none' && cs.visibility!=='hidden' && cs.opacity!=='0' && ar.height>40 && ar.width>40 && a.offsetParent!==null; }
     document.documentElement.classList.toggle('rp-nobar', !!(reading||adding));
   }
   var mo=new MutationObserver(sync);
