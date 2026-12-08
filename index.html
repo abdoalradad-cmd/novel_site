@@ -8587,7 +8587,19 @@ document.addEventListener('click', function (e) {
     var cc = $('rp-cld-cloud'), cp = $('rp-cld-preset');
     if (cc) c.cloudName = cc.value.trim().replace(/[^A-Za-z0-9_-]/g, '');
     if (cp) c.cloudPreset = cp.value.trim().replace(/[^A-Za-z0-9_.-]/g, '');
-    clearTimeout(saveTimer); saveTimer = setTimeout(function () { persist(); flash('تم حفظ إعدادات التطبيق'); }, 700);
+    clearTimeout(saveTimer); saveTimer = setTimeout(function () {
+      persist();
+      try {
+        var payload = { appVersion: c.appVersion || '', appDownloadUrl: c.appDownloadUrl || '' };
+        fetch(base() + '/api/admin/site', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token() }, body: JSON.stringify(payload) })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (x) {
+            if (x.ok && x.d && x.d.ok) { window.__rpSrvSite = x.d.site; flash('اتحفظ على السيرفر ✅'); }
+            else { flash((x.d && (x.d.error || x.d.message)) || 'مقدرناش نحفظ على السيرفر — اتأكد إنك أدمن'); }
+          })
+          .catch(function () { flash('اتحفظ محليًا بس — السيرفر مش راد'); });
+      } catch (e) {}
+    }, 700);
   }
 
   var prevSwitch = window.switchControlTab;
@@ -14661,13 +14673,40 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   window.rpWebBar = { build: build, openLib: openLib };
 })();
 </script>
+<script id="rp-site-server">
+(function () {
+  window.__rpSrvSite = null;
+  function merge() {
+    var s = window.__rpSrvSite;
+    if (!s || !window.siteConfig) return false;
+    if (s.appDownloadUrl) window.siteConfig.appDownloadUrl = s.appDownloadUrl;
+    if (s.appVersion) window.siteConfig.appVersion = s.appVersion;
+    return true;
+  }
+  window.rpAppUrl = function () {
+    try { var s = window.__rpSrvSite; if (s && s.appDownloadUrl) return s.appDownloadUrl; } catch (e) {}
+    try { return (window.siteConfig && window.siteConfig.appDownloadUrl) || ''; } catch (e) { return ''; }
+  };
+  function load() {
+    try {
+      var b = (typeof base === 'function' ? base() : '') || '';
+      fetch(b + '/api/site').then(function (r) { return r.json(); }).then(function (d) {
+        if (d && d.site) { window.__rpSrvSite = d.site; merge(); }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load); else load();
+  var iv = setInterval(function () { if (merge()) clearInterval(iv); }, 300);
+  setTimeout(function () { clearInterval(iv); }, 20000);
+})();
+</script>
 <script id="rp-black-reader">
 (function () {
   'use strict';
   /* زر «تحميل التطبيق» في الهيدر: اللينك من إعدادات الأدمن (appDownloadUrl) */
   window.rpOpenAppDownload = function () {
     var url = '';
-    try { url = (typeof siteConfig !== 'undefined' && siteConfig && siteConfig.appDownloadUrl) || ''; } catch (e) {}
+    try { url = (window.rpAppUrl ? window.rpAppUrl() : ((typeof siteConfig !== 'undefined' && siteConfig && siteConfig.appDownloadUrl) || '')); } catch (e) {}
     if (!url) { try { showToast('لينك تحميل التطبيق مش متظبط في إعدادات الأدمن'); } catch (e) {} return; }
     try { window.open(url, '_blank', 'noopener'); } catch (e) { location.href = url; }
   };
