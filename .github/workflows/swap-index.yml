@@ -15,9 +15,9 @@ jobs:
       - name: put the uploaded file in place
         run: |
           f=""
-          for c in 1-new-index.html 2-new-index.html 3-new-index.html new-index.html; do if [ -f "$c" ]; then f="$c"; fi; done
+          for c in 1-new-index.html 2-new-index.html 3-new-index.html 4-new-index.html 5-new-index.html new-index.html; do if [ -f "$c" ]; then f="$c"; fi; done
           if [ -z "$f" ]; then echo "nothing to swap"; exit 0; fi
           mv "$f" index.html
           git add -A
-          git -c user.name=abdoalradad-cmd -c user.email=abdoalradad-cmd@users.noreply.github.com commit -m "Refresh novels and covers while the page is open"
+          git -c user.name=abdoalradad-cmd -c user.email=abdoalradad-cmd@users.noreply.github.com commit -m "Refresh only on the home view"
           git push origin HEAD:main
