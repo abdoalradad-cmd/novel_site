@@ -2,7 +2,7 @@
    - عند وجود إنترنت: يجلب أحدث نسخة من الموقع ويحفظها (فتظهر الروايات الجديدة فورًا).
    - بدون إنترنت أو مع شبكة بطيئة: يعرض آخر نسخة محفوظة.
    ضع هذا الملف بجانب index.html في مستودع الموقع (بنفس الاسم sw.js). */
-const CACHE = 'radpad-v2'; // رفع الرقم بيمسح الكاش القديم كله (كان فيه أجزاء صوت متراكمة بمئات الميجا)
+const CACHE = 'radpad-v3'; // رفع الرقم بيمسح الكاش القديم كله (كان فيه أجزاء صوت متراكمة بمئات الميجا)
 const CFG_KEY = '__rp_cfg';
 const NET_TIMEOUT = 7000;
 
@@ -81,6 +81,18 @@ async function handle(e, req) {
     return res;
   });
   e.waitUntil(net.catch(() => {}));
+  // صفحة الموقع: مفيش مهلة — الشبكة تجيب النسخة الحالية، والمحفوظة تظهر بس لو الشبكة فشلت فعلاً.
+  if (isPage) {
+    try {
+      return await net;
+    } catch (err) {
+      const hit = await cache.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      const home = await cache.match(new URL('./', self.registration.scope).href, { ignoreSearch: true });
+      if (home) return home;
+      return net;
+    }
+  }
   try {
     return await withTimeout(net, NET_TIMEOUT);
   } catch (err) {
