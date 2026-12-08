@@ -14718,12 +14718,16 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
     try { var s = window.__rpSrvSite; if (s && s.appDownloadUrl) return s.appDownloadUrl; } catch (e) {}
     try { var c = sc(); return (c && c.appDownloadUrl) || ''; } catch (e) { return ''; }
   };
-  function load() {
+  function load(n) {
+    n = n || 0;
     try {
       var b = (typeof base === 'function' ? base() : '') || '';
+      if (!b) { var c0 = sc(); b = (c0 && c0.apiUrl) ? String(c0.apiUrl).replace(/\/+$/, '') : ''; }
+      if (!b) { if (n < 6) setTimeout(function () { load(n + 1); }, 500); return; }
       fetch(b + '/api/site').then(function (r) { return r.json(); }).then(function (d) {
-        if (d && d.site) { window.__rpSrvSite = d.site; merge(); }
-      }).catch(function () {});
+        if (d && d.site && d.site.appDownloadUrl) { window.__rpSrvSite = d.site; merge(); }
+        else if (n < 4) setTimeout(function () { load(n + 1); }, 800);
+      }).catch(function () { if (n < 4) setTimeout(function () { load(n + 1); }, 800); });
     } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load); else load();
