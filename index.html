@@ -9875,8 +9875,8 @@ document.addEventListener('click', function (e) {
     hero += streakCard() + achCard() + premCard() + libraryCard() + earnCard() + ptsMini();
     var html = '';
     var tabs = [['about', 'user', 'عني'], ['wallet', 'wallet', 'محفظتي'], ['novels', 'book-open', 'رواياتي'], ['settings', 'gear', 'الإعدادات'], ['contest', 'trophy', 'مسابقات بفلوس'], ['points', 'star', 'نقاط الفوز'], ['news', 'newspaper', 'الأخبار الأدبية', isAdmin() ? unseenN('news') : 0], ['quotes', 'quote-right', 'اقتباساتي'], ['contact', 'envelope', 'تواصل معنا']];
-    if (admin) tabs.push(['pending', 'inbox', 'الطلبات', unseenN('pending')], ['live', 'earth-africa', 'المنشورة'], ['users', 'users', 'المستخدمين'], ['sales', 'cart-shopping', 'المبيعات', unseenN('sales')], ['premium', 'crown', 'Premium', unseenN('premium')], ['bc', 'bullhorn', 'إشعارات'], ['msgs', 'inbox', 'رسائل التواصل', unseenN('msgs')], ['wd', 'money-bill-transfer', 'طلبات السحب', WL.list ? WL.list.filter(function (x) { return x.status === 'pending'; }).length : 0], ['actest', 'gavel', 'إدارة المسابقات'], ['rd1', 'microphone', 'أداة الرداد 1'], ['rd2', 'microphone', 'أداة الرداد 2'], ['rd3', 'microphone', 'أداة الرداد 3'], ['rd4', 'microphone', 'أداة الرداد 4'], ['rd5', 'microphone', 'أداة الرداد 5'], ['rd6', 'microphone', 'أداة الرداد 6'], ['vc', 'microphone', 'تحويل نص لصوت'], ['vlib', 'folder', 'تسجيلات الروايات'], ['soc', 'user-shield', 'تسجيل جوجل / فيسبوك'], ['backup', 'database', 'النسخ الاحتياطي']);
-    var MI = { soc: ['#2563eb', 'إعداد الدخول بجوجل وفيسبوك'], rd1: ['#16a34a', 'مفاتيح وطابور وروايات حساب جوجل 1'], rd2: ['#ca8a04', 'مفاتيح وطابور وروايات حساب جوجل 2'], rd3: ['#ea580c', 'مفاتيح وطابور وروايات حساب جوجل 3'], rd4: ['#dc2626', 'مفاتيح وطابور وروايات حساب جوجل 4'], rd5: ['#9333ea', 'مفاتيح وطابور وروايات حساب جوجل 5'], rd6: ['#92400e', 'مفاتيح وطابور وروايات حساب جوجل 6'], wallet: ['#f59e0b', 'نقاطك الذهبية ورصيدك بالجنيه وسحب الأموال'], wd: ['#16a34a', 'اقبل أو ارفض طلبات سحب الأموال'], about: ['#0f766e', 'اللي يخصك: بياناتك ومحفظتك ومكتبتك'], novels: ['#7c3aed', 'اكتب وانشر رواياتك'], settings: ['#475569', 'الصوت، الأجهزة، الحساب'], contest: ['#d97706', 'اشترك واكسب جوايز'], points: ['#ca8a04', 'نقاطك وقرعة الأسبوع'], pending: ['#dc2626', 'روايات مستنية موافقتك'], live: ['#059669', 'اللي نزل من الناس'], users: ['#2563eb', 'الحسابات والزوار والـ IP'], sales: ['#db2777', 'الطلبات والأرباح'], premium: ['#9333ea', 'الاشتراكات والصوت'], bc: ['#ea580c', 'ابعت إشعار لكل الناس'], news: ['#0d9488', 'آخر أخبار عالم الأدب'], quotes: ['#e11d48', 'جمل حفظتها من الروايات'], contact: ['#4f46e5', 'استفسار أو شكوى أو اقتراح'], msgs: ['#7c3aed', 'رسائل المستخدمين'], actest: ['#0891b2', 'أسئلة وجوايز المسابقات'], backup: ['#64748b', 'نسخة احتياطية'] };
+    if (admin) tabs.push(['pending', 'inbox', 'الطلبات', unseenN('pending')], ['live', 'earth-africa', 'المنشورة'], ['users', 'users', 'المستخدمين'], ['sales', 'cart-shopping', 'المبيعات', unseenN('sales')], ['premium', 'crown', 'Premium', unseenN('premium')], ['bc', 'bullhorn', 'إشعارات'], ['msgs', 'inbox', 'رسائل التواصل', unseenN('msgs')], ['wd', 'money-bill-transfer', 'طلبات السحب', WL.list ? WL.list.filter(function (x) { return x.status === 'pending'; }).length : 0], ['actest', 'gavel', 'إدارة المسابقات'], ['rd1', 'microphone', 'أداة الرداد 1'], ['rd2', 'microphone', 'أداة الرداد 2'], ['rd3', 'microphone', 'أداة الرداد 3'], ['rd4', 'microphone', 'أداة الرداد 4'], ['rd5', 'microphone', 'أداة الرداد 5'], ['rd6', 'microphone', 'أداة الرداد 6'], ['vc', 'microphone', 'تحويل نص لصوت'], ['vlib', 'folder', 'تسجيلات الروايات'], ['soc', 'user-shield', 'تسجيل جوجل / فيسبوك'], ['backup', 'database', 'النسخ الاحتياطي'], ['applink', 'download', 'لينك تحميل التطبيق']);
+    var MI = { applink: ['#0ea5e9', 'رابط تحميل التطبيق — للأدمن بس'], soc: ['#2563eb', 'إعداد الدخول بجوجل وفيسبوك'], rd1: ['#16a34a', 'مفاتيح وطابور وروايات حساب جوجل 1'], rd2: ['#ca8a04', 'مفاتيح وطابور وروايات حساب جوجل 2'], rd3: ['#ea580c', 'مفاتيح وطابور وروايات حساب جوجل 3'], rd4: ['#dc2626', 'مفاتيح وطابور وروايات حساب جوجل 4'], rd5: ['#9333ea', 'مفاتيح وطابور وروايات حساب جوجل 5'], rd6: ['#92400e', 'مفاتيح وطابور وروايات حساب جوجل 6'], wallet: ['#f59e0b', 'نقاطك الذهبية ورصيدك بالجنيه وسحب الأموال'], wd: ['#16a34a', 'اقبل أو ارفض طلبات سحب الأموال'], about: ['#0f766e', 'اللي يخصك: بياناتك ومحفظتك ومكتبتك'], novels: ['#7c3aed', 'اكتب وانشر رواياتك'], settings: ['#475569', 'الصوت، الأجهزة، الحساب'], contest: ['#d97706', 'اشترك واكسب جوايز'], points: ['#ca8a04', 'نقاطك وقرعة الأسبوع'], pending: ['#dc2626', 'روايات مستنية موافقتك'], live: ['#059669', 'اللي نزل من الناس'], users: ['#2563eb', 'الحسابات والزوار والـ IP'], sales: ['#db2777', 'الطلبات والأرباح'], premium: ['#9333ea', 'الاشتراكات والصوت'], bc: ['#ea580c', 'ابعت إشعار لكل الناس'], news: ['#0d9488', 'آخر أخبار عالم الأدب'], quotes: ['#e11d48', 'جمل حفظتها من الروايات'], contact: ['#4f46e5', 'استفسار أو شكوى أو اقتراح'], msgs: ['#7c3aed', 'رسائل المستخدمين'], actest: ['#0891b2', 'أسئلة وجوايز المسابقات'], backup: ['#64748b', 'نسخة احتياطية'] };
     if (S.menu) {
       var av = u.avatar ? '<img loading="lazy" decoding="async" src="' + esc(u.avatar) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '<span>' + esc((u.name || '؟').trim().charAt(0)) + '</span>';
       var sub = isPremium0() ? '<span class="rp-mh-chip">👑 Premium</span>' : '<span class="rp-mh-chip dim">حساب عادي</span>';
@@ -9904,8 +9904,38 @@ document.addEventListener('click', function (e) {
     if (!pg.__mhScroll) { pg.__mhScroll = 1; var tick = false; pg.addEventListener('scroll', function () { if (tick) return; tick = true; requestAnimationFrame(function () { tick = false; var h = $('rp-mh'); if (!h) return; var st = Math.min(pg.scrollTop, 260), k = Math.max(0, 1 - st / 260); h.style.setProperty('--k', k.toFixed(3)); h.style.setProperty('--ty', (st * 0.35).toFixed(1) + 'px'); }); }, { passive: true }); }
     if (mh) { mh.style.setProperty('--k', '1'); mh.style.setProperty('--ty', '0px'); }
   }
+  var AL = { d: null, l: 0, msg: '', busy: false };
+  function applinkTab() {
+    if (!AL.d && !AL.l) { AL.l = 1; api('/api/admin/site').then(function (d) { AL.d = d.site || {}; AL.l = 0; render(); }).catch(function (e) { AL.l = 0; AL.msg = '❌ ' + (e && e.message ? e.message : 'مش قادر أجيب القيمة'); render(); }); }
+    var d = AL.d || {};
+    var cur = d.appDownloadUrl || (window.__rpSrvSite && window.__rpSrvSite.appDownloadUrl) || '';
+    return '<div class="rp-card"><h3>' + ic('download') + ' لينك تحميل التطبيق</h3>'
+      + '<p class="rp-sub">اللينك متخزن على السيرفر (D1) وكل الزوار بيقروا منه. أي تعديل هنا بيظهر فورًا في زرار «تحميل التطبيق» وفي تنبيه «يوجد إصدار جديد». التابة دي للأدمن بس.</p>'
+      + '<div style="direction:ltr"><input id="rp-al-url" type="url" autocomplete="off" placeholder="https://..." value="' + esc(cur) + '" style="width:100%;padding:12px;border-radius:14px;border:1px solid #cbd5e1;font-family:Cairo,sans-serif"></div>'
+      + '<div style="direction:ltr;margin-top:10px"><input id="rp-al-ver" type="text" inputmode="decimal" autocomplete="off" placeholder="appVersion (optional)" value="' + esc(d.appVersion || '') + '" style="width:100%;padding:12px;border-radius:14px;border:1px solid #cbd5e1;font-family:Cairo,sans-serif"></div>'
+      + '<button type="button" class="rp-btn block" style="margin-top:12px" onclick="window.rpAppLinkSave()">' + ic('floppy-disk') + ' حفظ على السيرفر</button>'
+      + (AL.msg ? '<div class="rp-sub" style="margin-top:10px;font-weight:800">' + esc(AL.msg) + '</div>' : '')
+      + (d.updated ? '<div class="rp-sub" style="margin-top:6px">آخر تحديث: ' + fdate(d.updated) + '</div>' : '')
+      + '</div>';
+  }
+  window.rpAppLinkSave = function () {
+    var u = (($('rp-al-url') || {}).value || '').trim();
+    var v = (($('rp-al-ver') || {}).value || '').trim();
+    if (u && !/^https?:\/\//i.test(u)) { AL.msg = '❌ الرابط لازم يبدأ بـ http أو https'; render(); return; }
+    AL.msg = 'بيتحفظ...'; render();
+    api('/api/admin/site', { method: 'POST', body: { appDownloadUrl: u, appVersion: v } })
+      .then(function (r) {
+        AL.d = r.site || {};
+        window.__rpSrvSite = r.site || null;
+        try { if (window.siteConfig) { if (u) window.siteConfig.appDownloadUrl = u; if (v) window.siteConfig.appVersion = v; } } catch (e) {}
+        AL.msg = '✅ اتحفظ على السيرفر وظهر لكل الناس';
+        render();
+      })
+      .catch(function (e) { AL.msg = '❌ ' + (e && e.message ? e.message : 'مقدرناش نحفظ'); render(); });
+  };
   function tabBody() {
     var t = S.tab;
+    if (t === 'applink' && isAdmin()) return applinkTab();
     if (t === 'settings') return settingsTab();
     if (t === 'vc' && isAdmin()) return vcTab();
     if (t === 'vlib' && isAdmin()) return vlTab();
@@ -9936,7 +9966,7 @@ document.addEventListener('click', function (e) {
       (1 ? '<div class="rp-card"><h3>' + ic('cloud-arrow-down') + ' استيراد رواية من واتباد</h3><p class="rp-sub">حط لينك روايتك على واتباد، والتطبيق يجيب كل فصولها وينشئ الرواية بدل ما تنسخ فصل فصل. ' + (isAdmin() ? 'بتتنشر علطول.' : 'وبعدها بتتبعت للمراجعة قبل النشر.') + '</p><input id="rp-wp-url" class="rp-in" dir="ltr" placeholder="https://www.wattpad.com/story/..."><label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-weight:700;font-size:.82rem"><input type="checkbox" id="rp-wp-own"> أؤكد إن الرواية دي بتاعتي أو معايا إذن بنشرها</label><button type="button" class="rp-btn block" data-act="wpimp">' + ic('cloud-arrow-down') + (isAdmin() ? ' استيراد ونشر' : ' استيراد وإرسال للمراجعة') + '</button><div id="rp-wp-prog" class="rp-sub" style="margin-top:8px"></div></div>' : '') +
       siteCard() + (function () { var sm = siteMine(); var rows = mineRows().map(novelRow).join(''); return rows || (sm.length ? '' : '<div class="rp-card"><div class="rp-empty">' + ic('book-open') + (S.loading ? 'جاري التحميل…' : 'لسه ما كتبتش أي رواية.<br>ابدأ بأول رواية دلوقتي!') + '</div></div>'); })();
   }
-  function admin_only(t) { return t === 'sales' || t === 'pending' || t === 'live' || t === 'users' || t === 'backup' || t === 'premium' || /^rd[1-6]$/.test(t) || t === 'actest' || t === 'wd' || t === 'bc' || t === 'msgs' || t === 'soc'; }
+  function admin_only(t) { return t === 'sales' || t === 'pending' || t === 'live' || t === 'users' || t === 'backup' || t === 'premium' || /^rd[1-6]$/.test(t) || t === 'actest' || t === 'wd' || t === 'bc' || t === 'msgs' || t === 'soc' || t === 'applink'; }
   function settingsTab() {
     var u = me();
     var cld = cldReady();
