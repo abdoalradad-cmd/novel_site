@@ -5032,6 +5032,20 @@ html.rp-boot #view-home>*:nth-child(2){animation-delay:.06s}html.rp-boot #view-h
             if (!novel) return;
             const targetIdx = currentChapterIndex + direction;
             if (targetIdx >= 0 && targetIdx < novel.chapters.length) {
+                const tch = novel.chapters[targetIdx];
+                if (tch && tch.isLocked && typeof openContentPasswordModal === 'function') {
+                    openContentPasswordModal({
+                        type: 'chapter', novelId: novel.id, chapterIdx: targetIdx, expectedPassword: '',
+                        verify: (entered) => verifyChapterPassword(novel, tch, entered),
+                        badgeText: 'فصل محمي بكلمة سر', titleText: tch.title,
+                        subtitleText: `من رواية «${novel.title}» — أدخل رمز الدخول لقراءة الفصل`,
+                        onSuccess: () => {
+                            unlockedChaptersSession[`${novel.id}_${targetIdx}`] = true;
+                            openChapterReader(novel.id, targetIdx, true);
+                        }
+                    });
+                    return;
+                }
                 requestChapterAccess(currentNovelId, targetIdx);
             }
         }
