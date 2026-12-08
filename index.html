@@ -113,33 +113,7 @@
       #tts-hint{width:100%;margin:.2rem 0 0;font-size:.72rem;font-weight:600;opacity:.7}
       body.tts-open{padding-bottom:170px}
       .tts-active{background:rgba(245,158,11,.28);border-radius:.6rem;box-shadow:0 0 0 6px rgba(245,158,11,.28);transition:background .2s}
-    </style><style>#print-area{display:none!important}</style><style id="rp-webbar-css">
-  #rp-webbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:8800;display:flex;align-items:stretch;gap:2px;padding:6px;width:min(520px,calc(100% - 20px));border-radius:26px;direction:rtl;
-    background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);
-    border:1px solid rgba(255,255,255,.65);box-shadow:0 12px 34px -10px rgba(15,23,42,.32),inset 0 1px 0 rgba(255,255,255,.75);transition:background .25s,box-shadow .25s}
-  html.dark #rp-webbar{background:rgba(10,18,16,.58);border-color:rgba(255,255,255,.14);box-shadow:0 14px 36px -12px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.09)}
-  #rp-webbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 2px 6px;border:0;background:none;border-radius:20px;font-family:inherit;font-size:.62rem;font-weight:800;line-height:1;color:#334155;cursor:pointer;transition:background .18s,color .18s,transform .18s}
-  html.dark #rp-webbar button{color:rgba(226,232,240,.82)}
-  #rp-webbar button i{font-size:1.05rem;line-height:1}
-  #rp-webbar button.on{color:#065f46;background:rgba(6,95,70,.13)}
-  html.dark #rp-webbar button.on{color:#f59e0b;background:rgba(245,158,11,.18)}
-  #rp-webbar button:active{transform:scale(.94)}
-  html.is-native-app #rp-webbar{display:none!important}
-  html:not(.is-native-app) body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
-  #rp-weblib{position:fixed;inset:0;z-index:8850;display:none;background:rgba(2,6,23,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-  #rp-weblib.open{display:block}
-  #rp-weblib .sh{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);max-height:76vh;overflow:auto;border-radius:26px 26px 0 0;background:#fcf8f2;padding:16px 14px calc(96px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 44px rgba(0,0,0,.35);direction:rtl}
-  html.dark #rp-weblib .sh{background:#0b1512;color:#e2e8f0}
-  #rp-weblib h3{font-size:.95rem;font-weight:900;margin:2px 0 10px;display:flex;align-items:center;gap:8px}
-  #rp-weblib .row{display:flex;align-items:center;gap:10px;padding:9px;border-radius:16px;background:#fff;box-shadow:0 2px 12px rgba(15,23,42,.08);margin-bottom:9px;cursor:pointer}
-  html.dark #rp-weblib .row{background:#122019;box-shadow:none;border:1px solid rgba(255,255,255,.06)}
-  #rp-weblib .cv{width:44px;height:62px;border-radius:9px;flex:0 0 auto;background:linear-gradient(135deg,#065f46,#022c22);background-size:cover;background-position:center}
-  #rp-weblib .ti{font-weight:800;font-size:.8rem;margin-bottom:3px}
-  #rp-weblib .me{font-size:.68rem;opacity:.75}
-  #rp-weblib .em{text-align:center;padding:26px 10px;font-size:.8rem;opacity:.7}
-  #rp-weblib .cl{position:absolute;top:10px;left:12px;border:0;background:rgba(0,0,0,.06);width:34px;height:34px;border-radius:50%;font-size:.9rem;cursor:pointer}
-  html.dark #rp-weblib .cl{background:rgba(255,255,255,.1);color:#e2e8f0}
-</style>
+    </style><style>#print-area{display:none!important}</style>
 <script id="rp-theme-boot">(function(){try{var v=localStorage.getItem('rp_theme');var d=v?v==='dark':(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();</script>
 </head>
 <body class="bg-parchment text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300"><style id="rp-notify-style">
@@ -14109,7 +14083,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   document.addEventListener('copy', function (e) { if (!off() && e.target && e.target.closest && e.target.closest('#reader-paper,#chapter-content,.chapter-content')) e.preventDefault(); });
 })();
 </script>
-<script src="android-bridge.js"></script><script id="rp-admin-copy-chapter">
+<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js"></script><script id="rp-admin-copy-chapter">
 /* أدمن بس: دوسة مطولة على أي فصل في فهرس الفصول = نسخ نص الفصل كله */
 (function () {
   function isAdm() { try { if (window.__alradadAdmin === true) return true; var r = window.__rp; return !!(r && r.me && r.me() && r.me().role === 'admin'); } catch (e) { return false; } }
@@ -14414,74 +14388,5 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   window.triggerPrintPdf = window.generateDirectPdfFromChapters; window.triggerPrintPdf.__rp = true;
 })();
 </script>
-<script id="rp-webbar-js">
-(function () {
-  'use strict';
-  var KR = 'nx_reader_v1';
-  function rd() { try { var o = JSON.parse(localStorage.getItem(KR) || '{}') || {}; return { favs: o.favs || [], last: o.last || {} }; } catch (e) { return { favs: [], last: {} }; } }
-  function esc2(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function arr() { try { return (window.novels || []).filter(function (n) { return n && n.id; }); } catch (e) { return []; } }
-  function byId(id) { var a = arr(); for (var i = 0; i < a.length; i++) if (String(a[i].id) === String(id)) return a[i]; return null; }
-  function go(nid) { try { window.openNovelDetails(nid); } catch (e) {} }
-  function setOn(tab) { var b = document.getElementById('rp-webbar'); if (!b) return; [].forEach.call(b.children, function (c) { c.classList.toggle('on', c.dataset.tab === tab); }); }
-  function libHTML() {
-    var d = rd(), cont = [], favs = [];
-    Object.keys(d.last).forEach(function (id) { var n = byId(id); if (n && n.chapters && n.chapters.length) cont.push({ n: n, l: d.last[id] }); });
-    cont.sort(function (a, b) { return (b.l.t || 0) - (a.l.t || 0); });
-    d.favs.forEach(function (id) { var n = byId(id); if (n) favs.push({ n: n }); });
-    var row = function (x) {
-      var n = x.n, cv = n.coverImg ? 'background-image:url(' + esc2(String(n.coverImg).replace(/&amp;/g, '&')) + ')' : '';
-      var meta = x.l ? ('الفصل ' + Math.min((x.l.ch || 0) + 1, (n.chapters || []).length) + ' من ' + (n.chapters || []).length + (x.l.pct ? ' · ' + x.l.pct + '%' : '')) : esc2(n.author || '');
-      return '<div class="row" data-id="' + esc2(n.id) + '"><div class="cv" style="' + cv + '"></div><div style="min-width:0"><div class="ti">' + esc2(n.title || '') + '</div><div class="me">' + meta + '</div></div></div>';
-    };
-    var h = '<button type="button" class="cl" aria-label="إغلاق">✕</button>';
-    h += '<h3><i class="fa-solid fa-book-open-reader"></i> كمّل القراءة</h3>' + (cont.length ? cont.slice(0, 8).map(row).join('') : '<div class="em">لسه ما بدأتش أي رواية</div>');
-    h += '<h3 style="margin-top:14px"><i class="fa-solid fa-heart"></i> المفضلة</h3>' + (favs.length ? favs.slice(0, 12).map(row).join('') : '<div class="em">مفيش روايات في المفضلة</div>');
-    return h;
-  }
-  function openLib() {
-    var el = document.getElementById('rp-weblib');
-    if (!el) {
-      el = document.createElement('div'); el.id = 'rp-weblib';
-      el.innerHTML = '<div class="sh" role="dialog" aria-label="مكتبتي"></div>';
-      document.body.appendChild(el);
-      el.addEventListener('click', function (e) {
-        if (e.target === el || e.target.closest('.cl')) { el.classList.remove('open'); return; }
-        var r = e.target.closest('.row'); if (r) { el.classList.remove('open'); go(r.dataset.id); }
-      });
-    }
-    el.querySelector('.sh').innerHTML = libHTML();
-    el.classList.add('open');
-    setOn('mylib');
-  }
-  function build() {
-    if (document.getElementById('rp-webbar')) return;
-    var bar = document.createElement('nav');
-    bar.id = 'rp-webbar';
-    bar.setAttribute('aria-label', 'التنقل السريع');
-    [['home', 'fa-house', 'الرئيسية'], ['books', 'fa-book-open', 'الروايات'], ['search', 'fa-magnifying-glass', 'بحث'], ['mylib', 'fa-bookmark', 'مكتبتي'], ['account', 'fa-user', 'حسابي']].forEach(function (t) {
-      var b = document.createElement('button'); b.type = 'button'; b.dataset.tab = t[0];
-      b.innerHTML = '<i class="fa-solid ' + t[1] + '"></i><span>' + t[2] + '</span>';
-      bar.appendChild(b);
-    });
-    document.body.appendChild(bar);
-    bar.addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-tab]'); if (!b) return;
-      var tab = b.dataset.tab;
-      if (tab === 'mylib') { openLib(); return; }
-      setOn(tab);
-      if (tab === 'account') { try { window.rpOpenAccount(); } catch (x) {} return; }
-      try { if (typeof navigateTo === 'function') navigateTo('home'); } catch (x) {}
-      if (tab === 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (tab === 'books') setTimeout(function () { var g = document.getElementById('novels-grid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 140);
-      if (tab === 'search') setTimeout(function () { var i = document.getElementById('mobile-search-input') || document.getElementById('search-input'); if (i) { i.scrollIntoView({ behavior: 'smooth', block: 'center' }); try { i.focus({ preventScroll: true }); } catch (x) { i.focus(); } } }, 140);
-    });
-    setOn('home');
-  }
-  function icon() { var ic = document.getElementById('theme-icon'); if (ic) ic.className = 'fa-solid ' + (document.documentElement.classList.contains('dark') ? 'fa-sun' : 'fa-moon') + ' text-lg'; }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { build(); icon(); });
-  else { build(); icon(); }
-  window.rpWebBar = { build: build, openLib: openLib };
-})();
-</script>
+
 </body></html>
