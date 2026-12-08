@@ -15119,41 +15119,40 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
 </script>
 <script id="rp-skel">
 (function () {
-  var T0 = Date.now();
-  function count() { var w = window.innerWidth; return w >= 1024 ? 6 : (w >= 768 ? 4 : 3); }
-  function card() {
-    return '<div class="bg-white dark:bg-slate-900 dynamic-card-radius p-6 shadow-lg border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">'
-      + '<div><div class="flex gap-5 items-start">'
-      + '<div class="w-28 h-40 shrink-0 rp-skel"></div>'
-      + '<div class="flex-1 space-y-2 pt-1"><div class="h-4 w-20 rp-skel"></div><div class="h-6 w-40 rp-skel"></div>'
-      + '<div class="h-3 w-24 rp-skel"></div><div class="h-3 w-32 rp-skel"></div></div></div>'
-      + '<div class="mt-4 space-y-2"><div class="h-3 w-full rp-skel"></div><div class="h-3 w-5/6 rp-skel"></div><div class="h-3 w-2/3 rp-skel"></div></div>'
-      + '</div><div class="mt-5 h-10 w-full rp-skel"></div></div>';
+  var T0 = Date.now(), done = false;
+  function tile(w, h, extra) { return '<div class="rp-skel" style="width:' + w + 'px;height:' + h + 'px;border-radius:14px;flex:0 0 auto;' + (extra || '') + '"></div>'; }
+  function sec() {
+    var row = '';
+    for (var i = 0; i < 5; i++) row += tile(112, 160, 'margin-left:2px');
+    return '<div style="display:block">'
+      + '<div class="rp-skel" style="height:18px;width:150px;border-radius:8px;margin:0 4px 14px 0"></div>'
+      + '<div style="display:flex;gap:14px;overflow:hidden">' + row + '</div></div>';
   }
-  function real(g) { return !!g.querySelector('img, .book-cover'); }
+  function body() { return sec() + sec() + sec(); }
+  function hasReal(el) { return !!el.querySelector('img'); }
   function paint() {
+    var host = document.getElementById('rp-rows');
+    if (host && !host.querySelector('.rp-skel') && !hasReal(host)) { host.innerHTML = body(); return true; }
     var g = document.getElementById('novels-grid');
-    if (!g || real(g) || g.querySelector('.rp-skel')) return false;
-    var h = '', n = count();
-    for (var i = 0; i < n; i++) h += card();
-    g.innerHTML = h;
-    return true;
+    if (g && !g.querySelector('.rp-skel') && !hasReal(g) && !g.querySelector('.book-cover')) {
+      var n = window.innerWidth >= 1024 ? 6 : (window.innerWidth >= 768 ? 4 : 3), h = '';
+      for (var i = 0; i < n; i++) h += '<div class="bg-white dark:bg-slate-900 dynamic-card-radius p-6 shadow-lg border border-slate-200/80 dark:border-slate-800"><div class="flex gap-5 items-start"><div class="rp-skel" style="width:112px;height:160px;border-radius:14px;flex:0 0 auto"></div><div class="flex-1" style="display:flex;flex-direction:column;gap:10px;padding-top:4px"><div class="rp-skel" style="height:16px;width:80px"></div><div class="rp-skel" style="height:22px;width:160px"></div><div class="rp-skel" style="height:12px;width:110px"></div><div class="rp-skel" style="height:12px;width:130px"></div></div></div><div class="rp-skel" style="height:12px;width:100%;margin-top:18px"></div><div class="rp-skel" style="height:12px;width:70%;margin-top:8px"></div></div>';
+      g.innerHTML = h; return true;
+    }
+    return false;
   }
-  function boot() {
+  function tick() {
+    if (done) return;
+    var host = document.getElementById('rp-rows');
+    if (host && hasReal(host)) { done = true; return; }
     var g = document.getElementById('novels-grid');
-    if (!g) return;
+    if (g && hasReal(g)) { done = true; return; }
     paint();
-    var mo = new MutationObserver(function () {
-      var gg = document.getElementById('novels-grid');
-      if (!gg) return;
-      if (real(gg)) { mo.disconnect(); return; }
-      if (Date.now() - T0 > 20000) { mo.disconnect(); return; }
-      paint();
-    });
-    mo.observe(g, { childList: true });
-    setTimeout(function () { try { mo.disconnect(); } catch (e) {} }, 22000);
+    if (Date.now() - T0 > 20000) done = true;
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
+  var iv = setInterval(tick, 150);
+  setTimeout(function () { clearInterval(iv); }, 21000);
 })();
 </script>
 </body></html>
