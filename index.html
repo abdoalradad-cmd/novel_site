@@ -179,12 +179,11 @@ header .max-w-7xl>div:first-child>div:last-child{min-width:0!important;overflow:
 header #header-site-title,header #header-site-subtitle{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;max-width:100%!important}
 header .max-w-7xl>div:last-child{flex:0 0 auto!important;display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:6px!important}
 header #rp-bell,header #rp-theme-btn{width:38px!important;height:38px!important;flex:0 0 38px!important;min-width:38px!important}
-header #rp-dl-btn#rp-dl-btn{flex:0 1 auto!important;min-width:0!important;max-width:15rem!important;overflow:hidden!important;height:38px!important;min-height:38px!important;padding:0 9px!important;gap:5px!important;border-radius:12px!important}
+header #rp-dl-btn#rp-dl-btn{flex:0 0 auto!important;min-width:0!important;overflow:visible!important;height:38px!important;min-height:38px!important;padding:0 9px!important;gap:5px!important;border-radius:12px!important}
 header #rp-dl-btn#rp-dl-btn i{flex:0 0 auto!important}
 header #rp-dl-btn#rp-dl-btn span{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important}
 header .rp-dl-short{display:none!important}
-header.rp-hdr-tight .rp-dl-long{display:none!important}
-header.rp-hdr-tight .rp-dl-short{display:inline!important}
+header .rp-dl-long{display:inline!important}
 @media (max-width:430px){header .max-w-7xl{gap:6px!important}header #rp-dl-btn#rp-dl-btn{font-size:10px!important;padding:0 6px!important;height:34px!important;gap:4px!important}header #rp-dl-btn#rp-dl-btn i{font-size:11px!important}header #rp-bell,header #rp-theme-btn{width:38px!important;height:38px!important;flex:0 0 38px!important}header #header-site-title{font-size:15px!important}}
 header #rp-dl-btn span{white-space:nowrap}
 @media (max-width:1024px){header #rp-dl-btn{min-width:0!important;height:36px!important;padding:0 9px!important;font-size:10.5px!important}}
@@ -14163,7 +14162,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   document.addEventListener('copy', function (e) { if (!off() && e.target && e.target.closest && e.target.closest('#reader-paper,#chapter-content,.chapter-content')) e.preventDefault(); });
 })();
 </script>
-<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=23"></script><script id="rp-admin-copy-chapter">
+<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=24"></script><script id="rp-admin-copy-chapter">
 /* أدمن بس: دوسة مطولة على أي فصل في فهرس الفصول = نسخ نص الفصل كله */
 (function () {
   function isAdm() { try { if (window.__alradadAdmin === true) return true; var r = window.__rp; return !!(r && r.me && r.me() && r.me().role === 'admin'); } catch (e) { return false; } }
@@ -14695,12 +14694,21 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   window.addEventListener('hashchange',sync);
   function fitHeader(){
     var h=document.querySelector('header'); if(!h) return;
-    var t=document.getElementById('header-site-title');
     var acts=h.querySelector('.max-w-7xl>div:last-child');
-    if(!t||!acts) return;
-    h.classList.remove('rp-hdr-tight');
-    var need = t.scrollWidth + 60 + acts.scrollWidth + 24;
-    if (need > h.clientWidth) h.classList.add('rp-hdr-tight');
+    var dl=document.getElementById('rp-dl-btn');
+    if(!acts||!dl) return;
+    var row=h.querySelector('.max-w-7xl')||h;
+    var avail=row.clientWidth-4;
+    var minBrand=88, gap=12, fs=11;
+    dl.style.fontSize=''; dl.style.paddingLeft=''; dl.style.paddingRight='';
+    var need=acts.scrollWidth+minBrand+gap;
+    while(need>avail && fs>8){
+      fs=Math.round((fs-0.5)*10)/10;
+      dl.style.fontSize=fs+'px';
+      dl.style.paddingLeft=Math.max(4,Math.round(fs*0.5))+'px';
+      dl.style.paddingRight=Math.max(4,Math.round(fs*0.5))+'px';
+      need=acts.scrollWidth+minBrand+gap;
+    }
   }
   window.addEventListener('resize', fitHeader);
   setTimeout(fitHeader,900); setTimeout(fitHeader,2000); setInterval(fitHeader,2500);
