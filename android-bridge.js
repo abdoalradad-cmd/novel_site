@@ -427,7 +427,8 @@
   'use strict';
   var FORCED = /[?&]appmode=1\b/.test(location.search);
   var NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || /; wv\)/.test(navigator.userAgent);
-  if (!NATIVE && !FORCED) return;
+  var WEBAPP = !NATIVE && !FORCED && window.__rpWebApp === true; // نفس طبقة واجهة التطبيق تشتغل على الموقع في المتصفح
+  if (!NATIVE && !FORCED && !WEBAPP) return;
   if (window.__appModeInited) return;
   window.__appModeInited = true;
 
