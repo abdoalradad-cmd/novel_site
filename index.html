@@ -9165,7 +9165,7 @@ document.addEventListener('click', function (e) {
   var oLN = window.isNovelLockedForReader;
   if (typeof oLN === 'function') window.isNovelLockedForReader = function (n) { if (n && n.isUser && owns(n)) return false; return oLN.apply(this, arguments); };
   var oLC = window.isChapterLockedForReader;
-  if (typeof oLC === 'function') window.isChapterLockedForReader = function (nid, ch, idx) { var n = findNovel(nid); if (n && n.isUser && owns(n)) return false; return oLC.apply(this, arguments); };
+  if (typeof oLC === 'function') window.isChapterLockedForReader = function (nid, ch, idx) { var n = findNovel(nid); if (n && n.isUser && owns(n) && !(ch && ch.isLocked)) return false; return oLC.apply(this, arguments); };
   var oVN = window.verifyNovelPassword;
   if (typeof oVN === 'function') window.verifyNovelPassword = function (n, e) { return n && n.isUser ? unlockUser(n, e) : oVN.apply(this, arguments); };
   var oVP = window.verifyPdfPassword;
