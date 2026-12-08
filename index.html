@@ -9181,7 +9181,17 @@ document.addEventListener('click', function (e) {
       if (!args[2] && !gated && n && n.chapters && n.chapters[idx] && n.chapters[idx].isLocked) { try { requestChapterAccess(nid, idx); } catch (e) {} return; }
       if (n && n.isUser && n.chapters[idx] && n.chapters[idx].lazy && !gated) {
         flash('جاري تحميل الفصل…');
-        fetchChapter(n, idx).then(function () { origOpenCh.apply(self, args); }).catch(function () { flash('تعذّر تحميل الفصل. تأكد من الاتصال بالنت'); });
+        fetchChapter(n, idx).then(function () { origOpenCh.apply(self, args); }).catch(function () {
+          try {
+            var ch = n && n.chapters && n.chapters[idx];
+            if (ch && ch.isLocked && typeof openContentPasswordModal === 'function') {
+              openContentPasswordModal({ type: 'chapter', novelId: n.id, chapterIdx: idx, expectedPassword: '', verify: function (entered) { return verifyChapterPassword(n, ch, entered); }, badgeText: 'فصل محمي بكلمة سر', titleText: ch.title, subtitleText: 'من رواية «' + n.title + '» — أدخل رمز الدخول لقراءة الفصل', onSuccess: function () { try { unlockedChaptersSession[n.id + '_' + idx] = true; } catch (e) {} openChapterReader(n.id, idx, true); } });
+              return;
+            }
+            if (n && n.isLocked && typeof requestNovelAccess === 'function') { requestNovelAccess(n.id, 'chapter'); return; }
+          } catch (e) {}
+          flash('تعذّر تحميل الفصل. تأكد من الاتصال بالنت');
+        });
         return;
       }
       return origOpenCh.apply(this, arguments);
