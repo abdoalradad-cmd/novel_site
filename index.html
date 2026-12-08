@@ -13657,7 +13657,7 @@ document.addEventListener('click', function (e) {
   } catch (e) {}
   /* صفحة الرواية المفتوحة: فصل جديد أو تعديل يوصل من غير ما يقفل الصفحة */
   function syncOpenNovel() {
-    var cid = ''; try { cid = String(window.currentNovelId || ''); } catch (e) { return; }
+    var cid = ''; try { cid = String(window.currentNovelId || G('currentNovelId') || ''); } catch (e) { return; }
     if (!cid) return;
     var vd = document.getElementById('view-novel-details'); if (!vd || vd.classList.contains('hidden')) return;
     var n = null; try { n = findNovel(cid); } catch (e) {}
