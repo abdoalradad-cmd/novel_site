@@ -14172,7 +14172,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   document.addEventListener('copy', function (e) { if (!off() && e.target && e.target.closest && e.target.closest('#reader-paper,#chapter-content,.chapter-content')) e.preventDefault(); });
 })();
 </script>
-<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=26"></script><script id="rp-admin-copy-chapter">
+<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=27"></script><script id="rp-admin-copy-chapter">
 /* أدمن بس: دوسة مطولة على أي فصل في فهرس الفصول = نسخ نص الفصل كله */
 (function () {
   function isAdm() { try { if (window.__alradadAdmin === true) return true; var r = window.__rp; return !!(r && r.me && r.me() && r.me().role === 'admin'); } catch (e) { return false; } }
@@ -14710,17 +14710,20 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
     var brand=h.querySelector('.max-w-7xl>div:first-child');
     if(!dl||!acts||!brand) return;
     h.classList.remove('rp-brand-shrink');
+    var cs=getComputedStyle(row);
+    var padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+    var avail=row.clientWidth-padX-4;
     var fs=11, pad=9, hgt=38;
     function apply(){ dl.style.fontSize=fs+'px'; dl.style.paddingLeft=pad+'px'; dl.style.paddingRight=pad+'px'; dl.style.height=hgt+'px'; dl.style.minHeight=hgt+'px'; }
-    function fits(){ return row.scrollWidth <= row.clientWidth + 1; }
+    function need(){ return brand.scrollWidth + acts.scrollWidth + 8; }
     apply();
-    while(!fits() && fs > 8.5){
+    while(need() > avail && fs > 8.5){
       fs=Math.round((fs-0.5)*10)/10;
       pad=Math.max(4, Math.round(fs*0.55));
       hgt=Math.max(32, hgt-1);
       apply();
     }
-    if(!fits()) h.classList.add('rp-brand-shrink');
+    if(need() > avail) h.classList.add('rp-brand-shrink');
   }
   window.addEventListener('resize', fitHeader);
   setTimeout(fitHeader,900); setTimeout(fitHeader,2000); setInterval(fitHeader,2500);
