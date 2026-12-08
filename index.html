@@ -32,6 +32,9 @@
     
 
     <style>
+        .rp-skel{background:linear-gradient(90deg,rgba(148,163,184,.10) 0%,rgba(148,163,184,.34) 50%,rgba(148,163,184,.10) 100%);background-size:220% 100%;animation:rp-skel-sweep 1.25s linear infinite;border-radius:.75rem}
+        @keyframes rp-skel-sweep{0%{background-position:120% 0}100%{background-position:-120% 0}}
+        @media (prefers-reduced-motion: reduce){.rp-skel{animation:none}}
         :root {
             --brand-primary: #065f46;
             --brand-primary-dark: #022c22;
@@ -15113,5 +15116,37 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   setTimeout(watch, 1500);
 })();
 
+</script>
+<script id="rp-skel">
+(function () {
+  function count() { var w = window.innerWidth; return w >= 1024 ? 6 : (w >= 768 ? 4 : 3); }
+  function card() {
+    return '<div class="bg-white dark:bg-slate-900 dynamic-card-radius p-6 shadow-lg border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">'
+      + '<div><div class="flex gap-5 items-start">'
+      + '<div class="w-28 h-40 shrink-0 rp-skel"></div>'
+      + '<div class="flex-1 space-y-2 pt-1">'
+      + '<div class="h-4 w-20 rp-skel"></div><div class="h-6 w-40 rp-skel"></div>'
+      + '<div class="h-3 w-24 rp-skel"></div><div class="h-3 w-32 rp-skel"></div>'
+      + '</div></div>'
+      + '<div class="mt-4 space-y-2"><div class="h-3 w-full rp-skel"></div><div class="h-3 w-5/6 rp-skel"></div><div class="h-3 w-2/3 rp-skel"></div></div>'
+      + '</div><div class="mt-5 h-10 w-full rp-skel"></div></div>';
+  }
+  function paint() {
+    var g = document.getElementById('novels-grid');
+    if (!g || g.children.length) return false;
+    var h = '', n = count();
+    for (var i = 0; i < n; i++) h += card();
+    g.innerHTML = h;
+    return true;
+  }
+  if (!paint()) return;
+  var t0 = Date.now();
+  var iv = setInterval(function () {
+    var g = document.getElementById('novels-grid');
+    if (!g) return;
+    if (!g.querySelector('.rp-skel')) { clearInterval(iv); return; }
+    if (Date.now() - t0 > 25000) clearInterval(iv);
+  }, 200);
+})();
 </script>
 </body></html>
