@@ -174,12 +174,14 @@ html.is-native-app header #rp-dl-btn#rp-dl-btn{display:flex!important;min-width:
 html.is-native-app header #rp-theme-btn#rp-theme-btn{display:flex!important}
 /* هيدر مرن: أزرار ثابتة، والبراند يقصر بالثلاث نقط بدل ما يتغطى */
 header .max-w-7xl{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important}
-header .max-w-7xl>div:first-child{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important}
+header .max-w-7xl>div:first-child{flex:0 0 auto!important;min-width:0!important}
 header .max-w-7xl>div:first-child>div:last-child{min-width:0!important;overflow:hidden!important}
-header #header-site-title,header #header-site-subtitle{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;max-width:100%!important}
+header #header-site-title,header #header-site-subtitle{white-space:nowrap!important;min-width:0!important}
+header.rp-brand-shrink .max-w-7xl>div:first-child{flex:0 1 auto!important;overflow:hidden!important}
+header.rp-brand-shrink #header-site-title,header.rp-brand-shrink #header-site-subtitle{overflow:hidden!important;text-overflow:ellipsis!important}
 header .max-w-7xl>div:last-child{flex:0 0 auto!important;display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:6px!important}
 header #rp-bell,header #rp-theme-btn{width:38px!important;height:38px!important;flex:0 0 38px!important;min-width:38px!important}
-header #rp-dl-btn#rp-dl-btn{flex:0 0 auto!important;min-width:0!important;overflow:visible!important;height:38px!important;min-height:38px!important;padding:0 9px!important;gap:5px!important;border-radius:12px!important}
+header #rp-dl-btn#rp-dl-btn{flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;height:38px!important;min-height:38px!important;padding:0 9px!important;gap:5px!important;border-radius:12px!important}
 header #rp-dl-btn#rp-dl-btn i{flex:0 0 auto!important}
 header #rp-dl-btn#rp-dl-btn span{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important}
 header .rp-dl-short{display:none!important}
@@ -14170,7 +14172,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   document.addEventListener('copy', function (e) { if (!off() && e.target && e.target.closest && e.target.closest('#reader-paper,#chapter-content,.chapter-content')) e.preventDefault(); });
 })();
 </script>
-<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=25"></script><script id="rp-admin-copy-chapter">
+<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=26"></script><script id="rp-admin-copy-chapter">
 /* أدمن بس: دوسة مطولة على أي فصل في فهرس الفصول = نسخ نص الفصل كله */
 (function () {
   function isAdm() { try { if (window.__alradadAdmin === true) return true; var r = window.__rp; return !!(r && r.me && r.me() && r.me().role === 'admin'); } catch (e) { return false; } }
@@ -14702,21 +14704,23 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   window.addEventListener('hashchange',sync);
   function fitHeader(){
     var h=document.querySelector('header'); if(!h) return;
-    var acts=h.querySelector('.max-w-7xl>div:last-child');
-    var dl=document.getElementById('rp-dl-btn');
-    if(!acts||!dl) return;
     var row=h.querySelector('.max-w-7xl')||h;
-    var avail=row.clientWidth-4;
-    var minBrand=88, gap=12, fs=11;
-    dl.style.fontSize=''; dl.style.paddingLeft=''; dl.style.paddingRight='';
-    var need=acts.scrollWidth+minBrand+gap;
-    while(need>avail && fs>8){
+    var dl=document.getElementById('rp-dl-btn');
+    var acts=h.querySelector('.max-w-7xl>div:last-child');
+    var brand=h.querySelector('.max-w-7xl>div:first-child');
+    if(!dl||!acts||!brand) return;
+    h.classList.remove('rp-brand-shrink');
+    var fs=11, pad=9, hgt=38;
+    function apply(){ dl.style.fontSize=fs+'px'; dl.style.paddingLeft=pad+'px'; dl.style.paddingRight=pad+'px'; dl.style.height=hgt+'px'; dl.style.minHeight=hgt+'px'; }
+    function fits(){ return row.scrollWidth <= row.clientWidth + 1; }
+    apply();
+    while(!fits() && fs > 8.5){
       fs=Math.round((fs-0.5)*10)/10;
-      dl.style.fontSize=fs+'px';
-      dl.style.paddingLeft=Math.max(4,Math.round(fs*0.5))+'px';
-      dl.style.paddingRight=Math.max(4,Math.round(fs*0.5))+'px';
-      need=acts.scrollWidth+minBrand+gap;
+      pad=Math.max(4, Math.round(fs*0.55));
+      hgt=Math.max(32, hgt-1);
+      apply();
     }
+    if(!fits()) h.classList.add('rp-brand-shrink');
   }
   window.addEventListener('resize', fitHeader);
   setTimeout(fitHeader,900); setTimeout(fitHeader,2000); setInterval(fitHeader,2500);
