@@ -1,40 +1,20 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" class="scroll-smooth" style="--brand-primary: #065f46; --brand-primary-dark: #022c22; --brand-primary-rgb: 6, 95, 70; --brand-accent: #f59e0b; --ui-font: 'Cairo', sans-serif; --card-radius: 1.5rem; " data-view="home"><head><script id="rp-skel">
 (function () {
-  var T0 = Date.now(), done = false;
-  function tile(w, h, extra) { return '<div class="rp-skel" style="width:' + w + 'px;height:' + h + 'px;border-radius:14px;flex:0 0 auto;' + (extra || '') + '"></div>'; }
+  var T0 = Date.now();
+  function tile(w, h) { return '<div class="rp-skel" style="width:' + w + 'px;height:' + h + 'px;border-radius:14px;flex:0 0 auto"></div>'; }
   function sec() {
-    var row = '';
-    for (var i = 0; i < 5; i++) row += tile(112, 160, 'margin-left:2px');
-    return '<div style="display:block">'
-      + '<div class="rp-skel" style="height:18px;width:150px;border-radius:8px;margin:0 4px 14px 0"></div>'
-      + '<div style="display:flex;gap:14px;overflow:hidden">' + row + '</div></div>';
+    var r = '';
+    for (var i = 0; i < 5; i++) r += tile(112, 160);
+    return '<div style="display:block"><div class="rp-skel" style="height:18px;width:150px;border-radius:8px;margin:0 4px 14px 0"></div>'
+      + '<div style="display:flex;gap:14px;overflow:hidden">' + r + '</div></div>';
   }
   function body() { return sec() + sec() + sec(); }
-  function hasReal(el) { return !!el.querySelector('img'); }
   function paint() {
-    var host = document.getElementById('rp-rows');
-    if (host && !host.querySelector('.rp-skel') && !hasReal(host)) { host.innerHTML = body(); return true; }
-    var g = document.getElementById('novels-grid');
-    if (g && !g.querySelector('.rp-skel') && !hasReal(g) && !g.querySelector('.book-cover')) {
-      var n = window.innerWidth >= 1024 ? 6 : (window.innerWidth >= 768 ? 4 : 3), h = '';
-      for (var i = 0; i < n; i++) h += '<div class="bg-white dark:bg-slate-900 dynamic-card-radius p-6 shadow-lg border border-slate-200/80 dark:border-slate-800"><div class="flex gap-5 items-start"><div class="rp-skel" style="width:112px;height:160px;border-radius:14px;flex:0 0 auto"></div><div class="flex-1" style="display:flex;flex-direction:column;gap:10px;padding-top:4px"><div class="rp-skel" style="height:16px;width:80px"></div><div class="rp-skel" style="height:22px;width:160px"></div><div class="rp-skel" style="height:12px;width:110px"></div><div class="rp-skel" style="height:12px;width:130px"></div></div></div><div class="rp-skel" style="height:12px;width:100%;margin-top:18px"></div><div class="rp-skel" style="height:12px;width:70%;margin-top:8px"></div></div>';
-      g.innerHTML = h; return true;
-    }
-    return false;
+    var h = document.getElementById('rp-rows');
+    if (h && !h.querySelector('.rp-skel') && !h.querySelector('img')) { h.innerHTML = body(); }
   }
-  function tick() {
-    if (done) return;
-    var host = document.getElementById('rp-rows');
-    if (host && hasReal(host)) { done = true; return; }
-    var g = document.getElementById('novels-grid');
-    if (g && hasReal(g)) { done = true; return; }
-    paint();
-    if (Date.now() - T0 > 20000) done = true;
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
-  var iv = setInterval(tick, 150);
-  setTimeout(function () { clearInterval(iv); }, 21000);
+  var iv = setInterval(function () { paint(); if (Date.now() - T0 > 20000) clearInterval(iv); }, 150);
 })();
 </script>
 <script id="rp-fetchcache">(function(){try{var of=window.fetch,c={},TTL=10000;window.fetch=function(i,o){try{var u=typeof i==="string"?i:(i&&i.url)||"",m=(((o&&o.method)||(i&&i.method))||"GET").toUpperCase();if(u.indexOf("/api/")<0)return of.apply(window,arguments);if(m!=="GET"){c={};return of.apply(window,arguments)}var h=c[u];if(h&&Date.now()-h.t<TTL)return h.p.then(function(r){return r.clone()});var p=of.apply(window,arguments);c[u]={t:Date.now(),p:p};p.catch(function(){if(c[u]&&c[u].p===p)delete c[u]});return p.then(function(r){return r.clone()})}catch(e){}return of.apply(window,arguments)}}catch(e){}})();</script><script id="rp-nolink">try{var u=new URL(location.href);if(u.searchParams.has("chapter")){u.searchParams.delete("novel");u.searchParams.delete("chapter");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}</script>
