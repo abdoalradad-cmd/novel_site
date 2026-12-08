@@ -11999,23 +11999,73 @@ function actBox() {
     if (cur) lines.push(cur); return lines;
   }
   function cardBlob(q, cb) {
+    var sent = false, fin = function (b) { if (!sent) { sent = true; cb(b); } };
     try {
-      var W = 1080, H = 1080, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
-      var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#4c1d95'); g.addColorStop(1, '#be123c'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-      x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '900 120px Cairo, sans-serif'; x.fillText('❝', W / 2, 190);
-      var size = 54, lines; do { x.font = '800 ' + size + 'px Cairo, sans-serif'; lines = wrapLines(x, q.t, W - 220); size -= 4; } while (lines.length * size * 1.7 > 560 && size > 28);
-      var lh = (size + 4) * 1.7, y = 330; lines.slice(0, 9).forEach(function (l) { x.fillText(l, W / 2, y); y += lh; });
-      x.font = '700 38px Cairo, sans-serif'; x.globalAlpha = .9; x.fillText('— ' + (q.n || '') + (q.c ? ' · ' + q.c : ''), W / 2, 900);
-      x.font = '800 34px Cairo, sans-serif'; x.globalAlpha = .75; x.fillText('RadPad 📚', W / 2, 1000);
-      cv.toBlob(cb, 'image/png');
-    } catch (e) { cb(null); }
+      var W = 1080, H = 1350;
+      var draw = function () {
+        try {
+          var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
+          var g = x.createLinearGradient(0, 0, W, H);
+          g.addColorStop(0, '#012018'); g.addColorStop(.5, '#065f46'); g.addColorStop(1, '#022c22');
+          x.fillStyle = g; x.fillRect(0, 0, W, H);
+          var rg = x.createRadialGradient(W * .78, H * .14, 30, W * .78, H * .14, 760);
+          rg.addColorStop(0, 'rgba(16,185,129,.32)'); rg.addColorStop(1, 'rgba(16,185,129,0)');
+          x.fillStyle = rg; x.fillRect(0, 0, W, H);
+          x.strokeStyle = 'rgba(255,255,255,.16)'; x.lineWidth = 3; x.strokeRect(44, 44, W - 88, H - 88);
+          x.textAlign = 'center'; x.direction = 'rtl';
+          x.fillStyle = '#a7f3d0'; x.font = '800 36px Cairo, system-ui, sans-serif'; x.fillText('RadPad', W / 2, 136);
+          x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '600 25px Cairo, system-ui, sans-serif';
+          x.fillText('روايات عبدالرحمن الرداد', W / 2, 182);
+          x.fillStyle = 'rgba(167,243,208,.9)'; x.font = '900 140px Cairo, Georgia, serif'; x.fillText('\u275D', W / 2, 352);
+          var maxW = W - 240, size = 58, lines;
+          do { x.font = '700 ' + size + 'px Cairo, system-ui, sans-serif'; lines = wrapLines(x, q.t, maxW); size -= 3; }
+          while ((lines.length * size * 1.8 > 600 || lines.length > 9) && size > 30);
+          var lh = size * 1.8, blockH = Math.min(lines.length, 9) * lh;
+          var y = 452 + Math.max(0, (600 - blockH) / 2) + size * .8;
+          x.fillStyle = '#ffffff'; x.font = '700 ' + size + 'px Cairo, system-ui, sans-serif';
+          lines.slice(0, 9).forEach(function (l) { x.fillText(l, W / 2, y); y += lh; });
+          var ly = Math.max(y + 24, 1108);
+          var lg = x.createLinearGradient(W * .2, 0, W * .8, 0);
+          lg.addColorStop(0, 'rgba(167,243,208,0)'); lg.addColorStop(.5, 'rgba(167,243,208,.8)'); lg.addColorStop(1, 'rgba(167,243,208,0)');
+          x.fillStyle = lg; x.fillRect(W * .2, ly, W * .6, 3);
+          var ty = ly + 76;
+          x.fillStyle = '#ffffff'; x.font = '900 42px Cairo, system-ui, sans-serif';
+          wrapLines(x, q.n || '', W - 260).slice(0, 2).forEach(function (l) { x.fillText(l, W / 2, ty); ty += 52; });
+          x.fillStyle = '#fcd34d'; x.font = '800 34px Cairo, system-ui, sans-serif';
+          x.fillText('بقلم ' + (q.a || 'عبدالرحمن الرداد'), W / 2, ty + 16);
+          if (q.c) { x.fillStyle = 'rgba(255,255,255,.62)'; x.font = '600 26px Cairo, system-ui, sans-serif'; x.fillText(q.c, W / 2, ty + 66); }
+          x.fillStyle = 'rgba(255,255,255,.42)'; x.font = '600 24px Cairo, system-ui, sans-serif';
+          x.fillText('abdoalradad-cmd.github.io/novel_site', W / 2, H - 86);
+          cv.toBlob(fin, 'image/png');
+        } catch (e) { fin(null); }
+      };
+      if (document.fonts && document.fonts.load) {
+        Promise.all([document.fonts.load('900 42px Cairo'), document.fonts.load('700 58px Cairo'), document.fonts.load('800 34px Cairo')]).then(draw, draw);
+      } else draw();
+    } catch (e) { fin(null); }
+  }
+  function saveImg(q) {
+    cardBlob(q, function (b) {
+      if (!b) { copy(qText(q)); return; }
+      try {
+        var url = URL.createObjectURL(b), a = document.createElement('a');
+        a.href = url; a.download = 'radpad-quote-' + (q.id || Date.now()) + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 6000);
+        toast('الصورة اتحفظت \uD83D\uDCF7');
+      } catch (e) { copy(qText(q)); }
+    });
   }
   function share(q) {
     cardBlob(q, function (b) {
       try {
-        if (b && navigator.canShare && window.File) { var f = new File([b], 'quote.png', { type: 'image/png' }); if (navigator.canShare({ files: [f] })) { navigator.share({ files: [f], text: qText(q) }).catch(function () {}); return; } }
-        if (navigator.share) { navigator.share({ text: qText(q) }).catch(function () {}); return; }
+        if (b && navigator.canShare && window.File) {
+          var f = new File([b], 'radpad-quote.png', { type: 'image/png' });
+          if (navigator.canShare({ files: [f] })) { navigator.share({ files: [f], text: qText(q) }).catch(function () {}); return; }
+        }
+        if (b && navigator.share) { navigator.share({ text: qText(q) }).catch(function () { saveImg(q); }); return; }
       } catch (e) {}
+      if (b) { saveImg(q); return; }
       copy(qText(q));
     });
   }
@@ -12097,7 +12147,7 @@ function actBox() {
       q = { id: 'q' + Date.now().toString(36), t: t, n: m.n, c: m.c, a: m.a, ts: Date.now() };
       ov.innerHTML = '<div class="rp-qcard"><div class="q">❝ ' + esc(t) + ' ❞</div><div class="m">' + esc(m.n) + (m.c ? ' · ' + esc(m.c) : '') + '</div>' +
         '<div class="rp-qact"><button id="rp-q-pv">⬆ جملة قبل</button><button id="rp-q-nx">جملة بعد ⬇</button><button id="rp-q-sh">تقليل</button></div>' +
-        '<div class="rp-qact"><button class="p" id="rp-q-save">⭐ حفظ</button><button id="rp-q-share">مشاركة</button><button id="rp-q-copy">نسخ</button><button id="rp-q-x">إغلاق</button></div>' +
+        '<div class="rp-qact"><button class="p" id="rp-q-save">⭐ حفظ</button><button id="rp-q-share">مشاركة</button><button id="rp-q-dl">تحميل الصورة</button><button id="rp-q-copy">نسخ</button><button id="rp-q-x">إغلاق</button></div>' +
         '<div class="m" style="margin-top:8px;font-size:11px">باقي ' + left + ' اقتباس النهارده · الحد الأقصى 5 سطور</div></div>';
       $('rp-q-pv').onclick = function () { if (a > 0 && clip(ss.slice(a - 1, b + 1).join(' ')).length >= 0 && ss.slice(a - 1, b + 1).join(' ').length <= QCH) { a--; draw(); } else toast('وصلت للحد الأقصى (5 سطور)'); };
       $('rp-q-nx').onclick = function () { if (b < ss.length - 1 && ss.slice(a, b + 2).join(' ').length <= QCH) { b++; draw(); } else toast('وصلت للحد الأقصى (5 سطور)'); };
@@ -12105,6 +12155,7 @@ function actBox() {
       function use() { if (!ov.classList.contains('open')) return false; if (!counted) { if (qUsed() >= QMAX) { toast('خلّصت اقتباساتك النهارده'); return false; } qBump(); counted = true; } return true; }
       $('rp-q-save').onclick = function () { if (!use()) return; var l = qGet(); l.unshift(q); qSet(l); toast('اتحفظ في اقتباساتي ⭐'); ov.classList.remove('open'); };
       $('rp-q-share').onclick = function () { if (!use()) return; share(q); };
+      $('rp-q-dl').onclick = function () { if (!use()) return; saveImg(q); };
       $('rp-q-copy').onclick = function () { if (!use()) return; copy(qText(q)); };
       $('rp-q-x').onclick = function () { ov.classList.remove('open'); };
     }
@@ -14735,5 +14786,302 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   setTimeout(fitHeader,900); setTimeout(fitHeader,2000); setInterval(fitHeader,2500);
   setTimeout(sync,800); setInterval(sync,1500);
 })();
+</script>
+<script id="rp-pc-script">
+/* RadPad — تعليقات الفقرات: تعليق على الفقرة نفسها + إيموجي + ردود */
+(function () {
+  'use strict';
+  var R = window.__rp; if (!R) return;
+  if (window.__rpPC) return; window.__rpPC = true;
+  var EMO = [['like', '👍'], ['love', '❤️'], ['laugh', '😂'], ['wow', '😮'], ['sad', '😢'], ['fire', '🔥']];
+  var HINT_KEY = 'rp_pc_hint_v1';
+  var CACHE = {}, cur = { key: '', items: [] }, sheetPara = -1, replyTo = 0, sending = false, sheetOpen = false, lastTouch = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return R.esc(s); }
+  function me() { try { return R.me(); } catch (e) { return null; } }
+  function myUid() { var u = me(); return u ? +u.id || 0 : 0; }
+  function logged() { try { return !!(R.token() && me()); } catch (e) { return false; } }
+  function isAdm() { try { var u = me(); return !!(window.__alradadAdmin === true || (u && u.role === 'admin')); } catch (e) { return false; } }
+  function G(n) { try { return (0, eval)(n); } catch (e) { return undefined; } }
+  function nid() { var v = G('currentNovelId'); return v == null ? '' : String(v); }
+  function chIx() { var v = G('currentChapterIndex'); return (v == null || isNaN(+v)) ? -1 : +v; }
+  function chKey() { return nid() + '|' + chIx(); }
+  function bodyEl() { return document.getElementById('reader-chapter-body'); }
+  function paras() { var b = bodyEl(); if (!b) return []; return Array.prototype.slice.call(b.children).filter(function (n) { return n.tagName === 'P'; }); }
+  function toast(m) { try { R.flash(m); } catch (e) {} }
+  function needLogin() { toast('سجّل دخول الأول علشان تعلّق أو ترد'); try { window.rpOpenAccount(); } catch (e) {} }
+
+  /* ---------- ستايل ---------- */
+  function css() {
+    if ($('rp-pc-style')) return;
+    var st = document.createElement('style'); st.id = 'rp-pc-style';
+    st.textContent = [
+      '.rp-pcrow{display:flex;justify-content:flex-start;margin:-8px 0 10px}',
+      '.rp-pcb{border:0;cursor:pointer;border-radius:999px;padding:4px 12px;font:800 .74rem Cairo,system-ui,sans-serif;',
+      'background:rgba(6,95,70,.10);color:#065f46;display:inline-flex;align-items:center;gap:5px;-webkit-tap-highlight-color:transparent}',
+      '.rp-pcb:active{transform:scale(.94)}',
+      'html.dark .rp-pcb{background:rgba(16,185,129,.16);color:#6ee7b7}',
+      '.rp-pc-hint{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 16px;padding:10px 14px;border-radius:16px;',
+      'background:rgba(6,95,70,.08);border:1px dashed rgba(6,95,70,.28);font:700 .8rem/1.7 Cairo,system-ui,sans-serif;color:#065f46}',
+      '.rp-pc-hint button{border:0;border-radius:999px;padding:5px 14px;font:800 .74rem Cairo,sans-serif;background:#065f46;color:#fff;cursor:pointer;flex:none}',
+      'html.dark .rp-pc-hint{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.4);color:#a7f3d0}',
+      'html.dark .rp-pc-hint button{background:#10b981;color:#022c22}',
+      '#rp-pc-ov{position:fixed;inset:0;z-index:2147483001;display:none;background:rgba(2,20,16,.45);backdrop-filter:blur(2px)}',
+      '#rp-pc-ov.open{display:block}',
+      '#rp-pc-sheet{position:absolute;inset-inline:0;bottom:0;max-height:86vh;display:flex;flex-direction:column;background:#fff;color:#0f172a;',
+      'border-radius:22px 22px 0 0;font-family:Cairo,system-ui,sans-serif;direction:rtl;box-shadow:0 -18px 50px rgba(2,44,34,.35)}',
+      'html.dark #rp-pc-sheet{background:#0b1220;color:#f1f5f9}',
+      '.rp-pc-h{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid rgba(127,127,127,.22)}',
+      '.rp-pc-h b{flex:1;font-size:.95rem;font-weight:900}',
+      '.rp-pc-h button{border:0;background:none;color:inherit;font-size:1.15rem;cursor:pointer;padding:4px 6px}',
+      '#rp-pc-q{margin:10px 16px 0;padding:10px 14px;border-radius:14px;background:rgba(6,95,70,.07);font:600 .82rem/1.9 Cairo,system-ui,sans-serif;',
+      'color:#334155;max-height:88px;overflow:hidden}',
+      'html.dark #rp-pc-q{background:rgba(16,185,129,.1);color:#cbd5e1}',
+      '#rp-pc-emo{display:flex;gap:6px;padding:12px 16px 6px;flex-wrap:wrap}',
+      '.rp-pc-em{border:1.5px solid rgba(127,127,127,.3);background:transparent;border-radius:999px;padding:5px 10px;font:800 .86rem Cairo,sans-serif;',
+      'color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;-webkit-tap-highlight-color:transparent}',
+      '.rp-pc-em.on{border-color:#10b981;background:rgba(16,185,129,.16)}',
+      '.rp-pc-em:active{transform:scale(.93)}',
+      '#rp-pc-list{flex:1;overflow-y:auto;padding:6px 16px 8px}',
+      '.rp-pc-c{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid rgba(127,127,127,.14)}',
+      '.rp-pc-c.rep{margin-inline-start:34px;border-bottom:0;padding-top:6px}',
+      '.rp-pc-av{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#065f46,#022c22);color:#fff;font:900 .8rem Cairo,sans-serif;',
+      'display:flex;align-items:center;justify-content:center;overflow:hidden}',
+      '.rp-pc-av img{width:100%;height:100%;object-fit:cover}',
+      '.rp-pc-b{flex:1;min-width:0}',
+      '.rp-pc-n{font:900 .82rem Cairo,sans-serif;display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
+      '.rp-pc-n span{font-weight:600;font-size:.68rem;opacity:.55}',
+      '.rp-pc-t{margin:3px 0 4px;font:600 .84rem/1.85 Cairo,system-ui,sans-serif;white-space:pre-wrap;word-break:break-word}',
+      '.rp-pc-a{display:flex;gap:12px;font:800 .72rem Cairo,sans-serif}',
+      '.rp-pc-a button{border:0;background:none;padding:0;color:#0f766e;cursor:pointer;font:inherit}',
+      '.rp-pc-a button.del{color:#dc2626}',
+      'html.dark .rp-pc-a button{color:#6ee7b7}html.dark .rp-pc-a button.del{color:#f87171}',
+      '.rp-pc-empty{text-align:center;padding:26px 12px;font:700 .82rem/1.9 Cairo,sans-serif;opacity:.6}',
+      '#rp-pc-c{padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 14px);border-top:1px solid rgba(127,127,127,.2)}',
+      '#rp-pc-rep{display:none;align-items:center;gap:8px;font:800 .72rem Cairo,sans-serif;color:#0f766e;padding:0 2px 6px}',
+      '#rp-pc-rep.on{display:flex}',
+      '#rp-pc-rep button{border:0;background:none;color:#dc2626;font:inherit;cursor:pointer}',
+      '.rp-pc-row{display:flex;align-items:flex-end;gap:8px}',
+      '#rp-pc-ta{flex:1;min-height:42px;max-height:120px;resize:none;border:2px solid rgba(16,185,129,.4);border-radius:18px;padding:10px 14px;',
+      'font:600 .86rem/1.7 Cairo,system-ui,sans-serif;background:transparent;color:inherit;outline:none}',
+      '#rp-pc-ta:focus{border-color:#10b981}',
+      '#rp-pc-send{flex:none;border:0;border-radius:16px;padding:11px 18px;font:900 .82rem Cairo,sans-serif;background:linear-gradient(135deg,#065f46,#022c22);color:#fff;cursor:pointer}',
+      '#rp-pc-send[disabled]{opacity:.5}',
+      '.rp-pc-gate{text-align:center;font:700 .8rem/1.8 Cairo,sans-serif;opacity:.75;padding:4px 0 10px}',
+      '.rp-pc-gate button{margin-top:8px;border:0;border-radius:14px;padding:9px 20px;font:900 .8rem Cairo,sans-serif;background:linear-gradient(135deg,#065f46,#022c22);color:#fff;cursor:pointer}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  /* ---------- تجميع ---------- */
+  function group(items) {
+    var g = {};
+    (items || []).forEach(function (it) {
+      var p = +it.para || 0; if (!g[p]) g[p] = { c: [], e: {}, mine: {} };
+      if (it.kind === 'e') {
+        if (it.emoji) { g[p].e[it.emoji] = (g[p].e[it.emoji] || 0) + 1; if (myUid() && +it.uid === myUid()) g[p].mine[it.emoji] = 1; }
+      } else if (String(it.text || '').trim()) g[p].c.push(it);
+    });
+    return g;
+  }
+  function ago(ts) {
+    var s = Math.max(1, Math.floor((Date.now() - (+ts || 0)) / 1000));
+    if (s < 60) return 'الآن';
+    var m = Math.floor(s / 60); if (m < 60) return 'من ' + m + ' دقيقة';
+    var h = Math.floor(m / 60); if (h < 24) return 'من ' + h + ' ساعة';
+    var d = Math.floor(h / 24); if (d < 30) return 'من ' + d + ' يوم';
+    try { return new Date(+ts).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }); } catch (e) { return ''; }
+  }
+
+  /* ---------- الشارات تحت الفقرات ---------- */
+  function paint() {
+    var ps = paras(); if (!ps.length) return;
+    var g = group(cur.items);
+    ps.forEach(function (p, i) {
+      p.setAttribute('data-rp-p', String(i));
+      var nx = p.nextElementSibling, hasRow = !!(nx && nx.classList && nx.classList.contains('rp-pcrow'));
+      var cc = (g[i] && g[i].c.length) || 0, ee = 0;
+      if (g[i]) Object.keys(g[i].e).forEach(function (k) { ee += g[i].e[k]; });
+      if (!cc && !ee) { if (hasRow) nx.remove(); return; }
+      if (!hasRow) { nx = document.createElement('div'); nx.className = 'rp-pcrow'; p.parentNode.insertBefore(nx, p.nextSibling); }
+      var lbl = cc ? ('💬 ' + cc) : '';
+      if (ee) {
+        var top = '', n = 0;
+        EMO.forEach(function (e) { if (g[i].e[e[0]] > n) { n = g[i].e[e[0]]; top = e[1]; } });
+        lbl += (lbl ? ' · ' : '') + (top || '👍') + ' ' + ee;
+      }
+      if (!cc) lbl = '💬 ' + (ee ? '' : '') + lbl;
+      nx.innerHTML = '<button type="button" class="rp-pcb" data-p="' + i + '">' + lbl + '</button>';
+    });
+  }
+
+  function hint() {
+    try { if (localStorage.getItem(HINT_KEY)) return; } catch (e) { return; }
+    var b = bodyEl(); if (!b || !paras().length || $('rp-pc-hintbar')) return;
+    var bar = document.createElement('div'); bar.id = 'rp-pc-hintbar'; bar.className = 'rp-pc-hint';
+    bar.innerHTML = '<span>💬 اضغط على أي فقرة تعلّق عليها أو ترد على حد</span><button type="button">تمام</button>';
+    bar.querySelector('button').onclick = function () { try { localStorage.setItem(HINT_KEY, '1'); } catch (e) {} bar.remove(); };
+    b.parentNode.insertBefore(bar, b);
+  }
+
+  /* ---------- الشيت ---------- */
+  function buildSheet() {
+    if ($('rp-pc-ov')) return;
+    var ov = document.createElement('div'); ov.id = 'rp-pc-ov';
+    ov.innerHTML = '<div id="rp-pc-sheet" role="dialog" aria-modal="true" aria-label="تعليقات الفقرة">' +
+      '<div class="rp-pc-h"><b>تعليقات الفقرة</b><button type="button" id="rp-pc-x" aria-label="إغلاق">✕</button></div>' +
+      '<div id="rp-pc-q"></div><div id="rp-pc-emo"></div><div id="rp-pc-list"></div>' +
+      '<div id="rp-pc-c"><div id="rp-pc-rep"></div><div class="rp-pc-row">' +
+      '<textarea id="rp-pc-ta" rows="1" placeholder="اكتب تعليقك على الفقرة…"></textarea>' +
+      '<button type="button" id="rp-pc-send">إرسال</button></div></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeSheet(); });
+    $('rp-pc-x').onclick = closeSheet;
+    $('rp-pc-send').onclick = send;
+    $('rp-pc-ta').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+  }
+
+  function openSheet(p) {
+    css(); buildSheet();
+    sheetPara = p; replyTo = 0;
+    var ov = $('rp-pc-ov'); ov.classList.add('open'); sheetOpen = true;
+    renderSheet();
+    if (!cur.key || cur.key !== chKey()) fetchList(); else renderSheet();
+    setTimeout(function () { try { $('rp-pc-ta').focus(); } catch (e) {} }, 250);
+  }
+  function closeSheet() { var ov = $('rp-pc-ov'); if (ov) ov.classList.remove('open'); sheetOpen = false; replyTo = 0; }
+
+  function renderSheet() {
+    if (!sheetOpen) return;
+    var ps = paras(), p = ps[sheetPara], g = group(cur.items)[sheetPara] || { c: [], e: {}, mine: {} };
+    $('rp-pc-q').textContent = p ? (p.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 240) : '';
+    var emo = EMO.map(function (e) {
+      var n = g.e[e[0]] || 0;
+      return '<button type="button" class="rp-pc-em' + (g.mine[e[0]] ? ' on' : '') + '" data-em="' + e[0] + '">' + e[1] + (n ? ' ' + n : '') + '</button>';
+    }).join('');
+    $('rp-pc-emo').innerHTML = emo;
+    $('rp-pc-emo').querySelectorAll('[data-em]').forEach(function (b) { b.onclick = function () { react(b.getAttribute('data-em')); }; });
+
+    var list = '', tops = g.c.filter(function (c) { return !+c.replyTo; }), reps = g.c.filter(function (c) { return +c.replyTo; });
+    tops.sort(function (a, b) { return (+a.ts || 0) - (+b.ts || 0); });
+    function row(c, isRep) {
+      var mine = myUid() && +c.uid === myUid(), canDel = mine || isAdm();
+      var av = c.avatar ? '<img src="' + esc(c.avatar) + '" alt="">' : esc(String(c.name || 'ق').slice(0, 1));
+      return '<div class="rp-pc-c' + (isRep ? ' rep' : '') + '"><div class="rp-pc-av">' + av + '</div><div class="rp-pc-b">' +
+        '<div class="rp-pc-n">' + esc(c.name || 'قارئ') + (mine ? ' <span>· أنت</span>' : '') + '<span>' + esc(ago(c.ts)) + '</span></div>' +
+        '<div class="rp-pc-t">' + esc(c.text) + '</div>' +
+        '<div class="rp-pc-a"><button type="button" data-rep="' + c.id + '">رد</button>' + (canDel ? '<button type="button" class="del" data-del="' + c.id + '">حذف</button>' : '') + '</div>' +
+        '</div></div>';
+    }
+    tops.forEach(function (c) {
+      list += row(c, false);
+      reps.filter(function (r) { return +r.replyTo === +c.id; }).sort(function (a, b) { return (+a.ts || 0) - (+b.ts || 0); }).forEach(function (r) { list += row(r, true); });
+    });
+    reps.filter(function (r) { return !tops.some(function (t) { return +t.id === +r.replyTo; }); }).forEach(function (r) { list += row(r, true); });
+    $('rp-pc-list').innerHTML = list || '<div class="rp-pc-empty">لسه مفيش تعليقات على الفقرة دي.<br>كن أول واحد يعلّق 💬</div>';
+    $('rp-pc-list').querySelectorAll('[data-rep]').forEach(function (b) {
+      b.onclick = function () {
+        replyTo = +b.getAttribute('data-rep');
+        var c = g.c.filter(function (x) { return +x.id === replyTo; })[0];
+        var rep = $('rp-pc-rep'); rep.classList.add('on');
+        rep.innerHTML = 'بترد على ' + esc((c && c.name) || '') + ' <button type="button" id="rp-pc-repx">إلغاء</button>';
+        $('rp-pc-repx').onclick = function () { replyTo = 0; rep.classList.remove('on'); rep.innerHTML = ''; };
+        try { $('rp-pc-ta').focus(); } catch (e) {}
+      };
+    });
+    $('rp-pc-list').querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { del(+b.getAttribute('data-del')); }; });
+
+    if (!logged()) {
+      $('rp-pc-c').innerHTML = '<div class="rp-pc-gate">سجّل دخولك علشان تعلّق على الفقرة وتتفاعل معاها<button type="button" id="rp-pc-login">تسجيل الدخول</button></div>';
+      $('rp-pc-login').onclick = needLogin;
+    }
+  }
+
+  function fetchList() {
+    var k = chKey(); if (!nid() || chIx() < 0) return Promise.resolve();
+    return R.api('/api/pc?nid=' + encodeURIComponent(nid()) + '&ch=' + chIx())
+      .then(function (d) {
+        var items = (d && d.items) || [];
+        CACHE[k] = items;
+        if (chKey() === k) { cur = { key: k, items: items }; paint(); if (sheetOpen) renderSheet(); }
+      }).catch(function () {});
+  }
+
+  function send() {
+    if (!logged()) return needLogin();
+    var ta = $('rp-pc-ta'); if (!ta) return;
+    var text = (ta.value || '').trim(); if (!text || sending) return;
+    sending = true; var btn = $('rp-pc-send'); if (btn) btn.disabled = true;
+    var ps = paras(), p = ps[sheetPara], fp = p ? (p.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+    R.api('/api/pc', { method: 'POST', body: { nid: nid(), ch: chIx(), para: sheetPara, text: text, replyTo: replyTo || 0, fp: fp } })
+      .then(function () { ta.value = ''; replyTo = 0; var rep = $('rp-pc-rep'); if (rep) { rep.classList.remove('on'); rep.innerHTML = ''; } toast('تعليقك اتنشر ✅'); return fetchList(); })
+      .catch(function (e) { toast((e && e.message) || 'مش عارف ينشر دلوقتي'); })
+      .then(function () { sending = false; if (btn) btn.disabled = false; });
+  }
+  function react(key) {
+    if (!logged()) return needLogin();
+    R.api('/api/pc/react', { method: 'POST', body: { nid: nid(), ch: chIx(), para: sheetPara, emoji: key } })
+      .then(function () { return fetchList(); }).catch(function (e) { toast((e && e.message) || 'حصل خطأ'); });
+  }
+  function del(id) {
+    if (!confirm('تحذف التعليق؟')) return;
+    R.api('/api/pc/del', { method: 'POST', body: { id: id } })
+      .then(function () { toast('اتحذف'); return fetchList(); }).catch(function (e) { toast((e && e.message) || 'حصل خطأ'); });
+  }
+
+  /* ---------- رصد اللمس/الضغط على الفقرة ---------- */
+  var tapStart = null;
+  document.addEventListener('touchstart', function (e) {
+    var t = e.target; if (!t || !t.closest || !t.closest('#reader-chapter-body') || !e.touches[0]) { tapStart = null; return; }
+    tapStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    lastTouch = Date.now();
+    var s = tapStart; tapStart = null; if (!s) return;
+    var t = e.target; if (!t || !t.closest) return;
+    var tt = e.changedTouches && e.changedTouches[0]; if (!tt) return;
+    if (Date.now() - s.t > 420) return;
+    if (Math.abs(tt.clientX - s.x) > 12 || Math.abs(tt.clientY - s.y) > 12) return;
+    var badge = t.closest('.rp-pcb');
+    if (badge) { openSheet(+badge.getAttribute('data-p')); return; }
+    if (!t.closest('#reader-chapter-body')) return;
+    var p = t.closest('p[data-rp-p]'); if (!p) return;
+    openSheet(+p.getAttribute('data-rp-p'));
+  }, { passive: true });
+  document.addEventListener('click', function (e) {
+    if (Date.now() - lastTouch < 800) return;
+    var t = e.target; if (!t || !t.closest) return;
+    var badge = t.closest('.rp-pcb');
+    if (badge) { e.preventDefault(); openSheet(+badge.getAttribute('data-p')); return; }
+    if (!t.closest('#reader-chapter-body')) return;
+    var p = t.closest('p[data-rp-p]'); if (!p) return;
+    openSheet(+p.getAttribute('data-rp-p'));
+  });
+
+  /* ---------- متابعة فتح القارئ وتغيير الفصل ---------- */
+  function tick() {
+    var b = bodyEl(); if (!b) return;
+    if (!paras().length) return;
+    paint(); hint();
+    if (cur.key !== chKey()) { cur = { key: chKey(), items: CACHE[chKey()] || [] }; fetchList(); }
+  }
+  var t = null;
+  function watch() {
+    var b = bodyEl();
+    if (!b) { setTimeout(watch, 900); return; }
+    new MutationObserver(function () { clearTimeout(t); t = setTimeout(tick, 260); }).observe(b, { childList: true });
+    tick();
+  }
+  var oNav = window.navigateTo;
+  if (typeof oNav === 'function') window.navigateTo = function (v) {
+    var r = oNav.apply(this, arguments);
+    if (v === 'reader') setTimeout(tick, 420);
+    return r;
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+  setTimeout(watch, 1500);
+})();
+
 </script>
 </body></html>
