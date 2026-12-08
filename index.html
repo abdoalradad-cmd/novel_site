@@ -14,7 +14,12 @@
     var h = document.getElementById('rp-rows');
     if (h && !h.querySelector('.rp-skel') && !h.querySelector('img')) { h.innerHTML = body(); }
   }
-  var iv = setInterval(function () { paint(); if (Date.now() - T0 > 20000) clearInterval(iv); }, 150);
+  function hero() {
+    var h = document.getElementById('hero-banner-wrapper') || document.getElementById('rp-hero-module');
+    if (!h || h.querySelector('.rp-skel') || h.querySelector('img')) return;
+    if (h.getBoundingClientRect().height < 60) h.innerHTML = '<div class="rp-skel" style="height:150px;border-radius:22px;margin:4px 0 10px"></div>';
+  }
+  var iv = setInterval(function () { paint(); hero(); if (Date.now() - T0 > 20000) clearInterval(iv); }, 150);
 })();
 </script>
 <script id="rp-fetchcache">(function(){try{var of=window.fetch,c={},TTL=10000;window.fetch=function(i,o){try{var u=typeof i==="string"?i:(i&&i.url)||"",m=(((o&&o.method)||(i&&i.method))||"GET").toUpperCase();if(u.indexOf("/api/")<0)return of.apply(window,arguments);if(m!=="GET"){c={};return of.apply(window,arguments)}var h=c[u];if(h&&Date.now()-h.t<TTL)return h.p.then(function(r){return r.clone()});var p=of.apply(window,arguments);c[u]={t:Date.now(),p:p};p.catch(function(){if(c[u]&&c[u].p===p)delete c[u]});return p.then(function(r){return r.clone()})}catch(e){}return of.apply(window,arguments)}}catch(e){}})();</script><script id="rp-nolink">try{var u=new URL(location.href);if(u.searchParams.has("chapter")){u.searchParams.delete("novel");u.searchParams.delete("chapter");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}</script>
