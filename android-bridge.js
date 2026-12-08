@@ -1009,15 +1009,19 @@
       'html.dark .rp-np-top{background:linear-gradient(135deg,var(--brand-primary,#065f46),var(--brand-primary-dark,#022c22))!important;color:#fff!important;box-shadow:0 6px 20px rgba(2,44,34,.28)!important}',
       /* نفس شفافية الوضع الفاتح بالظبط: الشريط نفسه شفاف والزجاج على ::before */
       'html.dark #app-tabbar{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 12px 26px -12px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.25)!important}',
-      'html.dark #app-tabbar::before{background:transparent!important;backdrop-filter:blur(3px) saturate(1.15)!important;-webkit-backdrop-filter:blur(3px) saturate(1.15)!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.10),inset 0 3px 6px -5px rgba(255,255,255,.05)!important}',
+      'html.dark.is-native-app body #app-tabbar::before{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 52%,rgba(255,255,255,.035))!important;backdrop-filter:blur(3px) saturate(1.15)!important;-webkit-backdrop-filter:blur(3px) saturate(1.15)!important;box-shadow:inset 0 1.2px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.10)!important}',
       /* الوضع الفاتح: بياض أقل على العدسة من غير ما يبان تقيل */
       '#app-tabbar .tb-bub{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 45%,rgba(255,255,255,.05)),radial-gradient(120% 90% at 50% -10%,rgba(255,255,255,.14),rgba(255,255,255,0) 55%)!important;border-color:rgba(255,255,255,.26)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -2px 4px rgba(255,255,255,.10),inset 0 0 10px rgba(255,255,255,.05),0 6px 14px -6px rgba(0,0,0,.32),0 1px 3px rgba(0,0,0,.1)!important}',
-      'html.dark #app-tabbar .tb-bub{background:rgba(255,255,255,.055)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 2px 8px -3px rgba(0,0,0,.55)!important;border-color:rgba(255,255,255,.07)!important}',
+      'html.dark.is-native-app body #app-tabbar .tb-bub{background:radial-gradient(120% 90% at 50% -10%,rgba(var(--brand-primary-rgb),.30),rgba(var(--brand-primary-rgb),0) 62%),linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 50%,rgba(255,255,255,.045))!important;border-color:rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.16),inset 0 -1px 2px rgba(255,255,255,.04),inset 0 0 0 1px rgba(var(--brand-primary-rgb),.10),0 6px 16px -8px rgba(0,0,0,.7)!important;backdrop-filter:blur(2px) saturate(1.2) brightness(.94)!important;-webkit-backdrop-filter:blur(2px) saturate(1.2) brightness(.94)!important}',
       '#app-tabbar{transform-origin:50% 100%;will-change:transform,scale;transition:translate .42s cubic-bezier(.3,1.5,.45,1),scale .42s cubic-bezier(.3,1.5,.45,1)}',
       '#app-tabbar.rp-gel{animation:rpBarGel .46s cubic-bezier(.3,1.5,.5,1)}',
       '@keyframes rpBarGel{0%{transform:scale(1,1)}20%{transform:scale(1.014,.92)}52%{transform:scale(.992,1.05)}76%{transform:scale(1.004,.985)}100%{transform:scale(1,1)}}',
       '#app-tabbar.rp-gel .tb-bub{animation:rpBubGel .46s cubic-bezier(.3,1.6,.5,1)}',
       '@keyframes rpBubGel{0%{scale:1 1}32%{scale:1.18 .86}64%{scale:.94 1.1}100%{scale:1 1}}',
+      'html.dark #app-tabbar.rp-gel{animation:rpBarGelD .52s cubic-bezier(.3,1.6,.5,1)}',
+      '@keyframes rpBarGelD{0%{transform:scale(1,1)}18%{transform:scale(1.032,.895)}52%{transform:scale(.984,1.08)}78%{transform:scale(1.01,.975)}100%{transform:scale(1,1)}}',
+      'html.dark #app-tabbar.rp-gel .tb-bub{animation:rpBubGelD .52s cubic-bezier(.3,1.7,.5,1)}',
+      '@keyframes rpBubGelD{0%{scale:1 1}28%{scale:1.34 .78}62%{scale:.9 1.16}100%{scale:1 1}}',
       '#app-tabbar.dragging{--tb-sk:0px!important}',
       '#app-tabbar{overflow:hidden!important}',
       '#app-tabbar.rp-drag{transition:none!important}',
@@ -1156,7 +1160,7 @@
       var br = bar.getBoundingClientRect();
       var cs = [].map.call(bar.querySelectorAll('button'), function (b) { return b.offsetLeft + b.offsetWidth / 2; });
       if (!cs.length) return;
-      drag.on = true; drag.bar = bar; drag.left = br.left; drag.y0 = e.clientY;
+      drag.on = true; drag.bar = bar; drag.left = br.left; drag.y0 = e.clientY; drag.x0 = e.clientX - br.left;
       drag.lo = Math.min.apply(null, cs);
       drag.hi = Math.max.apply(null, cs);
       bar.classList.add('rp-drag');
@@ -1170,18 +1174,27 @@
       var clamped = Math.max(minC, Math.min(maxC, px));
       /* العدسة تفضل جوا الشريط دايمًا */
       if (Math.abs(clamped - px) > 0.5) drag.bar.style.setProperty('--tb-x', clamped.toFixed(1) + 'px');
+      var dk = document.documentElement.classList.contains('dark');
       var over = px - clamped;
-      var bx = Math.max(-16, Math.min(16, over * 0.32));
+      var bx = Math.max(-16, Math.min(16, over * (dk ? 0.40 : 0.32)));
       var dy = e.clientY - (drag.y0 || e.clientY);
-      var by = Math.max(-18, Math.min(18, dy * 0.26));
+      var lim = dk ? 26 : 18;
+      var by = Math.max(-lim, Math.min(lim, dy * (dk ? 0.44 : 0.26)));
       drag.bar.style.translate = bx.toFixed(1) + 'px ' + by.toFixed(1) + 'px';
-      var sg = 1 + (Math.min(0, by) / 18) * 0.045;
-      drag.bar.style.scale = (1 + (Math.abs(bx) / 16) * 0.012).toFixed(3) + ' ' + sg.toFixed(3);
+      var sg = 1 + (Math.min(0, by) / lim) * (dk ? 0.075 : 0.045);
+      drag.bar.style.scale = (1 + (Math.abs(bx) / 16) * (dk ? 0.016 : 0.012)).toFixed(3) + ' ' + sg.toFixed(3);
+      if (dk) {
+        var lens = drag.bar.querySelector('.tb-bub');
+        if (lens) {
+          var st = Math.min(0.16, Math.abs(px - (drag.x0 || px)) / 150 * 0.16);
+          lens.style.scale = (1 + st).toFixed(3) + ' ' + (1 - st * 0.45).toFixed(3);
+        }
+      }
     }, true);
     function endDrag() {
       if (!drag.on) return;
       drag.on = false;
-      if (drag.bar) { drag.bar.style.translate = ''; drag.bar.style.scale = ''; drag.bar.classList.remove('rp-drag'); }
+      if (drag.bar) { drag.bar.style.translate = ''; drag.bar.style.scale = ''; var _l = drag.bar.querySelector('.tb-bub'); if (_l) _l.style.scale = ''; drag.bar.classList.remove('rp-drag'); }
     }
     document.addEventListener('pointerup', endDrag, true);
     document.addEventListener('pointercancel', endDrag, true);
