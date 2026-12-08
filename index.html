@@ -13616,7 +13616,8 @@ document.addEventListener('click', function (e) {
   function loadSiteCovers() {
     if (!base() || scBusy) { if (!base()) scOk = true; return; } scBusy = true;
     var tm = setTimeout(function () { if (!scOk) { scOk = true; schedule(); } }, 4000); /* لو السيرفر اتأخر نرجع للغلاف الأصلي */
-    fetch(base() + '/api/site-covers').then(function (r) { return r.json(); }).then(function (d) {
+    var _ids = novels.filter(function (n) { return !n.isUser && /^[A-Za-z0-9._-]{2,64}$/.test(String(n.id || '')); }).map(function (n) { return String(n.id); }).slice(0, 200);
+    fetch(base() + '/api/site-covers' + (_ids.length ? '?ids=' + _ids.join(',') : '')).then(function (r) { return r.json(); }).then(function (d) {
       SC = (d && d.covers) || {}; if (d && d.meta && typeof d.meta === 'object') META = d.meta; try { localStorage.setItem(SCK, JSON.stringify({ covers: SC, meta: META })); } catch (e) {}
     }).catch(function () {}).then(function () { clearTimeout(tm); scBusy = false; scOk = true; applySC(); schedule(); try { if (typeof renderHeroBanner === 'function') renderHeroBanner(); } catch (e) {} });
   }
