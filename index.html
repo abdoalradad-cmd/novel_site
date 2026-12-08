@@ -172,6 +172,19 @@ html.is-native-app #rp-dl-btn{display:flex!important}
 /* 1) زر التحميل: ظاهر في وضع التطبيق ومش بيغطي اسم الموقع */
 html.is-native-app header #rp-dl-btn#rp-dl-btn{display:flex!important;min-width:0!important;height:34px!important;padding:0 9px!important;font-size:11px!important;gap:5px!important;border-radius:12px!important}
 html.is-native-app header #rp-theme-btn#rp-theme-btn{display:flex!important}
+/* هيدر مرن: أزرار ثابتة، والبراند يقصر بالثلاث نقط بدل ما يتغطى */
+header .max-w-7xl{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important}
+header .max-w-7xl>div:first-child{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important}
+header .max-w-7xl>div:first-child>div:last-child{min-width:0!important;overflow:hidden!important}
+header #header-site-title,header #header-site-subtitle{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;max-width:100%!important}
+header .max-w-7xl>div:last-child{flex:0 0 auto!important;display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:6px!important}
+header #rp-bell,header #rp-theme-btn{width:38px!important;height:38px!important;flex:0 0 38px!important;min-width:38px!important}
+header #rp-dl-btn#rp-dl-btn{flex:0 1 auto!important;min-width:0!important;max-width:15rem!important;overflow:hidden!important;height:34px!important;padding:0 9px!important;gap:5px!important;border-radius:12px!important}
+header #rp-dl-btn#rp-dl-btn i{flex:0 0 auto!important}
+header #rp-dl-btn#rp-dl-btn span{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important}
+header .rp-dl-short{display:none!important}
+header.rp-hdr-tight .rp-dl-long{display:none!important}
+header.rp-hdr-tight .rp-dl-short{display:inline!important}
 @media (max-width:430px){header .max-w-7xl{gap:6px!important}header #rp-dl-btn#rp-dl-btn{font-size:10px!important;padding:0 6px!important;height:34px!important;gap:4px!important}header #rp-dl-btn#rp-dl-btn i{font-size:11px!important}header #rp-bell,header #rp-theme-btn{width:38px!important;height:38px!important;flex:0 0 38px!important}header #header-site-title{font-size:15px!important}}
 header #rp-dl-btn span{white-space:nowrap}
 @media (max-width:1024px){header #rp-dl-btn{min-width:0!important;height:36px!important;padding:0 9px!important;font-size:10.5px!important}}
@@ -690,7 +703,7 @@ html.rp-boot #view-home>*:nth-child(2){animation-delay:.06s}html.rp-boot #view-h
                 <!-- App download button (replaces the account icon; link comes from the admin setting) -->
                 <button id="rp-dl-btn" type="button" onclick="rpOpenAppDownload()" title="تحميل تطبيق RadPad" aria-label="تحميل التطبيق"
                     class="theme-bg-primary text-white font-extrabold rounded-xl h-10 px-2 text-[11px] shadow-md hover:opacity-95 transition-all flex items-center justify-center gap-1 shrink-0 whitespace-nowrap" style="min-width:5.6rem">
-                    <i class="fa-solid fa-download" style="font-size:12px"></i><span>تحميل التطبيق</span>
+                    <i class="fa-solid fa-download" style="font-size:12px"></i><span class="rp-dl-long">تحميل التطبيق</span><span class="rp-dl-short">تحميل</span>
                 </button>
 
                 <!-- Notifications Bell -->
@@ -14150,7 +14163,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   document.addEventListener('copy', function (e) { if (!off() && e.target && e.target.closest && e.target.closest('#reader-paper,#chapter-content,.chapter-content')) e.preventDefault(); });
 })();
 </script>
-<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=21"></script><script id="rp-admin-copy-chapter">
+<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=22"></script><script id="rp-admin-copy-chapter">
 /* أدمن بس: دوسة مطولة على أي فصل في فهرس الفصول = نسخ نص الفصل كله */
 (function () {
   function isAdm() { try { if (window.__alradadAdmin === true) return true; var r = window.__rp; return !!(r && r.me && r.me() && r.me().role === 'admin'); } catch (e) { return false; } }
@@ -14680,6 +14693,17 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   ['view-reader','rp-pop-add'].forEach(function(id){ var el=document.getElementById(id); if(el) mo.observe(el,{attributes:true,attributeFilter:['class','style']}); });
   document.addEventListener('click',function(){ setTimeout(sync,80); },true);
   window.addEventListener('hashchange',sync);
+  function fitHeader(){
+    var h=document.querySelector('header'); if(!h) return;
+    var t=document.getElementById('header-site-title');
+    var acts=h.querySelector('.max-w-7xl>div:last-child');
+    if(!t||!acts) return;
+    h.classList.remove('rp-hdr-tight');
+    var need = t.scrollWidth + 60 + acts.scrollWidth + 24;
+    if (need > h.clientWidth) h.classList.add('rp-hdr-tight');
+  }
+  window.addEventListener('resize', fitHeader);
+  setTimeout(fitHeader,900); setTimeout(fitHeader,2000); setInterval(fitHeader,2500);
   setTimeout(sync,800); setInterval(sync,1500);
 })();
 </script>
