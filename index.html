@@ -13639,7 +13639,7 @@ document.addEventListener('click', function (e) {
   function autoSkip() {
     try { if (document.hidden) return true; } catch (e) { return true; }
     try { if (document.querySelector('.rp-savebar')) return true; } catch (e) {} /* محرّر مفتوح: منقفش في نص الشغل */
-    try { var g = document.getElementById('novels-grid'); if (!g || !g.offsetParent) return true; } catch (e) {} /* مش في الصفحة الرئيسية */
+    try { var vh = document.getElementById('view-home'); if (!vh || vh.classList.contains('hidden')) return true; } catch (e) {} /* مش في الصفحة الرئيسية (قارئ أو تفاصيل رواية) */
     try { var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true; } catch (e) {}
     return false;
   }
@@ -13648,6 +13648,13 @@ document.addEventListener('click', function (e) {
     try { scOk = false; scBusy = false; loadSiteCovers(); } catch (e) {}
     try { if (typeof window.rpReloadUserNovels === 'function') window.rpReloadUserNovels(); } catch (e) {}
   }
+  /* أول ما القارئ يرجع للصفحة الرئيسية: نحدّث فورًا */
+  try {
+    var _navTo = window.navigateTo;
+    if (typeof _navTo === 'function') {
+      window.navigateTo = function (v) { var r = _navTo.apply(this, arguments); try { if (v === 'home') setTimeout(autoRefresh, 350); } catch (e) {} return r; };
+    }
+  } catch (e) {}
   try {
     setInterval(autoRefresh, 60000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(autoRefresh, 400); });
