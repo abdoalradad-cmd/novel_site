@@ -14820,7 +14820,9 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
 
   /* ---------- ستايل ---------- */
   function css() {
-    if ($('rp-pc-style')) return;
+    var old = $('rp-pc-style');
+    if (old && old.isConnected) return;
+    if (old) { try { old.remove(); } catch (e) {} }
     var st = document.createElement('style'); st.id = 'rp-pc-style';
     st.textContent = [
       '.rp-pcrow{display:flex;justify-content:flex-start;margin:-8px 0 10px}',
@@ -14877,7 +14879,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
       '.rp-pc-gate{text-align:center;font:700 .8rem/1.8 Cairo,sans-serif;opacity:.75;padding:4px 0 10px}',
       '.rp-pc-gate button{margin-top:8px;border:0;border-radius:14px;padding:9px 20px;font:900 .8rem Cairo,sans-serif;background:linear-gradient(135deg,#065f46,#022c22);color:#fff;cursor:pointer}'
     ].join('');
-    document.head.appendChild(st);
+    (document.body || document.head).appendChild(st);
   }
 
   /* ---------- تجميع ---------- */
@@ -14926,7 +14928,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
     try { if (localStorage.getItem(HINT_KEY)) return; } catch (e) { return; }
     var b = bodyEl(); if (!b || !paras().length || $('rp-pc-hintbar')) return;
     var bar = document.createElement('div'); bar.id = 'rp-pc-hintbar'; bar.className = 'rp-pc-hint';
-    bar.innerHTML = '<span>💬 اضغط على أي فقرة تعلّق عليها أو ترد على حد</span><button type="button">تمام</button>';
+    bar.innerHTML = '<span>💬 اضغط على أي فقرة تعلّق عليها أو ترد على حد</span><button type="button" style="border:0;border-radius:999px;padding:6px 16px;font:800 .76rem Cairo,system-ui,sans-serif;background:#10b981;color:#022c22;cursor:pointer;flex:none">تمام</button>';
     bar.querySelector('button').onclick = function () { try { localStorage.setItem(HINT_KEY, '1'); } catch (e) {} bar.remove(); };
     b.insertBefore(bar, b.firstChild);
   }
@@ -15069,7 +15071,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   function tick() {
     var b = bodyEl(); if (!b) return;
     if (!paras().length) return;
-    paint(); hint();
+    css(); paint(); hint();
     if (cur.key !== chKey()) { cur = { key: chKey(), items: CACHE[chKey()] || [] }; fetchList(); }
   }
   var t = null;
