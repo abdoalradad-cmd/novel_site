@@ -9235,8 +9235,16 @@ document.addEventListener('click', function (e) {
   function owns(n) { var u = me(); if (!n || !u || !token()) return false; if (u.role === 'admin') return true; var ow = (PREM.owned || []); if (n.isUser) return n.uid === u.id || ow.indexOf('u' + n.apiId) > -1; return ow.indexOf(String(n.id)) > -1; }
   function novelPrice(n) {
     if (!n) return null;
-    if (n.isUser) return n.price > 0 ? { nid: n.id, title: n.title, price: n.price, old: n.oldPrice > n.price ? n.oldPrice : 0 } : null;
-    var np = ((PREM.info || {}).novelPrices || {})[n.id]; return np && np.price > 0 ? { nid: n.id, title: n.title, price: np.price, old: np.old > np.price ? np.old : 0 } : null;
+    var info = PREM.info || {}, map = info.novelPrices || {}, raw = map[n.id] || map[n.slug] || map[n.siteId] || null;
+    var setP = raw ? parseFloat(raw.price) : 0, setOld = raw ? parseFloat(raw.old) : 0;
+    if (n.isUser) {
+      var own = parseFloat(n.price) || 0, ownOld = parseFloat(n.oldPrice) || 0;
+      if (own > 0) return { nid: n.id, title: n.title, price: own, old: ownOld > own ? ownOld : 0 };
+      if (setP > 0) return { nid: n.id, title: n.title, price: setP, old: setOld > setP ? setOld : 0 };
+      return null;
+    }
+    if (setP > 0) return { nid: n.id, title: n.title, price: setP, old: setOld > setP ? setOld : 0 };
+    return null;
   }
   function discPct(p) { return p && p.old > p.price ? Math.round((1 - p.price / p.old) * 100) : 0; }
   function uh(n) { var h = n.unlockTok ? { 'X-Unlock': n.unlockTok } : {}; if (token()) h.Authorization = 'Bearer ' + token(); return h; }
@@ -14162,7 +14170,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   document.addEventListener('copy', function (e) { if (!off() && e.target && e.target.closest && e.target.closest('#reader-paper,#chapter-content,.chapter-content')) e.preventDefault(); });
 })();
 </script>
-<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=24"></script><script id="rp-admin-copy-chapter">
+<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=25"></script><script id="rp-admin-copy-chapter">
 /* أدمن بس: دوسة مطولة على أي فصل في فهرس الفصول = نسخ نص الفصل كله */
 (function () {
   function isAdm() { try { if (window.__alradadAdmin === true) return true; var r = window.__rp; return !!(r && r.me && r.me() && r.me().role === 'admin'); } catch (e) { return false; } }
