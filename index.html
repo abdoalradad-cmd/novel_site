@@ -14600,6 +14600,13 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.addEventListener('load', function () { setTimeout(restore, 200); });
+
+  /* السيرفس وركر على الموقع كمان: بيجيب الصفحة من الشبكة دايمًا (مفيش نسخة قديمة تظهر الأول) */
+  try {
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(function () {});
+    }
+  } catch (e) {}
 })();
 
   /* المصحف والأذكار: كارت جوه حسابي (بدل زر الهيدر اللي اتشال) */
@@ -14619,8 +14626,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
       var body = document.getElementById('rp-ac-body');
       if (!body) return;
       var list = body.querySelector('.rp-mlist');
-      if (!list) return;
-      var existing = list.querySelector('[data-rpq-card]');
+      var existing = body.querySelector('[data-rpq-card]');
       if (existing) { existing.style.opacity = '1'; existing.style.transform = 'none'; return; }
       var b = document.createElement('button');
       b.type = 'button';
@@ -14631,6 +14637,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
         '<span class="tx"><b>المصحف والأذكار</b><small>المصحف كامل والأذكار، وتحميل للقراءة بدون إنترنت</small></span>' +
         '<i class="fa-solid fa-chevron-left ch"></i>';
       b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openQuran(); });
+      if (!list) { b.style.marginTop = '14px'; body.appendChild(b); return; }
       var anchor = list.querySelector('button[data-t="novels"]');
       var logout = list.querySelector('button[data-act="logout"]');
       if (anchor) list.insertBefore(b, anchor); else if (logout) list.insertBefore(b, logout); else list.appendChild(b);
