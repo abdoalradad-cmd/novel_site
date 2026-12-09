@@ -12,7 +12,7 @@
   function body() { return sec() + sec() + sec(); }
   function paint() {
     var h = document.getElementById('rp-rows');
-    if (h && !h.querySelector('.rp-skel') && !h.querySelector('img')) { h.innerHTML = body(); }
+    if (h && !h.querySelector('.rp-skel') && !h.querySelector('img') && !h.querySelector('.rp-data-err')) { h.innerHTML = body(); }
   }
   function hero() {
     var h = document.getElementById('hero-banner-wrapper') || document.getElementById('rp-hero-module');
@@ -178,10 +178,10 @@ html.dark #rp-webbar{background:rgba(12,12,14,.62)!important;border-color:rgba(2
 #reader-paper.rp-black .rp-aud{background:#1a1a1e!important;color:#e8e8ea!important}
 /* عناوين الكروت: ممنوع قطع الكلمة العربية في نصها */
 #rp-rows,#rp-rows *,#novels-grid,#novels-grid *,#view-novel-details h1,#view-novel-details h2,#view-novel-details h3{word-break:normal!important;overflow-wrap:break-word!important;hyphens:none!important;-webkit-hyphens:none!important}
-/* زر تحميل التطبيق يفضل ظاهر في هيدر وضع التطبيق */
-html.is-native-app #rp-dl-btn{display:flex!important}
-/* 1) زر التحميل: ظاهر في وضع التطبيق ومش بيغطي اسم الموقع */
-html.is-native-app header #rp-dl-btn#rp-dl-btn{display:flex!important;min-width:0!important;height:34px!important;padding:0 9px!important;font-size:11px!important;gap:5px!important;border-radius:12px!important}
+/* زر تحميل التطبيق مخفي جوّه التطبيق (مش منطقي التطبيق يقول حمّل التطبيق) وبيظهر على الموقع بس */
+html.is-native-app #rp-dl-btn{display:none!important}
+/* 1) زر التحميل مخفي في وضع التطبيق، ومساحته بتتشال من الهيدر بالكامل */
+html.is-native-app header #rp-dl-btn#rp-dl-btn{display:none!important}
 html.is-native-app header #rp-theme-btn#rp-theme-btn{display:flex!important}
 /* هيدر مرن: أزرار ثابتة، والبراند يقصر بالثلاث نقط بدل ما يتغطى */
 header .max-w-7xl{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important}
@@ -9249,18 +9249,71 @@ document.addEventListener('click', function (e) {
     try { if (typeof renderNovelsGrid === 'function') renderNovelsGrid(); } catch (e) {}
   }
   var loadedOnce = false, lastNvSig = '';
+  /* شبكة أمان: إعادة محاولة للبيانات + رسالة خطأ واضحة بدل السكلتون الأبدي */
+  var nvTries = 0, nvBaseTries = 0, nvBusy = false, nvAutoReloaded = false;
+  window.rpDataErrUI = function () {
+    try {
+      var h = document.getElementById('rp-rows');
+      if (!h || h.querySelector('img') || h.querySelector('.rp-data-err')) return;
+      h.innerHTML = '<div class="rp-data-err" style="margin:16px 4px;padding:22px 16px;border-radius:18px;border:1px dashed #cbd5e1;text-align:center;font-family:Cairo,sans-serif">'
+        + '<div style="font-size:15px;font-weight:800;margin-bottom:6px">الروايات مش راضية تتحمّل دلوقتي</div>'
+        + '<div style="font-size:12px;opacity:.75;margin-bottom:14px">غالبًا النت فصل لحظة التحميل. جرّب تاني.</div>'
+        + '<button type="button" onclick="rpDataRetryNow()" style="padding:10px 22px;border:0;border-radius:12px;background:#065f46;color:#fff;font-weight:800;font-family:Cairo,sans-serif;cursor:pointer">إعادة المحاولة</button></div>';
+    } catch (e) {}
+  };
+  window.rpDataRetryNow = function () { nvTries = 0; window.__rpDataFailed = 0; try { loadUserNovels(); } catch (e) {} };
+  function rpDataRetry() {
+    nvTries++;
+    window.__rpDataFailed = 1;
+    if (nvTries >= 2) { try { window.rpDataErrUI(); } catch (e) {} }
+    if (nvTries <= 4) {
+      var d = Math.min(1200 * Math.pow(2, nvTries - 1), 8000) + Math.random() * 400;
+      setTimeout(function () { try { loadUserNovels(); } catch (e) {} }, d);
+      return;
+    }
+    /* استرداد تلقائي مرة واحدة بس في الجلسة، ومن غير لوب، وبس لو مفيش فصل مفتوح */
+    try {
+      var rd = document.getElementById('view-reader');
+      var reading = !!(rd && !rd.classList.contains('hidden') && rd.getBoundingClientRect().height > 40);
+      if (!reading && !nvAutoReloaded && !sessionStorage.getItem('rp_auto_reload_v1')) {
+        nvAutoReloaded = true;
+        sessionStorage.setItem('rp_auto_reload_v1', '1');
+        setTimeout(function () { try { location.reload(); } catch (e) {} }, 1500);
+      }
+    } catch (e) {}
+  }
   function loadUserNovels() {
-    if (!base()) return;
-    if (!loadedOnce) { try { var cc = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if (cc && cc.novels) mergeNovels(cc); } catch (e) {} } /* عرض فوري من آخر نسخة ثم التحديث */
-    fetch(base() + '/api/novels').then(function (r) { if (!r.ok) throw new Error('x'); return r.json(); }).then(function (d) {
-      if (!d || !d.novels) throw new Error('x');
+    if (nvBusy) return;
+    if (!base()) { /* السيرفر مش جاهز للحظة: نستنى ونعيد، مش نستسلم */
+      nvBaseTries++;
+      if (nvBaseTries <= 10) { setTimeout(function () { try { loadUserNovels(); } catch (e) {} }, 700); return; }
+      window.__rpDataFailed = 1; try { window.rpDataErrUI(); } catch (e) {}
+      return;
+    }
+    nvBaseTries = 0;
+    if (!loadedOnce) { try { var cc = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if (cc && cc.novels) mergeNovels(cc); } catch (e) {} }
+    nvBusy = true;
+    var ctl = null; try { if (window.AbortController) ctl = new AbortController(); } catch (e) {}
+    var to = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} }, 12000);
+    var done = function () { clearTimeout(to); nvBusy = false; };
+    fetch(base() + '/api/novels', ctl ? { signal: ctl.signal } : undefined).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      if (!d || !Array.isArray(d.novels)) throw new Error('bad payload');
+      done();
+      nvTries = 0; window.__rpDataFailed = 0;
+      try { sessionStorage.removeItem('rp_auto_reload_v1'); } catch (e) {}
       var sig = ''; try { sig = JSON.stringify(d); } catch (e) {}
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
-      if (!(loadedOnce && sig && sig === lastNvSig)) { lastNvSig = sig; mergeNovels(d); } /* نفس البيانات: مفيش رندر تاني */
+      if (!(loadedOnce && sig && sig === lastNvSig)) { lastNvSig = sig; mergeNovels(d); }
+      loadedOnce = true;
     }).catch(function () {
+      done();
       if (!loadedOnce) { try { mergeNovels(JSON.parse(localStorage.getItem(CACHE_KEY) || 'null')); } catch (e) {} }
-      fallbackStatic(); /* مفيش نت/السيرفر مش بيرد: نرجع لنسخة الـ index */
-    }).then(function () { loadedOnce = true; });
+      try { fallbackStatic(); } catch (e) {}
+      rpDataRetry();
+    });
   }
   function findNovel(id) { try { return novels.filter(function (n) { return n.id === id; })[0]; } catch (e) { return null; } }
   function isPrem() { var u = me(); return !!(u && token() && u.premium && (u.role === 'admin' || (u.premiumUntil || 0) > Date.now())); }
@@ -11494,7 +11547,7 @@ document.addEventListener('click', function (e) {
   }
   function renderRows() {
     var host = build(); if (!host) return;
-    var vis = visible(); if (!vis.length) { host.innerHTML = ''; return; }
+    var vis = visible(); if (!vis.length) { if (window.__rpDataFailed) { try { window.rpDataErrUI && window.rpDataErrUI(); } catch (e) {} } else { host.innerHTML = ''; } return; }
     var L = lists(vis), pop = L.pop, most = L.most, recent = L.recent;
     var shown = {}; pop.slice(0, 15).concat(most.slice(0, 15), recent.slice(0, 15)).forEach(function (n) { shown[n.id] = 1; });
     var rest = vis.filter(function (n) { return !shown[n.id]; }).slice(0, 20);
@@ -14829,7 +14882,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   /* السيرفس وركر على الموقع كمان: بيجيب الصفحة من الشبكة دايمًا (مفيش نسخة قديمة تظهر الأول) */
   try {
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(function () {});
+      navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) { try { reg.update(); } catch (e) {} setInterval(function () { try { if (!document.hidden) reg.update(); } catch (e) {} }, 1800000); }).catch(function () {});
     }
   } catch (e) {}
 })();
@@ -14896,6 +14949,11 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
     var acts=h.querySelector('.max-w-7xl>div:last-child');
     var brand=h.querySelector('.max-w-7xl>div:first-child');
     if(!dl||!acts||!brand) return;
+    if(!dl.offsetParent){ /* الزرار مخفي (وضع التطبيق): من غير تصغير ولا فراغ في الهيدر */
+      ['11','10_5','10','9_5','9','8_5'].forEach(function(k){ document.documentElement.classList.remove('rp-hfs-'+k); });
+      document.documentElement.classList.remove('rp-brand-shrink');
+      return;
+    }
     var html=document.documentElement;
     var lo=dl.querySelector('.rp-dl-long');
     var steps=['11','10_5','10','9_5','9','8_5'];
