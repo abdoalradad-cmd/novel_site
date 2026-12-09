@@ -9318,8 +9318,20 @@ document.addEventListener('click', function (e) {
       try { if (window.__rpSchedule) window.__rpSchedule(); } catch (e) {}
     }).catch(function () { freshBusy = false; });
   };
+  /* نبضة صغيرة كل 15 ثانية: لو حصل أي نشر جديد، القارئ اللي فاتح التطبيق يشوفه على طول */
+  var lastVer = '';
+  function pollVer() {
+    try { if (document.visibilityState !== 'visible') return; } catch (e) {}
+    fetch(base() + '/api/novels/ver', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.v) return;
+      if (!lastVer) { lastVer = d.v; return; }
+      if (d.v !== lastVer) { lastVer = d.v; try { window.rpFreshNovels(true); } catch (e) {} }
+    }).catch(function () {});
+  }
+  setInterval(pollVer, 15000);
+  setTimeout(pollVer, 2500);
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible') { try { window.rpFreshNovels(0); } catch (e) {} }
+    if (document.visibilityState === 'visible') { try { window.rpFreshNovels(0); } catch (e) {} try { pollVer(); } catch (e) {} }
   });
   function rpDataRetry() {
     nvTries++;
