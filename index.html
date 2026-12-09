@@ -4894,6 +4894,7 @@ html.rp-boot #view-home>*:nth-child(2){animation-delay:.06s}html.rp-boot #view-h
 
         // ==================== VIEW 2: NOVEL DETAILS PAGE (صفحة الرواية) ====================
         function openNovelDetails(novelId, autoShowChapters = false, bypassLock = false) {
+            try { if (window.rpFreshNovels) window.rpFreshNovels(); } catch (e) {}
             const novel = novels.find(n => n.id === novelId) || novels[0];
             if (!novel) return;
 
@@ -5095,6 +5096,7 @@ html.rp-boot #view-home>*:nth-child(2){animation-delay:.06s}html.rp-boot #view-h
 
         // ==================== VIEW 3: INTERACTIVE CHAPTER READER ====================
         function openChapterReader(novelId, chapterIdx, bypassLock = false) {
+            try { if (window.rpFreshNovels) window.rpFreshNovels(); } catch (e) {}
             const novel = novels.find(n => n.id === novelId);
             const targetIdx = parseInt(chapterIdx, 10);
             if (!novel || !novel.chapters[targetIdx]) return;
@@ -9294,6 +9296,31 @@ document.addEventListener('click', function (e) {
     } catch (e) {}
   };
   window.rpDataRetryNow = function () { nvTries = 0; window.__rpDataFailed = 1; try { loadUserNovels(); } catch (e) {} };
+  /* تحديث فوري لبيانات الروايات من السيرفر (بيكسر كاش الـSW والـedge) — بيشتغل أول ما القارئ يفتح رواية أو يرجع للتطبيق */
+  var freshAt = 0, freshBusy = false;
+  window.rpFreshNovels = function (force) {
+    var now = Date.now();
+    if (freshBusy || (!force && now - freshAt < 15000)) return;
+    freshBusy = true; freshAt = now;
+    fetch(base() + '/api/novels?fresh=' + now, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      freshBusy = false;
+      if (!d || !Array.isArray(d.novels) || !d.novels.length) return;
+      var sig = ''; try { sig = JSON.stringify(d); } catch (e) {}
+      if (!sig || sig === lastNvSig) return;
+      lastNvSig = sig;
+      try { localStorage.setItem(CACHE_KEY, sig); } catch (e) {}
+      mergeNovels(d);
+      /* لو صفحة رواية مفتوحة: نعيد رسمها علشان الفصل الجديد يظهر على طول */
+      try {
+        var v = document.getElementById('view-novel-details');
+        if (v && !v.classList.contains('hidden') && typeof openNovelDetails === 'function') openNovelDetails(currentNovelId, false, true);
+      } catch (e) {}
+      try { if (window.__rpSchedule) window.__rpSchedule(); } catch (e) {}
+    }).catch(function () { freshBusy = false; });
+  };
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') { try { window.rpFreshNovels(0); } catch (e) {} }
+  });
   function rpDataRetry() {
     nvTries++;
     window.__rpDataFailed = 1;
