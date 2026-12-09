@@ -15393,4 +15393,276 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
 })();
 
 </script>
+<script>
+/* RadPad — صفحة «مميزات التطبيق» (تبويب في «حسابي» يفتح للزائر وللمسجّل) */
+(function () {
+  'use strict';
+  if (window.__rpFeatPage) return; window.__rpFeatPage = 1;
+
+  var RD = [
+    ['moon', 'دارك مود كامل من الإعدادات.'],
+    ['cloud-arrow-down', 'قراءة الروايات بدون نت (تفتح التطبيق أول مرة بس، والجديد مش بيظهر غير بالنت).'],
+    ['file-pdf', 'تحميل أي رواية PDF من غير ما الكاتب يحط لينك، التطبيق بيسحب الفصول وينسقها في PDF جميل (مش موجودة في أي تطبيق).'],
+    ['palette', 'تبديل لون خلفية الفصل: أصفر مريح، أبيض، غامق.'],
+    ['star', 'تصويت لكل فصل من نجمة لخمس وتعليق، والتعليق بيوصل للكاتب بإشعار في ثواني.'],
+    ['share-nodes', 'مشاركة أي رواية.'],
+    ['quote-right', 'تعليم جزء من النص وأخذ اقتباس بشكل جميل للنشر أو نسخه.'],
+    ['bars-progress', 'شريط أخضر فوق بيتحرك مع تقدمك في الفصل.'],
+    ['text-height', 'تكبير وتصغير النص.'],
+    ['align-justify', 'زيادة وتقليل التباعد بين السطور.'],
+    ['forward', 'الانتقال للفصل التالي أو اختيار فصل من قايمة.'],
+    ['heart', 'المفضلة بتتضاف تلقائي للمكتبة.'],
+    ['bookmark', 'حفظ تقدمك داخل الفصل (النسبة في المكتبة، وبتفتح على السطر اللي وقفت عنده بالظبط، مش بس الفصل).'],
+    ['magnifying-glass', 'بحث تقريبي بيسامح الغلطات.'],
+    ['clapperboard', 'برومو تشويقي أو فيديو اقتباس من صفحة الرواية.'],
+    ['headphones', 'الاستماع للروايات صوتيًا كمسلسل إذاعي (قيد التطوير حاليًا).'],
+    ['wallet', 'شراء الروايات المدفوعة بانستا باي أو فودافون كاش.'],
+    ['book', 'الروايات الورقية متاحة إلكترونيًا للقراءة فقط بدون تحميل PDF لحماية الحقوق.'],
+    ['envelope-open-text', 'صندوق شكاوى واقتراحات من «حسابي» بيوصل لإدارة التطبيق بإشعار.'],
+    ['newspaper', 'صفحة أخبار الكتاب والمعارض.'],
+    ['trophy', 'اقرأ واكسب: مسابقة أسبوعية على فلوس أو اشتراكات، والفائز عشوائي من الإجابات الصحيحة.'],
+    ['coins', 'نقطة لكل تصويت + كومنت حقيقي مشجع غير مكرر، تتجمع وتشتري بيها روايات مقفولة واشتراكات.'],
+    ['bell', 'إشعار فوري بأي فصل جديد من كاتب بتتابعه.'],
+    ['wand-magic-sparkles', 'أنيميشن وحركات سلسة في التنقل.'],
+    ['tag', 'كلمة «ورقي» على الروايات الورقية.'],
+    ['gift', 'مميزات تانية كتير هتكتشفها جوا التطبيق.']
+  ];
+
+  var WR = [
+    ['link', 'تجيب لينك روايتك من واتباد وتسيب الباقي، التطبيق بيجيب الفصول ويقسمها وينشرها بنفس الترتيب والغلاف والنبذة، تنشر في 5 ثواني.', 'قادمة في التحديث الجاي'],
+    ['pen-nib', 'نشر الرواية بالتفصيل وتحديد السماح بتحميل PDF.'],
+    ['file-arrow-down', 'لينك تحميل PDF منفصل لو عايز تنسيق مختلف.'],
+    ['video', 'برومو تشويقي أو فيديو جوا الرواية.'],
+    ['image', 'لو مفيش غلاف: اختيار لون وشكل مع اسمك تلقائي.'],
+    ['file-import', '«استيراد من ملف نصي» من Word.'],
+    ['arrows-up-down', 'تقديم وتأخير فصل.'],
+    ['lock', 'قفل الرواية برسالة «الرواية مقفولة».'],
+    ['eye-slash', 'إخفاء الرواية عن التطبيق بعلامة العين وتفضل منشورة وترجعها وقت ما تحب.'],
+    ['floppy-disk', 'مسودة محفوظة.'],
+    ['money-bill-wave', 'بيع روايات مقفولة بسعر في إعدادات الإضافة، مع السعر قبل الخصم ونسبة الخصم (التطبيق له 25% من كل عملية).'],
+    ['key', 'قفل فصول معينة وفصل مجاني للتشويق.'],
+    ['shield-halved', 'رواية ورقية بحماية تلقائية من PDF وعلامة ورقي.'],
+    ['check-double', 'الفصول بتتراجع وتنزل في أسرع وقت.'],
+    ['chart-line', '0.1 نقطة على كل تصويت قارئ، وأعلى 10 كتاب بيحصل بينهم قرعة أسبوعية على كاش.'],
+    ['bell', 'إشعارات فورية بالمتابعة والتعليق والتصويت.'],
+    ['user-pen', 'تغيير الصورة ونبذة وبروفايل.'],
+    ['headphones', 'رواياتك متاحة صوتيًا قريبًا.'],
+    ['newspaper', 'النشر في الأخبار الأدبية بحد أقصى بوست في اليوم بعد مراجعة.'],
+    ['receipt', 'معلومات استلام الأرباح.'],
+    ['id-badge', 'صورتك واسمك في خانة كتاب الموقع ويتابعوك.'],
+    ['gauge-high', 'لوحة تحكم سهلة وسريعة.'],
+    ['file-pdf', 'تحميل PDF تلقائي ومنسق بكل بيانات الرواية واسم الكاتب.'],
+    ['gift', 'مميزات تانية كتير.']
+  ];
+
+  var NW = [
+    ['clock', 'جدولة الفصول مع عدّاد تنازلي: حقل «⏰ جدولة النشر» تحت كل فصل، الفصل بعلامة ⏳ وعدّاد بالثواني، نافذة فيها الميعاد وعدّاد يوم/ساعة/دقيقة/ثانية وزرار «🔔 نبهني أول ما يفتح»، وإشعار للجرس عند الميعاد، وزرار «اقرأ الفصل دلوقتي» وقت الميعاد.'],
+    ['crown', 'شارة «كبار الداعمين» جنب الاسم في تعليقات روايات الكاتب: 👑 الداعم الأول، 💎 كبار الداعمين، 🔥 داعم مميز، 🌟 داعم. النقاط: كومنت 0.1، تصويت 0.1، تسجيل دخول 7 أيام = نقطتين، والنقاط هتتبدل بعدين بفلوس وروايات.'],
+    ['music', 'اختيار صوت خلفية وأنت بتقرأ (مطر، نار، ليل، أكشن، رياح، رعب)، مضمن في التطبيق ومش بياخد نت.'],
+    ['comments', 'عدّاد تعليقات الفقرة زي واتباد: فقاعة صغيرة على حافة الفقرة فيها عدد التفاعلات، والضغط عليها بيفتح التعليقات على طول.'],
+    ['bolt', 'تحميل أسرع للرئيسية: الصفحة بقت تفتح من غير ما تعلّق على الهيكل الفاضي.']
+  ];
+
+  var CSS = [
+    '#rp-feat{position:fixed;inset:0;z-index:2147483003;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;',
+    'background:linear-gradient(180deg,#f6fbf8 0%,#eef6f2 40%,#f7faf9 100%);color:#0f172a;font-family:Cairo,system-ui,sans-serif;display:none}',
+    '#rp-feat.on{display:block}',
+    'html.dark #rp-feat{background:linear-gradient(180deg,#0b1512 0%,#0e1b17 45%,#0a1210 100%);color:#e8f0ec}',
+    '#rp-feat *{box-sizing:border-box}',
+    '.rf-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 14px;',
+    'background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid rgba(15,23,42,.07)}',
+    'html.dark .rf-bar{background:rgba(9,20,17,.82);border-bottom-color:rgba(255,255,255,.08)}',
+    '.rf-back{width:38px;height:38px;border-radius:12px;border:0;background:rgba(15,23,42,.06);color:inherit;font-size:.95rem;cursor:pointer;flex:none}',
+    'html.dark .rf-back{background:rgba(255,255,255,.09)}',
+    '.rf-bar b{font-size:1rem;font-weight:800}',
+    '.rf-prog{position:absolute;bottom:-1px;inset-inline-start:0;height:2.5px;width:0;background:linear-gradient(90deg,#059669,#34d399);transition:width .12s linear}',
+    '.rf-wrap{max-width:900px;margin:0 auto;padding:0 16px 60px}',
+    '.rf-hero{position:relative;padding:38px 4px 26px;overflow:hidden}',
+    '.rf-blob{position:absolute;border-radius:50%;filter:blur(46px);opacity:.5;pointer-events:none;animation:rfFloat 13s ease-in-out infinite}',
+    '.rf-b1{width:210px;height:210px;background:#34d399;top:-60px;inset-inline-start:-40px}',
+    '.rf-b2{width:180px;height:180px;background:#38bdf8;top:30px;inset-inline-end:-50px;animation-delay:-5s}',
+    'html.dark .rf-blob{opacity:.22}',
+    '@keyframes rfFloat{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(0,-16px,0) scale(1.08)}}',
+    '.rf-kick{display:inline-flex;align-items:center;gap:7px;font:800 .7rem/1 Cairo,sans-serif;padding:7px 12px;border-radius:999px;',
+    'background:rgba(5,150,105,.12);color:#047857;position:relative;z-index:1}',
+    'html.dark .rf-kick{background:rgba(16,185,129,.16);color:#6ee7b7}',
+    '.rf-h1{position:relative;z-index:1;margin:12px 0 6px;font-size:clamp(1.6rem,6vw,2.4rem);font-weight:900;line-height:1.25;letter-spacing:-.5px}',
+    '.rf-h1 span{background:linear-gradient(120deg,#059669,#0ea5e9 70%);-webkit-background-clip:text;background-clip:text;color:transparent}',
+    '.rf-sub{position:relative;z-index:1;margin:0;color:#64748b;font-size:.9rem;line-height:1.8}',
+    'html.dark .rf-sub{color:#94a3b8}',
+    '.rf-chips{position:relative;z-index:1;display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}',
+    '.rf-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:12px;font:800 .78rem Cairo,sans-serif;',
+    'background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.06),0 6px 16px -10px rgba(15,23,42,.25)}',
+    'html.dark .rf-chip{background:rgba(255,255,255,.06);box-shadow:none}',
+    '.rf-chip i{color:#059669}',
+    '.rf-nav{position:sticky;top:62px;z-index:4;display:flex;gap:8px;padding:10px 0;overflow-x:auto;scrollbar-width:none}',
+    '.rf-nav::-webkit-scrollbar{display:none}',
+    '.rf-nb{flex:none;border:0;cursor:pointer;padding:9px 15px;border-radius:999px;font:800 .8rem Cairo,sans-serif;',
+    'background:rgba(15,23,42,.06);color:#334155;transition:transform .18s,background .18s,color .18s}',
+    '.rf-nb.act{background:#059669;color:#fff;transform:translateY(-1px)}',
+    'html.dark .rf-nb{background:rgba(255,255,255,.08);color:#cbd5e1}',
+    'html.dark .rf-nb.act{background:#10b981;color:#04211a}',
+    '.rf-sec{margin-top:26px}',
+    '.rf-sh{display:flex;align-items:center;gap:10px;margin:0 0 14px}',
+    '.rf-sh .t{font-size:1.08rem;font-weight:900}',
+    '.rf-sh .c{font:800 .7rem/1 Cairo,sans-serif;padding:5px 9px;border-radius:999px;background:rgba(5,150,105,.12);color:#047857}',
+    'html.dark .rf-sh .c{background:rgba(16,185,129,.16);color:#6ee7b7}',
+    '.rf-sh:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(15,23,42,.12),transparent)}',
+    'html.dark .rf-sh:after{background:linear-gradient(90deg,rgba(255,255,255,.12),transparent)}',
+    '.rf-grid{display:grid;grid-template-columns:1fr;gap:10px}',
+    '@media(min-width:720px){.rf-grid{grid-template-columns:1fr 1fr}}',
+    '.rf-card{display:flex;gap:12px;align-items:flex-start;padding:14px 14px 14px 12px;border-radius:18px;background:#fff;',
+    'box-shadow:0 1px 2px rgba(15,23,42,.05),0 10px 24px -18px rgba(15,23,42,.4);border:1px solid rgba(15,23,42,.05);',
+    'opacity:0;transform:translateY(16px);transition:opacity .55s cubic-bezier(.2,.7,.3,1),transform .55s cubic-bezier(.2,.7,.3,1),box-shadow .25s}',
+    'html.dark .rf-card{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.06);box-shadow:none}',
+    '.rf-card.in{opacity:1;transform:none}',
+    '.rf-card:active{transform:scale(.985)}',
+    '.rf-ic{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:1rem;',
+    'background:linear-gradient(140deg,rgba(5,150,105,.14),rgba(14,165,233,.12));color:#047857;transition:transform .3s}',
+    'html.dark .rf-ic{background:linear-gradient(140deg,rgba(16,185,129,.2),rgba(56,189,248,.14));color:#6ee7b7}',
+    '.rf-card:hover .rf-ic{transform:rotate(-8deg) scale(1.06)}',
+    '.rf-tx{flex:1;font-size:.9rem;line-height:1.85;font-weight:600}',
+    '.rf-n{flex:none;font:800 .68rem/1 Cairo,sans-serif;color:#94a3b8;padding-top:6px}',
+    '.rf-new .rf-card{position:relative;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#059669,#0ea5e9) border-box;border:1.5px solid transparent}',
+    'html.dark .rf-new .rf-card{background:linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,.05)) padding-box,linear-gradient(135deg,#10b981,#38bdf8) border-box}',
+    '.rf-tag{position:absolute;top:-9px;inset-inline-start:14px;font:800 .62rem/1 Cairo,sans-serif;padding:4px 8px;border-radius:999px;',
+    'background:linear-gradient(135deg,#059669,#0ea5e9);color:#fff;animation:rfPulse 2.4s ease-in-out infinite}',
+    '@keyframes rfPulse{0%,100%{box-shadow:0 0 0 0 rgba(5,150,105,.4)}50%{box-shadow:0 0 0 6px rgba(5,150,105,0)}}',
+    '.rf-ft{margin:34px 0 0;text-align:center;color:#94a3b8;font-size:.78rem}',
+    'html.rp-feat-lock,html.rp-feat-lock body{overflow:hidden}',
+    /* زر الدخول من «حسابي» */
+    '.rp-feat-open{cursor:pointer}',
+    '.rp-feat-auth{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:14px 0 0;padding:12px;border-radius:14px;border:1.5px solid rgba(5,150,105,.35);',
+    'background:rgba(5,150,105,.07);color:#047857;font:800 .86rem Cairo,sans-serif;cursor:pointer;transition:transform .18s,background .18s}',
+    '.rp-feat-auth:active{transform:scale(.98)}',
+    '.rp-feat-auth i{font-size:.9rem}',
+    'html.dark .rp-feat-auth{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.4);color:#6ee7b7}'
+  ].join('');
+
+  function ic(n) { return '<i class="fa-solid fa-' + n + '"></i>'; }
+  function card(it, i, isNew) {
+    var icon = it[0], txt = it[1], tag = it[2];
+    return '<div class="rf-card" style="--d:' + (i % 8) + '">' +
+      '<span class="rf-ic">' + ic(icon) + '</span>' +
+      '<span class="rf-tx">' + (tag ? '<span class="rf-tag">' + tag + '</span>' : '') + txt + '</span>' +
+      '<span class="rf-n">' + (i + 1) + '</span></div>';
+  }
+  function sec(id, title, arr, isNew) {
+    return '<section class="rf-sec' + (isNew ? ' rf-new' : '') + '" id="rf-' + id + '">' +
+      '<h2 class="rf-sh"><span class="t">' + title + '</span><span class="c">' + arr.length + '</span></h2>' +
+      '<div class="rf-grid">' + arr.map(function (it, i) { return card(it, i, isNew); }).join('') + '</div></section>';
+  }
+
+  function build() {
+    if (document.getElementById('rp-feat')) return;
+    var st = document.createElement('style'); st.id = 'rp-feat-css'; st.textContent = CSS; document.head.appendChild(st);
+    var d = document.createElement('div'); d.id = 'rp-feat'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'مميزات التطبيق');
+    d.innerHTML =
+      '<div class="rf-bar"><button type="button" class="rf-back" id="rf-close" aria-label="رجوع">' + ic('arrow-right') + '</button>' +
+      '<b>مميزات التطبيق</b><div class="rf-prog" id="rf-prog"></div></div>' +
+      '<div class="rf-wrap" id="rf-scroll">' +
+      '<div class="rf-hero"><div class="rf-blob rf-b1"></div><div class="rf-blob rf-b2"></div>' +
+      '<span class="rf-kick">' + ic('sparkles') + ' جولة سريعة</span>' +
+      '<h1 class="rf-h1">كل حاجة جوه <span>رادباد</span></h1>' +
+      '<p class="rf-sub">مميزات القارئ والكاتب اللي بتخلي القراءة والكتابة تجربة تانية خالص — والجديد أول بأول.</p>' +
+      '<div class="rf-chips"><span class="rf-chip">' + ic('book-open-reader') + ' ' + RD.length + ' ميزة للقارئ</span>' +
+      '<span class="rf-chip">' + ic('pen-nib') + ' ' + WR.length + ' ميزة للكاتب</span>' +
+      '<span class="rf-chip">' + ic('bolt') + ' ' + NW.length + ' جديدة</span></div></div>' +
+      '<nav class="rf-nav"><button type="button" class="rf-nb act" data-go="reader">مميزات القارئ</button>' +
+      '<button type="button" class="rf-nb" data-go="writer">مميزات الكاتب</button>' +
+      '<button type="button" class="rf-nb" data-go="new">جديد</button></nav>' +
+      sec('reader', 'مميزات القارئ', RD) + sec('writer', 'مميزات الكاتب', WR) + sec('new', 'جديد في التحديث ده', NW, true) +
+      '<p class="rf-ft">رادباد — اقرأ، اكتب، واكسب.</p></div>';
+    document.body.appendChild(d);
+
+    d.querySelector('#rf-close').onclick = function () { close(); };
+    d.querySelectorAll('.rf-nb').forEach(function (b) {
+      b.onclick = function () {
+        var t = d.querySelector('#rf-' + b.getAttribute('data-go'));
+        if (t) d.scrollTo({ top: t.offsetTop - 108, behavior: 'smooth' });
+        d.querySelectorAll('.rf-nb').forEach(function (x) { x.classList.toggle('act', x === b); });
+      };
+    });
+    d.addEventListener('scroll', function () {
+      var h = d.scrollHeight - d.clientHeight;
+      var p = h > 0 ? (d.scrollTop / h) * 100 : 0;
+      var bar = d.querySelector('#rf-prog'); if (bar) bar.style.width = p + '%';
+      var secs = ['reader', 'writer', 'new'], best = 'reader';
+      secs.forEach(function (s) {
+        var el = d.querySelector('#rf-' + s); if (!el) return;
+        if (d.scrollTop + 160 >= el.offsetTop) best = s;
+      });
+      d.querySelectorAll('.rf-nb').forEach(function (x) { x.classList.toggle('act', x.getAttribute('data-go') === best); });
+    }, { passive: true });
+
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) {
+          var el = e.target, k = +(el.style.getPropertyValue('--d') || 0);
+          el.style.transitionDelay = (k * 45) + 'ms';
+          el.classList.add('in'); io.unobserve(el);
+        }
+      });
+    }, { root: d, threshold: 0.12 });
+    d.querySelectorAll('.rf-card').forEach(function (c) { io.observe(c); });
+  }
+
+  function open() {
+    build();
+    var d = document.getElementById('rp-feat');
+    d.classList.add('on'); d.scrollTop = 0;
+    document.documentElement.classList.add('rp-feat-lock');
+    try { history.pushState({ rpFeat: 1 }, ''); } catch (e) {}
+  }
+  var closing = false;
+  function close(fromPop) {
+    var d = document.getElementById('rp-feat'); if (!d) return;
+    d.classList.remove('on'); document.documentElement.classList.remove('rp-feat-lock');
+    if (!fromPop && !closing && history.state && history.state.rpFeat) {
+      closing = true;
+      try { history.back(); } catch (e) { closing = false; }
+      setTimeout(function () { closing = false; }, 120);
+    }
+  }
+  window.rpOpenFeatures = open;
+  window.addEventListener('popstate', function () {
+    var d = document.getElementById('rp-feat');
+    if (d && d.classList.contains('on')) close(1);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+  /* أزرار الدخول: زر في قائمة «حسابي» + زر في شاشة الدخول للزائر */
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('.rp-feat-open') : null;
+    if (!t) return;
+    e.preventDefault(); e.stopPropagation(); open();
+  }, true);
+
+  function inject() {
+    var list = document.querySelector('.rp-mlist');
+    if (list && !list.querySelector('.rp-feat-open')) {
+      var out = list.querySelector('.rp-mi.out');
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'rp-mi rp-feat-open';
+      b.style.cssText = '--i:9;--c:#059669';
+      b.innerHTML = '<span class="ic">' + ic('star') + '</span><span class="tx"><b>مميزات التطبيق</b><small>كل حاجة التطبيق بيعملها</small></span><i class="fa-solid fa-chevron-left ch"></i>';
+      if (out) list.insertBefore(b, out); else list.appendChild(b);
+      requestAnimationFrame(function () { b.classList.add('in'); });
+    }
+    var nmc = document.querySelector('.nmw .nmc');
+    if (nmc && !nmc.querySelector('.rp-feat-auth')) {
+      var a = document.createElement('button');
+      a.type = 'button'; a.className = 'rp-feat-open rp-feat-auth';
+      a.innerHTML = ic('star') + ' شوف مميزات التطبيق';
+      nmc.appendChild(a);
+    }
+  }
+  var t = null;
+  function queue() { clearTimeout(t); t = setTimeout(inject, 180); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', queue);
+  else queue();
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+})();
+
+</script>
 </body></html>
