@@ -10,7 +10,7 @@
       + '<div style="display:flex;gap:14px;overflow:hidden">' + r + '</div></div>';
   }
   function body() { return sec() + sec() + sec(); }
-  function real(h) { try { return !!(h && h.querySelector('.rp-bk,.rp-rsec,.rp-rhead,[data-rp-read],img,.rp-allbtn')); } catch (e) { return false; } }
+  function real(h) { try { if (!h) return false; if (h.querySelector('.rp-bk,.rp-rsec,.rp-rhead,[data-rp-read],.rp-allbtn')) return true; return !!(h.children.length && (h.innerText || '').replace(/\s+/g, '').length > 12); } catch (e) { return false; } }
   function paint() {
     var h = document.getElementById('rp-rows');
     if (!h) return;
@@ -9284,7 +9284,7 @@ document.addEventListener('click', function (e) {
   window.rpDataErrUI = function () {
     try {
       var h = document.getElementById('rp-rows');
-      if (!h || h.querySelector('img') || h.querySelector('.rp-bk') || h.querySelector('.rp-rsec') || h.querySelector('.rp-data-err')) return;
+      if (!h || h.querySelector('.rp-bk') || h.querySelector('.rp-rsec') || h.querySelector('.rp-data-err')) return;
       h.innerHTML = '<div class="rp-data-err" style="margin:16px 4px;padding:22px 16px;border-radius:18px;border:1px dashed #cbd5e1;text-align:center;font-family:Cairo,sans-serif">'
         + '<div style="font-size:15px;font-weight:800;margin-bottom:6px">الروايات مش راضية تتحمّل دلوقتي</div>'
         + '<div style="font-size:12px;opacity:.75;margin-bottom:14px">غالبًا النت فصل لحظة التحميل. جرّب تاني.</div>'
@@ -9305,9 +9305,10 @@ document.addEventListener('click', function (e) {
     try {
       var rd = document.getElementById('view-reader');
       var reading = !!(rd && !rd.classList.contains('hidden') && rd.getBoundingClientRect().height > 40);
-      if (!reading && !nvAutoReloaded && !sessionStorage.getItem('rp_auto_reload_v1')) {
+      var lastAR = 0; try { lastAR = +(sessionStorage.getItem('rp_auto_reload_at') || 0); } catch (e) {}
+      if (!reading && !nvAutoReloaded && Date.now() - lastAR > 300000) {
         nvAutoReloaded = true;
-        sessionStorage.setItem('rp_auto_reload_v1', '1');
+        try { sessionStorage.setItem('rp_auto_reload_at', String(Date.now())); sessionStorage.removeItem('rp_auto_reload_v1'); } catch (e) {}
         setTimeout(function () { try { location.reload(); } catch (e) {} }, 1500);
       }
     } catch (e) {}
@@ -9324,6 +9325,13 @@ document.addEventListener('click', function (e) {
     if (!loadedOnce) { try { var cc = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if (cc && cc.novels) mergeNovels(cc); } catch (e) {} }
     nvBusy = true;
     var ctl = null; try { if (window.AbortController) ctl = new AbortController(); } catch (e) {}
+    /* لو التحميل علّق لأي سبب: نفكّ القفل ونعيد بدل ما الشاشة تفضل فاضية */
+    setTimeout(function () {
+      if (!nvBusy) return;
+      nvBusy = false; window.__rpDataFailed = 1;
+      try { if (ctl) ctl.abort(); } catch (e) {}
+      if (nvTries < 4) { try { rpDataRetry(); } catch (e) {} } else { try { window.rpDataErrUI(); } catch (e) {} }
+    }, 14000);
     var to = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} }, 12000);
     var done = function () { clearTimeout(to); nvBusy = false; };
     fetch(base() + '/api/novels', ctl ? { signal: ctl.signal } : undefined).then(function (r) {
