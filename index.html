@@ -10835,7 +10835,7 @@ document.addEventListener('click', function (e) {
       return '<div class="rp-card"><h3>🧩 الناقص في الصوت</h3><div class="rp-sub">بجيب البيانات…</div>' + (MISS.msg ? '<div class="rp-err">' + esc(MISS.msg) + '</div><button type="button" class="rp-btn sm" data-act="ttmissload">إعادة المحاولة</button>' : '') + '</div>'; }
     var t = MISS.d.totals || {}, nv = MISS.d.novels || [], chs = MISS.d.chapters || [], cut = MISS.d.cut || 0;
     var h = '<div class="rp-card"><h3>🧩 الناقص في الصوت</h3>'
-      + '<div class="rp-sub" style="line-height:2">روايات فيها نواقص: <b>' + (t.novels || 0) + '</b> · فصول من غير صوت: <b>' + (t.missing || 0) + '</b> · فصول نصها اتغيّر بعد التحويل: <b>' + (t.changed || 0) + '</b> · فصول مقفولة يدويًا: <b>' + (t.off || 0) + '</b><br>إجمالي الفصول المنشورة: <b>' + (t.chapters || 0) + '</b> · متحوّل: <b>' + (t.voiced || 0) + '</b></div>'
+      + '<div class="rp-sub" style="line-height:2">روايات فيها نواقص: <b>' + (t.novels || 0) + '</b> · فصول من غير صوت: <b>' + (t.missing || 0) + '</b> · فصول نصها اتغيّر بعد التحويل: <b>' + (t.changed || 0) + '</b> · صوتها موجود وبصمتها ناقصة: <b>' + (t.nosig || 0) + '</b> · فصول مقفولة يدويًا: <b>' + (t.off || 0) + '</b><br>إجمالي الفصول المنشورة: <b>' + (t.chapters || 0) + '</b> · متحوّل: <b>' + (t.voiced || 0) + '</b></div>'
       + '<div class="rp-row" style="gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" class="rp-btn sm" data-act="ttmissload">' + ic('rotate') + ' تحديث</button><button type="button" class="rp-btn sm gold" data-act="ttmisscopy">انسخ القايمة</button>' + (MISS.busy ? '<span class="rp-sub">بيحدّث…</span>' : '') + '</div>';
     if (MISS.msg) h += '<div class="rp-err">' + esc(MISS.msg) + '</div>';
     h += '<h3 style="margin-top:14px">روايات فيها نواقص</h3>';
@@ -10852,8 +10852,8 @@ document.addEventListener('click', function (e) {
     else {
       h += '<div style="max-height:420px;overflow:auto"><table style="width:100%;font-size:13px;border-collapse:collapse"><tr style="opacity:.7"><th style="text-align:right;padding:6px">الرواية</th><th style="text-align:right;padding:6px">الفصل</th><th style="padding:6px">الحالة</th><th style="padding:6px">طول النص</th></tr>';
       chs.slice(0, 300).forEach(function (c) {
-        var lbl = c.state === 'missing' ? 'من غير صوت' : c.state === 'changed' ? 'نصه اتغيّر' : c.state === 'pending' ? 'في الطابور' : 'مقفول';
-        var col = c.state === 'missing' ? '#dc2626' : c.state === 'changed' ? '#f59e0b' : 'inherit';
+        var lbl = c.state === 'missing' ? 'من غير صوت' : c.state === 'changed' ? 'نصه اتغيّر' : c.state === 'nosig' ? 'صوته موجود (بصمة ناقصة)' : c.state === 'pending' ? 'في الطابور' : 'مقفول';
+        var col = c.state === 'missing' ? '#dc2626' : c.state === 'changed' ? '#f59e0b' : c.state === 'nosig' ? '#16a34a' : 'inherit';
         h += '<tr style="border-top:1px solid rgba(148,163,184,.25)"><td style="text-align:right;padding:6px">' + esc(c.novel || '') + '</td><td style="text-align:right;padding:6px">' + (c.idx + 1) + ' — ' + esc(c.ctitle || '') + '</td><td style="text-align:center;padding:6px;color:' + col + '">' + lbl + '</td><td style="text-align:center;padding:6px">' + (c.len || 0) + '</td></tr>';
       });
       h += '</table></div>';
