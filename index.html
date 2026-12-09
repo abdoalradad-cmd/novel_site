@@ -10678,8 +10678,58 @@ document.addEventListener('click', function (e) {
     });
   }
   function chLoad(nid) { return api('/api/admin/tts/chapters?nid=' + encodeURIComponent(nid)).then(function (d) { TT.chs[nid] = { rows: d.chapters || [], staged: d.staged || [], notify: d.notify || {} }; render(); }).catch(function (x) { flash(x.message); }); }
+  /* ---------- الناقص في الصوت: روايات وفصول من غير صوت، وفصول نصها اتغيّر ---------- */
+  var MISS = { d: null, busy: false, msg: '' };
+  function loadMissing(force) {
+    if (MISS.busy) return;
+    if (MISS.d && !force) return;
+    MISS.busy = true;
+    api('/api/admin/tts/missing').then(function (d) { MISS.d = d; MISS.busy = false; MISS.msg = ''; render(); })
+      .catch(function (x) { MISS.busy = false; MISS.msg = (x && x.message) || 'مقدرناش نجيب البيانات'; render(); });
+  }
+  function ttsMissingText() {
+    var d = MISS.d || {}, t = d.totals || {}, L = [];
+    L.push('الناقص في الصوت | روايات فيها نواقص ' + (t.novels || 0) + ' | فصول من غير صوت ' + (t.missing || 0) + ' | فصول نصها اتغيّر ' + (t.changed || 0) + ' | مقفول ' + (t.off || 0) + ' | متحوّل ' + (t.voiced || 0) + ' من ' + (t.chapters || 0));
+    L.push('--- روايات ---');
+    (d.novels || []).forEach(function (n) { L.push(n.nid + ' | ' + (n.title || '') + ' | فصول ' + n.chapters + ' | متحوّل ' + n.voiced + ' | ناقص ' + n.missing + ' | متغيّر ' + n.changed); });
+    L.push('--- فصول ---');
+    (d.chapters || []).forEach(function (c) { L.push(c.nid + ' #' + c.idx + ' | ' + (c.novel || '') + ' | ' + (c.ctitle || '') + ' | ' + c.state + ' | طول ' + (c.len || 0)); });
+    return L.join('\n');
+  }
+  function ttsMissing() {
+    if (!MISS.d) { if (!MISS.busy && !MISS.msg) loadMissing(true);
+      return '<div class="rp-card"><h3>🧩 الناقص في الصوت</h3><div class="rp-sub">بجيب البيانات…</div>' + (MISS.msg ? '<div class="rp-err">' + esc(MISS.msg) + '</div><button type="button" class="rp-btn sm" data-act="ttmissload">إعادة المحاولة</button>' : '') + '</div>'; }
+    var t = MISS.d.totals || {}, nv = MISS.d.novels || [], chs = MISS.d.chapters || [], cut = MISS.d.cut || 0;
+    var h = '<div class="rp-card"><h3>🧩 الناقص في الصوت</h3>'
+      + '<div class="rp-sub" style="line-height:2">روايات فيها نواقص: <b>' + (t.novels || 0) + '</b> · فصول من غير صوت: <b>' + (t.missing || 0) + '</b> · فصول نصها اتغيّر بعد التحويل: <b>' + (t.changed || 0) + '</b> · فصول مقفولة يدويًا: <b>' + (t.off || 0) + '</b><br>إجمالي الفصول المنشورة: <b>' + (t.chapters || 0) + '</b> · متحوّل: <b>' + (t.voiced || 0) + '</b></div>'
+      + '<div class="rp-row" style="gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" class="rp-btn sm" data-act="ttmissload">' + ic('rotate') + ' تحديث</button><button type="button" class="rp-btn sm gold" data-act="ttmisscopy">انسخ القايمة</button>' + (MISS.busy ? '<span class="rp-sub">بيحدّث…</span>' : '') + '</div>';
+    if (MISS.msg) h += '<div class="rp-err">' + esc(MISS.msg) + '</div>';
+    h += '<h3 style="margin-top:14px">روايات فيها نواقص</h3>';
+    if (!nv.length) h += '<div class="rp-ok">كل الروايات المنشورة عندها صوت ✅</div>';
+    else {
+      h += '<div style="overflow:auto"><table style="width:100%;font-size:13px;border-collapse:collapse"><tr style="opacity:.7"><th style="text-align:right;padding:6px">الرواية</th><th style="padding:6px">فصول</th><th style="padding:6px">متحوّل</th><th style="padding:6px">من غير صوت</th><th style="padding:6px">نصه اتغيّر</th><th style="padding:6px">مقفول</th></tr>';
+      nv.forEach(function (n) {
+        h += '<tr style="border-top:1px solid rgba(148,163,184,.25)"><td style="text-align:right;padding:6px">' + esc(n.title || '') + '<div class="rp-sub" style="margin:0;font-size:11px">' + esc(n.nid) + '</div></td><td style="text-align:center;padding:6px">' + n.chapters + '</td><td style="text-align:center;padding:6px">' + n.voiced + '</td><td style="text-align:center;padding:6px">' + (n.missing ? '<b style="color:#dc2626">' + n.missing + '</b>' : '0') + '</td><td style="text-align:center;padding:6px">' + (n.changed ? '<b style="color:#f59e0b">' + n.changed + '</b>' : '0') + '</td><td style="text-align:center;padding:6px">' + (n.off || 0) + '</td></tr>';
+      });
+      h += '</table></div>';
+    }
+    h += '<h3 style="margin-top:16px">الفصول الناقصة (' + (chs.length + cut) + ')</h3>';
+    if (!chs.length) h += '<div class="rp-ok">مفيش فصول ناقصة ✅</div>';
+    else {
+      h += '<div style="max-height:420px;overflow:auto"><table style="width:100%;font-size:13px;border-collapse:collapse"><tr style="opacity:.7"><th style="text-align:right;padding:6px">الرواية</th><th style="text-align:right;padding:6px">الفصل</th><th style="padding:6px">الحالة</th><th style="padding:6px">طول النص</th></tr>';
+      chs.slice(0, 300).forEach(function (c) {
+        var lbl = c.state === 'missing' ? 'من غير صوت' : c.state === 'changed' ? 'نصه اتغيّر' : c.state === 'pending' ? 'في الطابور' : 'مقفول';
+        var col = c.state === 'missing' ? '#dc2626' : c.state === 'changed' ? '#f59e0b' : 'inherit';
+        h += '<tr style="border-top:1px solid rgba(148,163,184,.25)"><td style="text-align:right;padding:6px">' + esc(c.novel || '') + '</td><td style="text-align:right;padding:6px">' + (c.idx + 1) + ' — ' + esc(c.ctitle || '') + '</td><td style="text-align:center;padding:6px;color:' + col + '">' + lbl + '</td><td style="text-align:center;padding:6px">' + (c.len || 0) + '</td></tr>';
+      });
+      h += '</table></div>';
+      if (chs.length > 300 || cut) h += '<div class="rp-sub">معروض أول 300 فصل. استخدم «انسخ القايمة» للكل.</div>';
+    }
+    return h + '</div>';
+  }
   function ttsTabs(d) {
-    var has = d.has || {}, h = '<div class="rp-ttabs"><button type="button" class="' + (TT.tab === 'general' ? 'on' : '') + '" data-act="tttab" data-t="general">⚙️ عام</button>';
+    var has = d.has || {}, h = '<div class="rp-ttabs"><button type="button" class="' + (TT.tab === 'general' ? 'on' : '') + '" data-act="tttab" data-t="general">⚙️ عام</button>'
+      + '<button type="button" class="' + (TT.tab === 'missing' ? 'on' : '') + '" data-act="tttab" data-t="missing">🧩 الناقص' + (MISS.d && MISS.d.totals ? ' <small>' + ((MISS.d.totals.missing || 0) + (MISS.d.totals.changed || 0)) + '</small>' : '') + '</button>';
     PV.forEach(function (p) {
       if (/^rd/.test(p[0])) return;
       var q = ((d.prov || {})[p[0]] || {}).chapters || {}, ok = !!has[p[0]], P = (d.prov || {})[p[0]] || {}, pz = P.pausedUntil && P.pausedUntil > Date.now();
@@ -10751,7 +10801,7 @@ document.addEventListener('click', function (e) {
     if (d.error) return '<div class="rp-card">' + T + '<div class="rp-err">' + esc(d.error) + '</div><button type="button" class="rp-btn sm" data-act="ttsload">' + ic('rotate') + ' إعادة المحاولة</button></div>';
     if (!TT.tab) TT.tab = 'general';
     var h = '<div class="rp-card">' + T + '<p class="rp-sub">الفصول بتتحوّل لصوت مسبقًا بالترتيب وبحد يومي. كل حساب (6 جوجل) في تابة لوحده بمفتاحه وإعداداته وطابوره وروايته، وبيشتغلوا مع بعض من غير ما يتلخبطوا.</p>' + ttsTabs(d);
-    h += TT.tab === 'general' ? ttsGeneral(d) : ttsProv(d, TT.tab);
+    h += TT.tab === 'missing' ? ttsMissing() : (TT.tab === 'general' ? ttsGeneral(d) : ttsProv(d, TT.tab));
     return h + '</div>';
   }
   function ttsTest(prov) {
@@ -11123,6 +11173,8 @@ document.addEventListener('click', function (e) {
     else if (a === 'payno') { var rs = document.querySelector('.rp-pay-reason[data-id="' + id + '"]'); api('/api/admin/payments/' + id + '/reject', { method: 'POST', body: { reason: rs ? rs.value : '' } }).then(function () { flash('تم الرفض'); loadPays(); }).catch(function (x) { flash(x.message); }); }
     else if (a === 'wa') { openExt(waLink((PREM.info || {}).whatsapp || '01067567795', 'السلام عليكم، محتاج مساعدة في اشتراك Premium.\nحسابي على RadPad: ' + (me() || {}).email)); }
     else if (a === 'ttsload') { TT.st = null; render(); loadTts(); }
+    else if (a === 'ttmissload') { loadMissing(true); }
+    else if (a === 'ttmisscopy') { try { navigator.clipboard.writeText(ttsMissingText()).then(function () { flash('اتنسخت ✅'); }).catch(function () { flash('مقدرتش أنسخ'); }); } catch (e) { flash('مقدرتش أنسخ'); } }
     else if (a === 'ttssync') ttsSync();
     else if (a === 'ttsrun') { var pv = b.getAttribute('data-p') || 'gemini', so2 = $('rp-tt-sync'); if (so2) so2.textContent = 'جاري التحويل… (ممكن ياخد نص دقيقة)'; api('/api/admin/tts/run', { method: 'POST', body: { prov: pv } }).then(function (d) { TT.st = d; TT.sync = d.step && d.step.idle ? ({ daily_limit: 'وصلت للحد اليومي ✋ هيكمّل بكرة.', paused: 'واقف مؤقتًا بسبب رفض المزوّد.', empty: 'مفيش حاجة في الطابور ده.', not_configured: 'المفتاح أو R2 ناقص.' }[d.step.idle] || '') : 'اتحوّل ' + ((d.step || {}).made || 0) + ' جزء.'; render(); }).catch(function (x) { if (so2) so2.textContent = x.message; }); }
     else if (a === 'ttsrebal') api('/api/admin/tts/rebalance', { method: 'POST', body: {} }).then(function (d) { TT.st = d; TT.sync = (d.moved && d.moved.length) ? 'اتنقل ' + d.moved.length + ' رواية للحسابات الفاضية' : 'مفيش حساب فاضي أو مفيش روايات تتنقل دلوقتي'; flash('تمام'); render(); }).catch(function (e) { flash(e.message || 'حصل خطأ'); });
@@ -11183,7 +11235,7 @@ document.addEventListener('click', function (e) {
       api('/api/admin/tts', { method: 'PUT', body: bd }).then(function (d) { TT.st = d; TT.msg = ''; render(); flash('اتحفظ ✅'); }).catch(function (x) { var o = $('rp-tt-out'); if (o) o.textContent = x.message; });
     }
     else if (a === 'readsreset') { if (confirm('تصفّر كل عدّادات القراءة؟ مش هينفع ترجعها.') && confirm('متأكد 100%؟ كل الأرقام هترجع صفر.')) api('/api/admin/reads/reset', { method: 'POST', body: { confirm: 'RESET' } }).then(function (d) { flash('اتصفّرت ✅ (اتمسح ' + (d.cleared || 0) + ' قراءة)'); }).catch(function (x) { flash(x.message); }); }
-    else if (a === 'tttab') { TT.tab = b.getAttribute('data-t') || 'general'; TT.msg = ''; render(); top(); }
+    else if (a === 'tttab') { TT.tab = b.getAttribute('data-t') || 'general'; TT.msg = ''; if (TT.tab === 'missing') { try { loadMissing(false); } catch (e) {} } render(); top(); }
     else if (a === 'ttskey') { var kp = b.getAttribute('data-p'), ke = $('rp-key-' + kp); if (!ke || !ke.value.trim()) { flash('الصق المفتاح الأول'); } else api('/api/admin/tts/key', { method: 'POST', body: { prov: kp, key: ke.value.trim() } }).then(function (d) { TT.st = d; render(); flash('اتحفظ المفتاح ✅'); }).catch(function (x) { flash(x.message); }); }
     else if (a === 'ttskeydel') { var kd = b.getAttribute('data-p'); if (confirm('تمسح مفتاح الحساب ده؟ التحويل عليه هيقف.')) api('/api/admin/tts/key', { method: 'POST', body: { prov: kd, key: '' } }).then(function (d) { TT.st = d; render(); flash('اتمسح'); }).catch(function (x) { flash(x.message); }); }
     else if (a === 'ttsmove' || a === 'ttsassign') {
