@@ -10,16 +10,36 @@
       + '<div style="display:flex;gap:14px;overflow:hidden">' + r + '</div></div>';
   }
   function body() { return sec() + sec() + sec(); }
+  function real(h) { try { return !!(h && h.querySelector('.rp-bk,.rp-rsec,.rp-rhead,[data-rp-read],img,.rp-allbtn')); } catch (e) { return false; } }
   function paint() {
     var h = document.getElementById('rp-rows');
-    if (h && !h.querySelector('.rp-skel') && !h.querySelector('img') && !h.querySelector('.rp-data-err')) { h.innerHTML = body(); }
+    if (!h) return;
+    if (h.querySelector('.rp-skel') || h.querySelector('.rp-data-err')) return;
+    if (real(h)) return; /* فيه محتوى حقيقي: ممنوع السكلتون يغطّيه */
+    h.innerHTML = body();
+  }
+  /* لو الهيكل عاش لآخر المهلة يبقى التحميل اتعلّق: نشيل الهيكل ونسلّم لمسار الرسم/الخطأ بدل ما يفضل معلّق للأبد */
+  function handoff() {
+    try {
+      var h = document.getElementById('rp-rows'); if (!h) return;
+      if (!h.querySelector('.rp-skel')) return;
+      h.innerHTML = '';
+      try { if (window.__rpSchedule) window.__rpSchedule(); } catch (e) {}
+      try { if (window.rpDataRetryNow) window.rpDataRetryNow(); } catch (e) {}
+      setTimeout(function () {
+        try {
+          var g = document.getElementById('rp-rows'); if (!g) return;
+          if (g.querySelector('.rp-skel') || !g.children.length) { try { if (window.rpDataErrUI) window.rpDataErrUI(); } catch (e) {} }
+        } catch (e) {}
+      }, 2500);
+    } catch (e) {}
   }
   function hero() {
     var h = document.getElementById('hero-banner-wrapper') || document.getElementById('rp-hero-module');
     if (!h || h.querySelector('.rp-skel') || h.querySelector('img')) return;
     if (h.getBoundingClientRect().height < 60) h.innerHTML = '<div class="rp-skel" style="height:150px;border-radius:22px;margin:4px 0 10px"></div>';
   }
-  var iv = setInterval(function () { paint(); hero(); if (Date.now() - T0 > 20000) clearInterval(iv); }, 150);
+  var iv = setInterval(function () { paint(); hero(); if (Date.now() - T0 > 20000) { clearInterval(iv); handoff(); } }, 150);
 })();
 </script>
 <script id="rp-fetchcache">(function(){try{var of=window.fetch,c={},TTL=10000;window.fetch=function(i,o){try{var u=typeof i==="string"?i:(i&&i.url)||"",m=(((o&&o.method)||(i&&i.method))||"GET").toUpperCase();if(u.indexOf("/api/")<0)return of.apply(window,arguments);if(m!=="GET"){c={};return of.apply(window,arguments)}var h=c[u];if(h&&Date.now()-h.t<TTL)return h.p.then(function(r){return r.clone()});var p=of.apply(window,arguments);c[u]={t:Date.now(),p:p};p.catch(function(){if(c[u]&&c[u].p===p)delete c[u]});return p.then(function(r){return r.clone()})}catch(e){}return of.apply(window,arguments)}}catch(e){}})();</script><script id="rp-nolink">try{var u=new URL(location.href);if(u.searchParams.has("chapter")){u.searchParams.delete("novel");u.searchParams.delete("chapter");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}</script>
@@ -9257,7 +9277,7 @@ document.addEventListener('click', function (e) {
   window.rpDataErrUI = function () {
     try {
       var h = document.getElementById('rp-rows');
-      if (!h || h.querySelector('img') || h.querySelector('.rp-data-err')) return;
+      if (!h || h.querySelector('img') || h.querySelector('.rp-bk') || h.querySelector('.rp-rsec') || h.querySelector('.rp-data-err')) return;
       h.innerHTML = '<div class="rp-data-err" style="margin:16px 4px;padding:22px 16px;border-radius:18px;border:1px dashed #cbd5e1;text-align:center;font-family:Cairo,sans-serif">'
         + '<div style="font-size:15px;font-weight:800;margin-bottom:6px">الروايات مش راضية تتحمّل دلوقتي</div>'
         + '<div style="font-size:12px;opacity:.75;margin-bottom:14px">غالبًا النت فصل لحظة التحميل. جرّب تاني.</div>'
@@ -9304,6 +9324,10 @@ document.addEventListener('click', function (e) {
       return r.json();
     }).then(function (d) {
       if (!d || !Array.isArray(d.novels)) throw new Error('bad payload');
+      if (!d.novels.length) { /* رد فاضي مش طبيعي: منمسحش الرئيسية — نعتبره فشل ونستخدم آخر نسخة محفوظة */
+        var _cc = null; try { _cc = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) {}
+        if (_cc && _cc.novels && _cc.novels.length) throw new Error('empty payload');
+      }
       done();
       var wasFailed = window.__rpDataFailed ? 1 : 0;
       nvTries = 0; window.__rpDataFailed = 0;
