@@ -9516,6 +9516,17 @@ document.addEventListener('click', function (e) {
       n.chapters[idx].content = esc(c.content); n.chapters[idx].lazy = false;
     });
   }
+  /* مخرج واحد لنص أي فصل: نص جاهز، أو نسخة مفكوكة في الذاكرة، أو تحميل من السيرفر، أو فك تشفير بالـ PIN */
+  window.rpChapterPlain = function (n, idx) {
+    var c = n && n.chapters && n.chapters[idx];
+    if (!c) return Promise.resolve('');
+    if (c.content) return Promise.resolve(c.content);
+    var t = window.__plainCache && window.__plainCache[n.id + '::' + (c.id || idx)];
+    if (t != null) return Promise.resolve(t);
+    if (c.lazy && n.isUser && n.apiId) return fetchChapter(n, idx).then(function () { return n.chapters[idx].content || ''; }).catch(function () { return ''; });
+    if (c.enc) return tryDecryptChaptersWith(n, window.__alradadAdminPin || '').then(function () { return n.chapters[idx].content || ''; }).catch(function () { return ''; });
+    return Promise.resolve('');
+  };
   function fetchAll(n) {
     return fetch(base() + '/api/novels/' + n.apiId + '/full', { headers: uh(n) }).then(function (r) { if (!r.ok) throw new Error('x'); return r.json(); }).then(function (d) {
       (d.chapters || []).forEach(function (c, i) { if (n.chapters[i] && !c.locked) { n.chapters[i].content = esc(c.content); n.chapters[i].lazy = false; } });
@@ -14659,9 +14670,14 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
       var ch = n && n.chapters && n.chapters[+m[2]];
       try { if (navigator.vibrate) navigator.vibrate(35); } catch (er) {}
       if (!ch) return say('مش لاقي الفصل ده');
-      if (!ch.content) return say('نص الفصل مقفول/مشفّر. ادخل الأدمن بالـ PIN الأول وجرب تاني');
-      var txt = (ch.title ? ch.title + '\n\n' : '') + toPlain(ch.content);
-      copy(txt).then(function (ok) { say(ok ? 'اتنسخ نص «' + (ch.title || 'الفصل') + '» (' + txt.length.toLocaleString('en') + ' حرف)' : 'المتصفح منع النسخ، جرب تاني'); });
+      function finish(src) {
+        var txt = (ch.title ? ch.title + '\n\n' : '') + toPlain(src);
+        copy(txt).then(function (ok) { say(ok ? 'اتنسخ نص «' + (ch.title || 'الفصل') + '» (' + txt.length.toLocaleString('en') + ' حرف)' : 'المتصفح منع النسخ، جرب تاني'); });
+      }
+      if (ch.content) return finish(ch.content);
+      var noTxt = 'نص الفصل مش متاح دلوقتي — افتحه الأول أو اتأكد من النت';
+      if (typeof window.rpChapterPlain !== 'function') return say(noTxt);
+      window.rpChapterPlain(n, +m[2]).then(function (src) { if (src) finish(src); else say(noTxt); }, function () { say(noTxt); });
     }, 650);
   }
   function move(e) { if (!timer) return; var pt = (e.touches && e.touches[0]) || e; if (Math.abs(pt.clientX - sx) > 12 || Math.abs(pt.clientY - sy) > 12) clear(); }
