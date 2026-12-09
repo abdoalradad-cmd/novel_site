@@ -8628,14 +8628,19 @@ document.addEventListener('click', function (e) {
       persist();
       try {
         var payload = { appVersion: c.appVersion || '', appDownloadUrl: c.appDownloadUrl || '' };
-        fetch(base() + '/api/admin/site', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token() }, body: JSON.stringify(payload) })
+        var _rp = window.__rp || {};
+        var _b = (_rp && typeof _rp.base === 'function') ? _rp.base() : ((_rp && _rp.base) || c.apiUrl || '');
+        _b = String(_b || '').replace(/\/+$/, '');
+        var _tk = (_rp && typeof _rp.token === 'function') ? _rp.token() : '';
+        if (!_b || !_tk) { flash('رابط السيرفر أو تسجيل الدخول مش متظبط — مش هنقدر نحفظ'); return; }
+        fetch(_b + '/api/admin/site', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + _tk }, body: JSON.stringify(payload) })
           .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
           .then(function (x) {
             if (x.ok && x.d && x.d.ok) { window.__rpSrvSite = x.d.site; flash('اتحفظ على السيرفر ✅'); }
             else { flash((x.d && (x.d.error || x.d.message)) || 'مقدرناش نحفظ على السيرفر — اتأكد إنك أدمن'); }
           })
           .catch(function () { flash('اتحفظ محليًا بس — السيرفر مش راد'); });
-      } catch (e) {}
+      } catch (e) { flash('مقدرناش نحفظ على السيرفر'); }
     }, 700);
   }
 
