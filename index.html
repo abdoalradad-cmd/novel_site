@@ -8881,13 +8881,14 @@ document.addEventListener('click', function (e) {
     '#mood-box.on #mood-mute{display:inline-flex}#mood-box.muted #mood-mute{background:#dc2626;color:#fff}';
   var SH = null;
   function injectCss() { if (document.getElementById('rp-sh-css')) return; var st = document.createElement('style'); st.id = 'rp-sh-css'; st.textContent = css; document.head.appendChild(st); }
-  function closeSheet() {
+  function hideSheet() {
     if (!SH) return; var s = SH; SH = null; s.bd.classList.remove('show'); document.removeEventListener('keydown', s.key, true);
     setTimeout(function () { if (s.bd.parentNode) s.bd.parentNode.removeChild(s.bd); }, 260);
   }
+  function closeSheet() { hideSheet(); if (window.__rpOv) window.__rpOv.close('sh'); }
   /* o: {title, items:[{id,ic,t,s,lock}], sel, search, onPick(id), foot(el)} */
   function openSheet(o) {
-    injectCss(); if (SH) closeSheet();
+    injectCss(); if (SH) hideSheet();
     var bd = document.createElement('div'); bd.id = 'rp-sh-bd'; bd.setAttribute('role', 'dialog'); bd.setAttribute('aria-modal', 'true');
     var sh = document.createElement('div'); sh.id = 'rp-sh'; bd.appendChild(sh);
     sh.innerHTML = '<div class="gr"></div><div class="hd"><b></b><button type="button" aria-label="إغلاق">✕</button></div>';
@@ -8910,6 +8911,7 @@ document.addEventListener('click', function (e) {
     var key = function (e) { if (e.key === 'Escape') { e.stopPropagation(); closeSheet(); } };
     document.addEventListener('keydown', key, true);
     document.body.appendChild(bd); SH = { bd: bd, key: key, o: o, refresh: null };
+    if (window.__rpOv) window.__rpOv.push('sh', hideSheet);
     requestAnimationFrame(function () { bd.classList.add('show'); var on = ls.querySelector('.it.on'); if (on && on.scrollIntoView) { try { ls.scrollTop = Math.max(0, on.offsetTop - ls.clientHeight / 2 + on.clientHeight / 2); } catch (e) {} } });
     return SH;
   }
@@ -12039,9 +12041,11 @@ document.addEventListener('click', function (e) {
   }
   function openSheet() {
     var s = sheet(); renderTop(); renderList(); s.classList.add('open'); document.documentElement.style.overflow = 'hidden';
+    if (window.__rpOv) window.__rpOv.push('wp', hideSheet);
     var ta = document.getElementById('rp-wp-ta'); if (ta) setTimeout(function () { try { ta.focus(); } catch (e) {} }, 250);
   }
-  function closeSheet() { var s = document.getElementById('rp-wp-sheet'); if (s) s.classList.remove('open'); document.documentElement.style.overflow = ''; }
+  function hideSheet() { var s = document.getElementById('rp-wp-sheet'); if (s) s.classList.remove('open'); document.documentElement.style.overflow = ''; }
+  function closeSheet() { hideSheet(); if (window.__rpOv) window.__rpOv.close('wp'); }
   function send() {
     var ta = document.getElementById('rp-wp-ta'); if (!ta) return;
     var text = ta.value.trim(); if (!text) return;
@@ -15248,12 +15252,14 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
     css(); buildSheet();
     sheetPara = p; replyTo = 0;
     var ov = $('rp-pc-ov'); ov.classList.add('open'); sheetOpen = true;
+    if (window.__rpOv) window.__rpOv.push('pc', hideSheet);
     renderSheet();
     if (!cur.key || cur.key !== chKey()) { cur = { key: chKey(), counts: (cur && cur.counts) || {}, items: [] }; }
     renderSheet(); fetchPara(sheetPara);
     setTimeout(function () { try { $('rp-pc-ta').focus(); } catch (e) {} }, 250);
   }
-  function closeSheet() { var ov = $('rp-pc-ov'); if (ov) ov.classList.remove('open'); sheetOpen = false; replyTo = 0; }
+  function hideSheet() { var ov = $('rp-pc-ov'); if (ov) ov.classList.remove('open'); sheetOpen = false; replyTo = 0; }
+  function closeSheet() { hideSheet(); if (window.__rpOv) window.__rpOv.close('pc'); }
 
   function renderSheet() {
     if (!sheetOpen) return;
@@ -15402,6 +15408,31 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
 
 </script>
 <script>
+/* RadPad — زر الرجوع في الأندرويد: كل شاشة/شيت بيتفتح فوق الصفحة بيتسجل في history، والرجوع بيقفله بدل ما يخرج من التطبيق */
+(function () {
+  if (window.__rpOv) return;
+  var stack = [];
+  function push(name, hide) {
+    if (!name || typeof hide !== 'function') return;
+    for (var i = 0; i < stack.length; i++) { if (stack[i].name === name) { stack[i].hide = hide; return; } }
+    try { history.pushState({ rpOv: name }, ''); } catch (e) {}
+    stack.push({ name: name, hide: hide });
+  }
+  function close(name) {
+    var i = -1;
+    for (var k = stack.length - 1; k >= 0; k--) { if (stack[k].name === name) { i = k; break; } }
+    if (i < 0) return false;
+    var top = (i === stack.length - 1);
+    stack.splice(i, 1);
+    if (top && history.state && history.state.rpOv === name) { try { history.back(); } catch (e) {} }
+    return true;
+  }
+  window.__rpOv = { push: push, close: close, stack: stack };
+  window.addEventListener('popstate', function () {
+    var s = stack.pop();
+    if (s && typeof s.hide === 'function') { try { s.hide(); } catch (e) {} }
+  });
+})();
 /* RadPad — صفحة «مميزات التطبيق» (تبويب في «حسابي» يفتح للزائر وللمسجّل) */
 (function () {
   'use strict';
@@ -15615,28 +15646,19 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
     d.querySelectorAll('.rf-card').forEach(function (c) { io.observe(c); });
   }
 
+  function hideFeat() {
+    var d = document.getElementById('rp-feat'); if (!d) return;
+    d.classList.remove('on'); document.documentElement.classList.remove('rp-feat-lock');
+  }
   function open() {
     build();
     var d = document.getElementById('rp-feat');
     d.classList.add('on'); d.scrollTop = 0;
     document.documentElement.classList.add('rp-feat-lock');
-    try { history.pushState({ rpFeat: 1 }, ''); } catch (e) {}
+    if (window.__rpOv) window.__rpOv.push('feat', hideFeat);
   }
-  var closing = false;
-  function close(fromPop) {
-    var d = document.getElementById('rp-feat'); if (!d) return;
-    d.classList.remove('on'); document.documentElement.classList.remove('rp-feat-lock');
-    if (!fromPop && !closing && history.state && history.state.rpFeat) {
-      closing = true;
-      try { history.back(); } catch (e) { closing = false; }
-      setTimeout(function () { closing = false; }, 120);
-    }
-  }
+  function close() { hideFeat(); if (window.__rpOv) window.__rpOv.close('feat'); }
   window.rpOpenFeatures = open;
-  window.addEventListener('popstate', function () {
-    var d = document.getElementById('rp-feat');
-    if (d && d.classList.contains('on')) close(1);
-  });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
   /* أزرار الدخول: زر في قائمة «حسابي» + زر في شاشة الدخول للزائر */
