@@ -752,7 +752,7 @@ html.rp-boot #view-home>*:nth-child(2){animation-delay:.06s}html.rp-boot #view-h
                 <!-- App download button (replaces the account icon; link comes from the admin setting) -->
                 <button id="rp-dl-btn" type="button" onclick="rpOpenAppDownload()" title="تحميل تطبيق RadPad" aria-label="تحميل التطبيق"
                     class="theme-bg-primary text-white font-extrabold rounded-xl h-10 px-2 text-[11px] shadow-md hover:opacity-95 transition-all flex items-center justify-center gap-1 shrink-0 whitespace-nowrap" style="min-width:5.6rem">
-                    <i class="fa-solid fa-download" style="font-size:12px"></i><span class="rp-dl-long">تحميل التطبيق</span><span class="rp-dl-short">تحميل</span>
+                    <i class="fa-solid fa-download" style="font-size:12px"></i><span class="rp-dl-long">تحميل التطبيق</span><span class="rp-dl-short">تحميل</span><span id="rp-dl-ver" style="font-weight:800;opacity:.92;white-space:nowrap"></span>
                 </button>
 
                 <!-- Notifications Bell -->
@@ -14986,8 +14986,23 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
     if (!s || !c) return false;
     if (s.appDownloadUrl) c.appDownloadUrl = s.appDownloadUrl;
     if (s.appVersion) c.appVersion = s.appVersion;
+    paintVer();
     return true;
   }
+  function ver() {
+    try { var s = window.__rpSrvSite; if (s && s.appVersion) return String(s.appVersion); } catch (e) {}
+    try { var c = sc(); return (c && c.appVersion) ? String(c.appVersion) : ''; } catch (e) { return ''; }
+  }
+  window.rpAppVer = ver;
+  function paintVer() {
+    try {
+      var el = document.getElementById('rp-dl-ver');
+      if (!el) return;
+      var v = ver();
+      el.textContent = v ? (' · ' + v) : '';
+    } catch (e) {}
+  }
+  window.rpPaintAppVer = paintVer;
   window.rpAppUrl = function () {
     try { var s = window.__rpSrvSite; if (s && s.appDownloadUrl) return s.appDownloadUrl; } catch (e) {}
     try { var c = sc(); return (c && c.appDownloadUrl) || ''; } catch (e) { return ''; }
@@ -15004,8 +15019,8 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
       }).catch(function () { if (n < 4) setTimeout(function () { load(n + 1); }, 800); });
     } catch (e) {}
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load); else load();
-  var iv = setInterval(function () { if (merge()) clearInterval(iv); }, 300);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { paintVer(); load(); }); else { paintVer(); load(); }
+  var iv = setInterval(function () { paintVer(); if (merge()) clearInterval(iv); }, 300);
   setTimeout(function () { clearInterval(iv); }, 20000);
 })();
 </script>
