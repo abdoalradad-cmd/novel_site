@@ -15101,14 +15101,12 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
     st.textContent = [
       '#reader-chapter-body p[data-rp-p]{position:relative}',
       /* عداد الفقرة زي واتباد: فقاعة صغيرة في الهامش على حافة الفقرة، من غير أي صف أو مسافة زيادة */
-      '.rp-pcw{position:absolute;inset-inline-end:0;bottom:-1.15em;display:inline-flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;padding:0;margin:0;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent;line-height:1}',
-      '.rp-pcw i{font-size:.58rem;color:#065f46;opacity:.6;display:block}',
-      '.rp-pcw b{min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:rgba(6,95,70,.10);color:#065f46;',
-      'font:900 .62rem/19px Cairo,system-ui,sans-serif;display:block;text-align:center}',
-      '.rp-pcw:active b{transform:scale(.9)}',
-      'html.dark .rp-pcw i{color:#6ee7b7}',
-      'html.dark .rp-pcw b{background:rgba(16,185,129,.18);color:#6ee7b7}',
-      '@media (max-width:420px){.rp-pcw{bottom:-1.05em}.rp-pcw b{min-width:18px;height:18px;line-height:18px}}',
+      '.rp-pcw{position:absolute;inset-inline-end:-7px;bottom:1px;border:0;background:none;padding:0;margin:0;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent;line-height:1}',
+      '.rp-pcw b{min-width:23px;height:23px;padding:0 6px;border-radius:7px;background:#33383b;color:#fff;',
+      'font:800 .7rem/23px Cairo,system-ui,sans-serif;display:block;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.22)}',
+      '.rp-pcw:active b{transform:scale(.92)}',
+      'html.dark .rp-pcw b{background:#e7e9ea;color:#171a1c;box-shadow:0 1px 3px rgba(0,0,0,.5)}',
+      '@media (max-width:430px){.rp-pcw{inset-inline-end:-4px}.rp-pcw b{min-width:21px;height:21px;line-height:21px;font-size:.66rem}}',
       '.rp-pc-hint{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 22px;padding:11px 14px;border-radius:16px;',
       'background:rgba(6,95,70,.08);border:1px dashed rgba(6,95,70,.28);font:700 .8rem/1.7 Cairo,system-ui,sans-serif;color:#065f46}',
       '.rp-pc-hint button{border:0;border-radius:999px;padding:5px 14px;font:800 .74rem Cairo,sans-serif;background:#065f46;color:#fff;cursor:pointer;flex:none}',
@@ -15194,7 +15192,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
       var el = document.createElement('button');
       el.type = 'button'; el.className = 'rp-pcw'; el.setAttribute('data-p', String(i));
       el.setAttribute('aria-label', 'تعليقات وتفاعلات الفقرة');
-      el.innerHTML = '<i class="fa-regular fa-comment-dots"></i><b>' + n + '</b>';
+      el.innerHTML = '<b>' + n + '</b>';
       el.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openSheet(i); });
       p.appendChild(el);
     });
