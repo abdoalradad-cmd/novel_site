@@ -24,14 +24,21 @@
       var h = document.getElementById('rp-rows'); if (!h) return;
       if (!h.querySelector('.rp-skel')) return;
       h.innerHTML = '';
-      try { if (window.__rpSchedule) window.__rpSchedule(); } catch (e) {}
-      try { if (window.rpDataRetryNow) window.rpDataRetryNow(); } catch (e) {}
-      setTimeout(function () {
-        try {
-          var g = document.getElementById('rp-rows'); if (!g) return;
-          if (g.querySelector('.rp-skel') || !g.children.length) { try { if (window.rpDataErrUI) window.rpDataErrUI(); } catch (e) {} }
-        } catch (e) {}
-      }, 2500);
+      var tries = 0;
+      function kick() {
+        tries++;
+        try { if (window.__rpSchedule) window.__rpSchedule(); } catch (e) {}
+        try { if (window.rpDataRetryNow) window.rpDataRetryNow(); } catch (e) {}
+        setTimeout(function () {
+          try {
+            var g = document.getElementById('rp-rows'); if (!g) return;
+            if (g.querySelector('.rp-bk') || g.querySelector('img')) return; /* الكروت رجعت */
+            if (tries < 3) { kick(); return; }
+            if (g.querySelector('.rp-skel') || !g.children.length) { try { if (window.rpDataErrUI) window.rpDataErrUI(); } catch (e) {} }
+          } catch (e) {}
+        }, 1800);
+      }
+      kick();
     } catch (e) {}
   }
   function hero() {
@@ -9284,7 +9291,7 @@ document.addEventListener('click', function (e) {
         + '<button type="button" onclick="rpDataRetryNow()" style="padding:10px 22px;border:0;border-radius:12px;background:#065f46;color:#fff;font-weight:800;font-family:Cairo,sans-serif;cursor:pointer">إعادة المحاولة</button></div>';
     } catch (e) {}
   };
-  window.rpDataRetryNow = function () { nvTries = 0; window.__rpDataFailed = 0; try { loadUserNovels(); } catch (e) {} };
+  window.rpDataRetryNow = function () { nvTries = 0; window.__rpDataFailed = 1; try { loadUserNovels(); } catch (e) {} };
   function rpDataRetry() {
     nvTries++;
     window.__rpDataFailed = 1;
