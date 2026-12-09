@@ -10566,7 +10566,8 @@ document.addEventListener('click', function (e) {
     h += '<div class="rp-row" style="margin-top:8px;flex-wrap:wrap"><button type="button" class="rp-btn sm" data-act="ttsrun" data-p="' + prov + '">' + ic('play') + ' شغّل دفعة</button>' + (q.failed || (P.pausedUntil && P.pausedUntil > Date.now()) ? '<button type="button" class="rp-btn sm sec" data-act="ttsretry" data-p="' + prov + '">' + ic('rotate') + ' إعادة المحاولة</button>' : '') + '</div></div>';
     return h;
   }
-  var PV = [['gemini', 'جوجل 1', '🟩', '#bbf7d0'], ['gemini2', 'جوجل 2', '🟨', '#fde68a'], ['gemini3', 'جوجل 3', '🟧', '#fed7aa'], ['gemini4', 'جوجل 4', '🟥', '#fecaca'], ['gemini5', 'جوجل 5', '🟪', '#e9d5ff'], ['gemini6', 'جوجل 6', '🟫', '#e7d5c3'], ['rd1', 'الرداد 1', '🎙️', '#bbf7d0'], ['rd2', 'الرداد 2', '🎙️', '#fde68a'], ['rd3', 'الرداد 3', '🎙️', '#fed7aa'], ['rd4', 'الرداد 4', '🎙️', '#fecaca'], ['rd5', 'الرداد 5', '🎙️', '#e9d5ff'], ['rd6', 'الرداد 6', '🎙️', '#e7d5c3']];
+  /* جيميناي مش موجود في القايمة بقرار صاحب الموقع — المفاتيح متخزنة على السيرفر ومش بتتمسح */
+  var PV = [['rd1', 'الرداد 1', '🎙️', '#bbf7d0'], ['rd2', 'الرداد 2', '🎙️', '#fde68a'], ['rd3', 'الرداد 3', '🎙️', '#fed7aa'], ['rd4', 'الرداد 4', '🎙️', '#fecaca'], ['rd5', 'الرداد 5', '🎙️', '#e9d5ff'], ['rd6', 'الرداد 6', '🎙️', '#e7d5c3']];
   function pvInfo(id) { for (var i = 0; i < PV.length; i++) if (PV[i][0] === id) return PV[i]; return PV[0]; }
   function gcf(c, prov) { return prov === 'gemini' ? (c || {}) : ((c || {})[(String(prov).charAt(0) === 'r' ? 'r' + String(prov).slice(2) : 'g' + String(prov).slice(6))] || {}); }
   function ttsInp(id, lbl, val, ph, ltr) { return '<label class="rp-lbl">' + lbl + '</label><input id="' + id + '" class="rp-in"' + (ltr ? ' dir="ltr"' : '') + ' value="' + esc(val == null ? '' : val) + '" placeholder="' + (ph || '') + '">'; }
@@ -10882,7 +10883,7 @@ document.addEventListener('click', function (e) {
     h += '<div class="rp-row" style="margin-top:12px;flex-wrap:wrap"><button type="button" class="rp-btn sm" data-act="ttsrebal">' + ic('shuffle') + ' وزّع دلوقتي على الحسابات الفاضية</button><button type="button" class="rp-btn sm gold" data-act="ttssync">' + ic('cloud-arrow-up') + ' ابعت الروايات والفصول الجديدة للطابور</button></div><div class="rp-sub" id="rp-tt-sync" style="margin-top:6px">' + esc(TT.sync || '') + '</div>';
     var provOpts = PV.map(function (p) { return [p[0], p[2] + ' ' + p[1]]; });
     h += '<h3 style="margin-top:16px">⚙️ الإعدادات العامة</h3>' +
-      ttsSel('rp-tt-dp', 'الحساب الافتراضي للروايات الجديدة', provOpts, c.defProv || 'gemini') +
+      ttsSel('rp-tt-dp', 'الحساب الافتراضي للروايات الجديدة', provOpts, c.defProv || 'rd1') +
       ttsSel('rp-tt-eng', 'نمط التحويل (خط الرداد)', [['mega', '🚀 دمج فائق (Mega-Batch): كل 7 مشاهد في طلب واحد — يوفر حوالي 90% من الطلبات (الافتراضي)'], ['single', '🎯 طلب لكل جملة بصوت شخصيتها — دقة أعلى واستهلاك طلبات أكبر'], ['old', '🗂️ الطريقة القديمة الاقتصادية (من غير تحليل الشخصيات)']], c.radad === false ? 'old' : (c.engine === 'single' ? 'single' : 'mega')) +
       ttsSel('rp-tt-rb', 'توزيع تلقائي على الحسابات الفاضية', [['1', 'شغّال: أي حساب طابوره خلص بياخد 1–2 رواية لسه ما اتبدأتش من طوابير الحسابات التانية'], ['0', 'مقفول: كل رواية تفضل في حسابها']], c.rebalance !== false ? '1' : '0') +
       ttsSel('rp-tt-open', 'مين يقدر يسمع الروايات الصوتية', [['0', 'مشتركو Premium بس'], ['1', 'كل اللي مسجّلين دخول']], c.listenAll ? '1' : '0') +
@@ -11309,7 +11310,7 @@ document.addEventListener('click', function (e) {
     else if (a === 'ttmissload') { loadMissing(true); }
     else if (a === 'ttmisscopy') { try { navigator.clipboard.writeText(ttsMissingText()).then(function () { flash('اتنسخت ✅'); }).catch(function () { flash('مقدرتش أنسخ'); }); } catch (e) { flash('مقدرتش أنسخ'); } }
     else if (a === 'ttssync') ttsSync();
-    else if (a === 'ttsrun') { var pv = b.getAttribute('data-p') || 'gemini', so2 = $('rp-tt-sync'); if (so2) so2.textContent = 'جاري التحويل… (ممكن ياخد نص دقيقة)'; api('/api/admin/tts/run', { method: 'POST', body: { prov: pv } }).then(function (d) { TT.st = d; TT.sync = d.step && d.step.idle ? ({ daily_limit: 'وصلت للحد اليومي ✋ هيكمّل بكرة.', paused: 'واقف مؤقتًا بسبب رفض المزوّد.', empty: 'مفيش حاجة في الطابور ده.', not_configured: 'المفتاح أو R2 ناقص.' }[d.step.idle] || '') : 'اتحوّل ' + ((d.step || {}).made || 0) + ' جزء.'; render(); }).catch(function (x) { if (so2) so2.textContent = x.message; }); }
+    else if (a === 'ttsrun') { var pv = b.getAttribute('data-p') || 'rd1', so2 = $('rp-tt-sync'); if (so2) so2.textContent = 'جاري التحويل… (ممكن ياخد نص دقيقة)'; api('/api/admin/tts/run', { method: 'POST', body: { prov: pv } }).then(function (d) { TT.st = d; TT.sync = d.step && d.step.idle ? ({ daily_limit: 'وصلت للحد اليومي ✋ هيكمّل بكرة.', paused: 'واقف مؤقتًا بسبب رفض المزوّد.', empty: 'مفيش حاجة في الطابور ده.', not_configured: 'المفتاح أو R2 ناقص.' }[d.step.idle] || '') : 'اتحوّل ' + ((d.step || {}).made || 0) + ' جزء.'; render(); }).catch(function (x) { if (so2) so2.textContent = x.message; }); }
     else if (a === 'ttsrebal') api('/api/admin/tts/rebalance', { method: 'POST', body: {} }).then(function (d) { TT.st = d; TT.sync = (d.moved && d.moved.length) ? 'اتنقل ' + d.moved.length + ' رواية للحسابات الفاضية' : 'مفيش حساب فاضي أو مفيش روايات تتنقل دلوقتي'; flash('تمام'); render(); }).catch(function (e) { flash(e.message || 'حصل خطأ'); });
     else if (a === 'ttschs') { var cn = b.getAttribute('data-n'); TT.chOpen[cn] = !TT.chOpen[cn]; if (TT.chOpen[cn]) { delete TT.chs[cn]; chLoad(cn); } render(); }
     else if (a === 'vckadd') { vcRead(); var kt = ($('vc-keys') || {}).value || ''; if (!kt.trim()) { VC.kmsg = 'الصق مفتاح الأول'; render(); return; } api('/api/admin/vc/keys', { method: 'POST', body: { keys: kt } }).then(function (d) { VC.keys = d.keys || []; VC.kmsg = 'اتضاف ' + (d.added || 0) + ' مفتاح ✅'; render(); }).catch(function (x) { VC.kmsg = x.message; render(); }); }
@@ -11375,8 +11376,8 @@ document.addEventListener('click', function (e) {
       var mvn, mvp; if (a === 'ttsmove') { mvn = b.getAttribute('data-n'); var se = $('rp-mv-' + mvn); mvp = se ? se.value : ''; } else { mvp = b.getAttribute('data-p'); var sa = $('rp-as-' + mvp); mvn = sa ? sa.value : ''; }
       if (mvn && mvp && confirm('تنقل الرواية دي لـ ' + pvInfo(mvp)[1] + '؟ الصوت الجاهز لها هيتمسح وتتحوّل من الأول.')) api('/api/admin/tts/provider', { method: 'POST', body: { nid: mvn, prov: mvp } }).then(function (d) { TT.st = d; TT.tab = mvp; render(); flash('اتنقلت ✅'); }).catch(function (x) { flash(x.message); });
     }
-    else if (a === 'ttsvoices') { api('/api/admin/tts/voices?prov=' + (b.getAttribute('data-p') || 'gemini')).then(function (d) { TT.voices = d.voices || []; TT.vprov = b.getAttribute('data-p') || 'gemini'; TT.raw = d.raw || ''; render(); }).catch(function (x) { TT.voices = []; TT.raw = x.message; render(); }); }
-    else if (a === 'ttstest') ttsTest(b.getAttribute('data-p') || 'gemini');
+    else if (a === 'ttsvoices') { api('/api/admin/tts/voices?prov=' + (b.getAttribute('data-p') || 'rd1')).then(function (d) { TT.voices = d.voices || []; TT.vprov = b.getAttribute('data-p') || 'rd1'; TT.raw = d.raw || ''; render(); }).catch(function (x) { TT.voices = []; TT.raw = x.message; render(); }); }
+    else if (a === 'ttstest') ttsTest(b.getAttribute('data-p') || 'rd1');
     else if (a === 'ctsend') {
       var ans = [], qn = (CT.d && CT.d.questions || []).length; for (var qi = 0; qi < qn; qi++) { var te = $('rp-ct-a' + qi); ans.push(te ? te.value.trim() : (CT.draft[qi] || '')); CT.draft[qi] = ans[qi]; }
       if (ans.some(function (x) { return !x; })) { CT.msg = 'جاوب على كل الأسئلة الأول'; var m0 = $('rp-ct-msg'); if (m0) m0.textContent = CT.msg; return; }
