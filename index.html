@@ -237,8 +237,8 @@ header .rp-dl-long{display:inline!important}
 header #rp-dl-btn span{white-space:nowrap}
 @media (max-width:1024px){header #rp-dl-btn{min-width:0!important;height:36px!important;padding:0 9px!important;font-size:10.5px!important}}
 @media (max-width:430px){header #rp-dl-btn{font-size:10px!important;padding:0 7px!important;height:34px!important}header #rp-dl-btn i{font-size:11px!important}}
-/* 2) الشريط السفلي يختفي في صفحة القراءة وإضافة رواية */
-html.rp-nobar #app-tabbar,html.rp-nobar #rp-wp-bar{display:none!important}
+/* 2) شريط التبويب السفلي بس هو اللي يختفي في صفحة القراءة وإضافة رواية — شريط التقييم/التعليق/المشاركة (#rp-wp-bar) لازم يفضل ظاهر في آخر الفصل */
+html.rp-nobar #app-tabbar{display:none!important}
 /* 3) الرسايل والتنبيهات فوق الشريط السفلي */
 html #toast#toast{z-index:100000!important;bottom:calc(116px + env(safe-area-inset-bottom,0px))!important}
 </style>
@@ -8431,7 +8431,12 @@ document.addEventListener('click', function (e) {
   function loadBc() {
     var b = String(cfg().apiUrl || '').replace(/\/+$/, ''); if (!b) return;
     fetch(b + '/api/bcast').then(function (r) { return r.json(); }).then(function (d) {
+      var __prevBc = (window.__rpBc || []).map(function (x) { return x.id; });
       window.__rpBc = (d.items || []).map(function (e) { return { id: e.id, ts: e.ts, title: e.title, text: e.text + (e.url && String(e.text).indexOf(e.url) < 0 ? '\n' + e.url : '') }; });
+      try {
+        var __freshBc = __prevBc.length && window.__rpBc.some(function (x) { return __prevBc.indexOf(x.id) < 0; });
+        if (__freshBc && window.rpNotifyPoke) window.rpNotifyPoke();
+      } catch (e) {}
       paintBell(); if (window.__rpNotifIsOpen && window.__rpNotifIsOpen()) render([]);
     }).catch(function () {});
   }
@@ -9318,21 +9323,64 @@ document.addEventListener('click', function (e) {
       try { if (window.__rpSchedule) window.__rpSchedule(); } catch (e) {}
     }).catch(function () { freshBusy = false; });
   };
-  /* نبضة صغيرة كل 15 ثانية: لو حصل أي نشر جديد، القارئ اللي فاتح التطبيق يشوفه على طول */
-  var lastVer = '';
-  function pollVer() {
-    try { if (document.visibilityState !== 'visible') return; } catch (e) {}
-    fetch(base() + '/api/novels/ver', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (!d || !d.v) return;
-      if (!lastVer) { lastVer = d.v; return; }
-      if (d.v !== lastVer) { lastVer = d.v; try { window.rpFreshNovels(true); } catch (e) {} }
-    }).catch(function () {});
+  /* نبضة كل 15 ثانية — بس وانت فاتح التطبيق على رواية أو فصل، والصفحة ظاهرة قدامك:
+     - التطبيق في الخلفية أو الصفحة مخفية: مفيش أي طلب خالص، والـtimer بيتوقف تمامًا.
+     - وانت في شاشة تانية (حسابي/بحث/إلخ): مفيش طلبات؛ أول ما تفتح رواية أو فصل بنسأل على طول.
+     - أي إشعار بفصل جديد (استلامه أو فتح التطبيق منه أو فتح قائمة الإشعارات) بيعمل تحديث فوري. */
+  var lastVer = '', verTimer = null;
+  function clearVer() { if (verTimer) { clearTimeout(verTimer); verTimer = null; } }
+  function visibleNow() { try { return document.visibilityState === 'visible'; } catch (e) { return true; } }
+  function readingNow() {
+    try {
+      var r = document.getElementById('view-reader');
+      if (r && !r.classList.contains('hidden') && r.getBoundingClientRect().height > 0) return true;
+      var d = document.getElementById('view-novel-details');
+      if (d && !d.classList.contains('hidden') && d.getBoundingClientRect().height > 0) return true;
+    } catch (e) {}
+    return false;
   }
-  setInterval(pollVer, 15000);
+  function activeNow() { return visibleNow() && readingNow(); }
+  function scheduleVer() {
+    clearVer();
+    if (!activeNow()) return;
+    verTimer = setTimeout(pollVer, 15000);
+  }
+  function pollVer() {
+    clearVer();
+    if (!activeNow()) return;
+    fetch(base() + '/api/novels/ver', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (d && d.v) {
+        if (!lastVer) lastVer = d.v;
+        else if (d.v !== lastVer) { lastVer = d.v; try { window.rpFreshNovels(true); } catch (e) {} }
+      }
+      scheduleVer();
+    }).catch(function () { scheduleVer(); });
+  }
+  window.rpVerPoke = function () { lastVer = ''; try { window.rpFreshNovels(true); } catch (e) {} try { pollVer(); } catch (e) {} };
+  window.rpVerSync = function () { if (activeNow()) { if (!verTimer) pollVer(); } else clearVer(); };
   setTimeout(pollVer, 2500);
+  setInterval(function () { try { window.rpVerSync(); } catch (e) {} }, 2000);
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible') { try { window.rpFreshNovels(0); } catch (e) {} try { pollVer(); } catch (e) {} }
+    if (visibleNow()) { try { window.rpFreshNovels(0); } catch (e) {} try { pollVer(); } catch (e) {} }
+    else { clearVer(); }
   });
+  /* خطافات الإشعار: أي إشعار بفصل جديد يخلي التحديث فوري */
+  window.rpNotifyPoke = function () { try { window.rpVerPoke(); } catch (e) {} };
+  try {
+    if ('serviceWorker' in navigator && navigator.serviceWorker.addEventListener) {
+      navigator.serviceWorker.addEventListener('message', function (ev) {
+        var d = ev && ev.data;
+        if (d && (d.type === 'rp-push' || d.type === 'new-chapter' || d.type === 'rp-notify')) { try { window.rpNotifyPoke(); } catch (e) {} }
+      });
+    }
+  } catch (e) {}
+  try {
+    var __rpOpenN = window.rpOpenNotifications;
+    if (typeof __rpOpenN === 'function' && !__rpOpenN.__rpPoke) {
+      window.rpOpenNotifications = function () { try { window.rpNotifyPoke(); } catch (e) {} return __rpOpenN.apply(this, arguments); };
+      window.rpOpenNotifications.__rpPoke = true;
+    }
+  } catch (e) {}
   function rpDataRetry() {
     nvTries++;
     window.__rpDataFailed = 1;
