@@ -9271,18 +9271,22 @@ document.addEventListener('click', function (e) {
   function mergeNovels(data) {
     if (!data || !Array.isArray(data.novels)) return;
     try { if (!isReaderOnlyMode) return; } catch (e) {}
+    if (!data.novels.length) return; /* رد فاضي مش حقيقة: منمسحش بيه القائمة ولا الكاش */
     restoreShadow();
-    stripUserNovels();
+    var base0 = novels.filter(function (n) { return !n.isUser; });
     var pos = new Map(), rm = new Set(), twins = [];
-    novels.forEach(function (n, i) { pos.set(n, i); });
+    base0.forEach(function (n, i) { pos.set(n, i); });
     data.novels.forEach(function (u) {
       var nv = mapNovel(u), st = null;
-      for (var k = 0; k < novels.length; k++) { var c = novels[k]; if (!rm.has(c) && (c.srcUserNovel === u.id || (u.siteId && String(c.id) === String(u.siteId)))) { st = c; break; } }
+      for (var k = 0; k < base0.length; k++) { var c = base0[k]; if (!rm.has(c) && (c.srcUserNovel === u.id || (u.siteId && String(c.id) === String(u.siteId)))) { st = c; break; } }
       if (st) { nv.id = st.id; nv.dupOf = st.id; if (st.views) nv.views = st.views; rm.add(st); SHADOW.push({ i: pos.get(st), n: st }); }
       twins.push(nv);
     });
-    if (rm.size) novels = novels.filter(function (n) { return !rm.has(n); });
-    twins.forEach(function (t) { novels.push(t); });
+    /* القائمة الجديدة بتتبني على جنب وبتتحط مرة واحدة في الآخر: أي خطأ في النص ما بيسيبش الرئيسية فاضية */
+    var next = rm.size ? base0.filter(function (n) { return !rm.has(n); }) : base0;
+    twins.forEach(function (t) { next.push(t); });
+    if (!next.length) return;
+    novels = next;
     try { if (window.__rpSchedule) window.__rpSchedule(); } catch (e) {}
     try { if (typeof renderHeroBanner === 'function') renderHeroBanner(); } catch (e) {}
     try { if (typeof renderNovelsGrid === 'function') renderNovelsGrid(); } catch (e) {}
@@ -9311,10 +9315,11 @@ document.addEventListener('click', function (e) {
       freshBusy = false;
       if (!d || !Array.isArray(d.novels) || !d.novels.length) return;
       var sig = ''; try { sig = JSON.stringify(d); } catch (e) {}
-      if (!sig || sig === lastNvSig) return;
-      lastNvSig = sig;
-      try { localStorage.setItem(CACHE_KEY, sig); } catch (e) {}
+      if (!sig) return;
+      if (sig === lastNvSig && novels.length) return;
       mergeNovels(d);
+      try { localStorage.setItem(CACHE_KEY, sig); } catch (e) {}
+      lastNvSig = sig;
       /* لو صفحة رواية مفتوحة: نعيد رسمها علشان الفصل الجديد يظهر على طول */
       try {
         var v = document.getElementById('view-novel-details');
@@ -9430,17 +9435,17 @@ document.addEventListener('click', function (e) {
       return r.json();
     }).then(function (d) {
       if (!d || !Array.isArray(d.novels)) throw new Error('bad payload');
-      if (!d.novels.length) { /* رد فاضي مش طبيعي: منمسحش الرئيسية — نعتبره فشل ونستخدم آخر نسخة محفوظة */
-        var _cc = null; try { _cc = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) {}
-        if (_cc && _cc.novels && _cc.novels.length) throw new Error('empty payload');
-      }
+      if (!d.novels.length) throw new Error('empty payload'); /* قائمة فاضية = فشل، مش حقيقة: منمسحش بيها الرئيسية ولا الكاش */
       done();
       var wasFailed = window.__rpDataFailed ? 1 : 0;
       nvTries = 0; window.__rpDataFailed = 0;
       try { sessionStorage.removeItem('rp_auto_reload_v1'); } catch (e) {}
       var sig = ''; try { sig = JSON.stringify(d); } catch (e) {}
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
-      if (wasFailed || !(loadedOnce && sig && sig === lastNvSig)) { lastNvSig = sig; mergeNovels(d); }
+      if (wasFailed || !(loadedOnce && sig && sig === lastNvSig) || !novels.length) {
+        mergeNovels(d); /* ندمج الأول، وبعد ما ينجح بس نثبّت البصمة والكاش */
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
+        lastNvSig = sig;
+      }
       if (wasFailed) { /* بعد فشل: نعيد الرسم حتى لو البيانات نفسها */
         try { window.__rpSchedule && window.__rpSchedule(); } catch (e) {}
         try { if (typeof renderHeroBanner === 'function') renderHeroBanner(); } catch (e) {}
@@ -11738,7 +11743,15 @@ document.addEventListener('click', function (e) {
   }
   function renderRows() {
     var host = build(); if (!host) return;
-    var vis = visible(); if (!vis.length) { if (window.__rpDataFailed) { try { window.rpDataErrUI && window.rpDataErrUI(); } catch (e) {} } else { host.innerHTML = ''; } return; }
+    var vis = visible();
+    if (!vis.length) {
+      /* مفيش بيانات في الذاكرة: منمسحش اللي على الشاشة. الشاشة الفاضية كانت بتحصل لما رد /api/novels يوصل فاضي
+         أو لسه ما وصلش، فالكروت المرسومة تتمسح وما ترجعش غير لما التطبيق يتقفل ويتفتح. */
+      if (window.__rpDataFailed) { try { window.rpDataErrUI && window.rpDataErrUI(); } catch (e) {} return; }
+      if (window.__rpRowsEmptyOk) { try { host.innerHTML = ''; } catch (e) {} }
+      return;
+    }
+    window.__rpRowsEmptyOk = 0;
     var L = lists(vis), pop = L.pop, most = L.most, recent = L.recent;
     var shown = {}; pop.slice(0, 15).concat(most.slice(0, 15), recent.slice(0, 15)).forEach(function (n) { shown[n.id] = 1; });
     var rest = vis.filter(function (n) { return !shown[n.id]; }).slice(0, 20);
@@ -11960,6 +11973,16 @@ document.addEventListener('click', function (e) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 500); });
   else setTimeout(boot, 500);
   setTimeout(schedule, 2000); setTimeout(schedule, 4500);
+  /* شبكة أمان: لو الرئيسية فضلت من غير كروت بعد التحميل، نرسم من آخر نسخة محفوظة ونجيب من السيرفر تاني */
+  setTimeout(function () {
+    try {
+      var h = document.getElementById('rp-rows'); if (!h) return;
+      if (h.querySelector('.rp-bk') || h.querySelector('.rp-data-err')) return;
+      try { mergeNovels(JSON.parse(localStorage.getItem(CACHE_KEY) || 'null')); } catch (e) {}
+      try { if (typeof loadUserNovels === 'function') loadUserNovels(); } catch (e) {}
+      try { schedule(); } catch (e) {}
+    } catch (e) {}
+  }, 6000);
   var oReload = window.rpReloadUserNovels;
   if (typeof oReload === 'function') window.rpReloadUserNovels = function () { var r = oReload.apply(this, arguments); setTimeout(schedule, 1500); return r; };
   /* ظهور الكروت تدريجيًا مع السكرول (الصفوف + صفحة كل الروايات + الكتّاب) */
