@@ -9302,11 +9302,16 @@ document.addEventListener('click', function (e) {
     }).then(function (d) {
       if (!d || !Array.isArray(d.novels)) throw new Error('bad payload');
       done();
+      var wasFailed = window.__rpDataFailed ? 1 : 0;
       nvTries = 0; window.__rpDataFailed = 0;
       try { sessionStorage.removeItem('rp_auto_reload_v1'); } catch (e) {}
       var sig = ''; try { sig = JSON.stringify(d); } catch (e) {}
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
-      if (!(loadedOnce && sig && sig === lastNvSig)) { lastNvSig = sig; mergeNovels(d); }
+      if (wasFailed || !(loadedOnce && sig && sig === lastNvSig)) { lastNvSig = sig; mergeNovels(d); }
+      if (wasFailed) { /* بعد فشل: نعيد الرسم حتى لو البيانات نفسها */
+        try { window.__rpSchedule && window.__rpSchedule(); } catch (e) {}
+        try { if (typeof renderHeroBanner === 'function') renderHeroBanner(); } catch (e) {}
+      }
       loadedOnce = true;
     }).catch(function () {
       done();
