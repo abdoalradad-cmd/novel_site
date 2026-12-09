@@ -15099,11 +15099,16 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
     if (old) { try { old.remove(); } catch (e) {} }
     var st = document.createElement('style'); st.id = 'rp-pc-style';
     st.textContent = [
-      '.rp-pcrow{display:flex;justify-content:flex-start;margin:-8px 0 10px}',
-      '.rp-pcb{border:0;cursor:pointer;border-radius:999px;padding:4px 12px;font:800 .74rem Cairo,system-ui,sans-serif;',
-      'background:rgba(6,95,70,.10);color:#065f46;display:inline-flex;align-items:center;gap:5px;-webkit-tap-highlight-color:transparent}',
-      '.rp-pcb:active{transform:scale(.94)}',
-      'html.dark .rp-pcb{background:rgba(16,185,129,.16);color:#6ee7b7}',
+      '#reader-chapter-body p[data-rp-p]{position:relative}',
+      /* عداد الفقرة زي واتباد: فقاعة صغيرة في الهامش على حافة الفقرة، من غير أي صف أو مسافة زيادة */
+      '.rp-pcw{position:absolute;inset-inline-end:0;bottom:-1.15em;display:inline-flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;padding:0;margin:0;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent;line-height:1}',
+      '.rp-pcw i{font-size:.58rem;color:#065f46;opacity:.6;display:block}',
+      '.rp-pcw b{min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:rgba(6,95,70,.10);color:#065f46;',
+      'font:900 .62rem/19px Cairo,system-ui,sans-serif;display:block;text-align:center}',
+      '.rp-pcw:active b{transform:scale(.9)}',
+      'html.dark .rp-pcw i{color:#6ee7b7}',
+      'html.dark .rp-pcw b{background:rgba(16,185,129,.18);color:#6ee7b7}',
+      '@media (max-width:420px){.rp-pcw{bottom:-1.05em}.rp-pcw b{min-width:18px;height:18px;line-height:18px}}',
       '.rp-pc-hint{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 22px;padding:11px 14px;border-radius:16px;',
       'background:rgba(6,95,70,.08);border:1px dashed rgba(6,95,70,.28);font:700 .8rem/1.7 Cairo,system-ui,sans-serif;color:#065f46}',
       '.rp-pc-hint button{border:0;border-radius:999px;padding:5px 14px;font:800 .74rem Cairo,sans-serif;background:#065f46;color:#fff;cursor:pointer;flex:none}',
@@ -15179,22 +15184,19 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   /* ---------- الشارات تحت الفقرات ---------- */
   function paint() {
     var ps = paras(); if (!ps.length) return;
-    var g = group(cur.items);
+    var c = (cur && cur.counts) || {};
     ps.forEach(function (p, i) {
       p.setAttribute('data-rp-p', String(i));
-      var nx = p.nextElementSibling, hasRow = !!(nx && nx.classList && nx.classList.contains('rp-pcrow'));
-      var cc = (g[i] && g[i].c.length) || 0, ee = 0;
-      if (g[i]) Object.keys(g[i].e).forEach(function (k) { ee += g[i].e[k]; });
-      if (!cc && !ee) { if (hasRow) nx.remove(); return; }
-      if (!hasRow) { nx = document.createElement('div'); nx.className = 'rp-pcrow'; p.parentNode.insertBefore(nx, p.nextSibling); }
-      var lbl = cc ? ('💬 ' + cc) : '';
-      if (ee) {
-        var top = '', n = 0;
-        EMO.forEach(function (e) { if (g[i].e[e[0]] > n) { n = g[i].e[e[0]]; top = e[1]; } });
-        lbl += (lbl ? ' · ' : '') + (top || '👍') + ' ' + ee;
-      }
-      if (!cc) lbl = '💬 ' + (ee ? '' : '') + lbl;
-      nx.innerHTML = '<button type="button" class="rp-pcb" data-p="' + i + '">' + lbl + '</button>';
+      var old = p.querySelector('.rp-pcw');
+      var n = +c[i] || 0;
+      if (!n) { if (old) old.remove(); return; }
+      if (old) { var b = old.querySelector('b'); if (b && b.textContent !== String(n)) b.textContent = String(n); return; }
+      var el = document.createElement('button');
+      el.type = 'button'; el.className = 'rp-pcw'; el.setAttribute('data-p', String(i));
+      el.setAttribute('aria-label', 'تعليقات وتفاعلات الفقرة');
+      el.innerHTML = '<i class="fa-regular fa-comment-dots"></i><b>' + n + '</b>';
+      el.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openSheet(i); });
+      p.appendChild(el);
     });
   }
 
@@ -15229,7 +15231,8 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
     sheetPara = p; replyTo = 0;
     var ov = $('rp-pc-ov'); ov.classList.add('open'); sheetOpen = true;
     renderSheet();
-    if (!cur.key || cur.key !== chKey()) fetchList(); else renderSheet();
+    if (!cur.key || cur.key !== chKey()) { cur = { key: chKey(), counts: (cur && cur.counts) || {}, items: [] }; }
+    renderSheet(); fetchPara(sheetPara);
     setTimeout(function () { try { $('rp-pc-ta').focus(); } catch (e) {} }, 250);
   }
   function closeSheet() { var ov = $('rp-pc-ov'); if (ov) ov.classList.remove('open'); sheetOpen = false; replyTo = 0; }
@@ -15280,13 +15283,26 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
     }
   }
 
-  function fetchList() {
+  /* عدّادات كل الفقرات: request واحد صغير لكل فصل (من غير نصوص التعليقات) */
+  function fetchCounts() {
     var k = chKey(); if (!nid() || chIx() < 0) return Promise.resolve();
-    return R.api('/api/pc?nid=' + encodeURIComponent(nid()) + '&ch=' + chIx())
+    return R.api('/api/pc?counts=1&nid=' + encodeURIComponent(nid()) + '&ch=' + chIx())
+      .then(function (d) {
+        var c = (d && d.counts) || {};
+        CACHE[k] = c;
+        if (chKey() === k) { cur = { key: k, counts: c, items: (cur && cur.key === k) ? (cur.items || []) : [] }; paint(); }
+      }).catch(function () {});
+  }
+  /* نص التعليقات بيتحمّل عند الضغط على الفقرة بس: request واحد للفقرة دي */
+  function fetchPara(p) {
+    var k = chKey(); if (!nid() || chIx() < 0) return Promise.resolve();
+    return R.api('/api/pc?nid=' + encodeURIComponent(nid()) + '&ch=' + chIx() + '&para=' + (+p || 0))
       .then(function (d) {
         var items = (d && d.items) || [];
-        CACHE[k] = items;
-        if (chKey() === k) { cur = { key: k, items: items }; paint(); if (sheetOpen) renderSheet(); }
+        if (chKey() !== k) return;
+        var keep = (cur.items || []).filter(function (x) { return +x.para !== +p; });
+        cur.items = keep.concat(items);
+        if (sheetOpen && sheetPara === +p) renderSheet();
       }).catch(function () {});
   }
 
@@ -15297,19 +15313,19 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
     sending = true; var btn = $('rp-pc-send'); if (btn) btn.disabled = true;
     var ps = paras(), p = ps[sheetPara], fp = p ? (p.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) : '';
     R.api('/api/pc', { method: 'POST', body: { nid: nid(), ch: chIx(), para: sheetPara, text: text, replyTo: replyTo || 0, fp: fp } })
-      .then(function () { ta.value = ''; replyTo = 0; var rep = $('rp-pc-rep'); if (rep) { rep.classList.remove('on'); rep.innerHTML = ''; } toast('تعليقك اتنشر ✅'); return fetchList(); })
+      .then(function () { ta.value = ''; replyTo = 0; var rep = $('rp-pc-rep'); if (rep) { rep.classList.remove('on'); rep.innerHTML = ''; } toast('تعليقك اتنشر ✅'); fetchCounts(); return fetchPara(sheetPara); })
       .catch(function (e) { toast((e && e.message) || 'مش عارف ينشر دلوقتي'); })
       .then(function () { sending = false; if (btn) btn.disabled = false; });
   }
   function react(key) {
     if (!logged()) return needLogin();
     R.api('/api/pc/react', { method: 'POST', body: { nid: nid(), ch: chIx(), para: sheetPara, emoji: key } })
-      .then(function () { return fetchList(); }).catch(function (e) { toast((e && e.message) || 'حصل خطأ'); });
+      .then(function () { fetchCounts(); return fetchPara(sheetPara); }).catch(function (e) { toast((e && e.message) || 'حصل خطأ'); });
   }
   function del(id) {
     if (!confirm('تحذف التعليق؟')) return;
     R.api('/api/pc/del', { method: 'POST', body: { id: id } })
-      .then(function () { toast('اتحذف'); return fetchList(); }).catch(function (e) { toast((e && e.message) || 'حصل خطأ'); });
+      .then(function () { toast('اتحذف'); fetchCounts(); return fetchPara(sheetPara); }).catch(function (e) { toast((e && e.message) || 'حصل خطأ'); });
   }
 
   /* ---------- رصد اللمس/الضغط على الفقرة ---------- */
@@ -15342,7 +15358,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
     var b = bodyEl(); if (!b) return;
     if (!paras().length) return;
     css(); paint(); hint();
-    if (cur.key !== chKey()) { cur = { key: chKey(), items: CACHE[chKey()] || [] }; fetchList(); }
+    if (cur.key !== chKey()) { cur = { key: chKey(), counts: CACHE[chKey()] || {}, items: [] }; fetchCounts(); }
   }
   var t = null;
   function watch() {
