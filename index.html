@@ -7466,7 +7466,7 @@ document.addEventListener('click', function (e) {
         function () {
           if (my !== TTS.gen) return;
           NXC.noteFail();
-          TTS.state = 'idle'; TTS.gen++; try { updateUI(); } catch (e) {}
+          TTS.state = 'idle'; TTS.gen++; TTS.loading = false; try { updateUI(); } catch (e) {}
           toast('الصوت لسه بيتجهّز أو حصلت مشكلة مؤقتة، جرّب كمان شوية');
         },
         function () { return my !== TTS.gen || TTS.state !== 'playing'; },
@@ -7619,9 +7619,12 @@ document.addEventListener('click', function (e) {
 
     const startBtn = document.getElementById('tts-start-btn');
     if (startBtn) {
-      const label = TTS.state === 'playing' ? 'إيقاف مؤقت' : (TTS.state === 'paused' ? 'متابعة الاستماع' : 'استمع للفصل');
-      const icon = TTS.state === 'playing' ? 'fa-pause' : (TTS.state === 'paused' ? 'fa-play' : 'fa-headphones');
+      let label = TTS.state === 'playing' ? 'إيقاف مؤقت' : (TTS.state === 'paused' ? 'متابعة الاستماع' : 'استمع للفصل');
+      let icon = TTS.state === 'playing' ? 'fa-pause' : (TTS.state === 'paused' ? 'fa-play' : 'fa-headphones');
+      if (TTS.loading) { label = 'بجهّز الصوت…'; icon = 'fa-spinner fa-spin'; }
       startBtn.innerHTML = `<i class="fa-solid ${icon}"></i><span>${label}</span>`;
+      startBtn.disabled = !!TTS.loading;
+      startBtn.style.opacity = TTS.loading ? '.85' : '';
     }
     document.querySelectorAll('#tts-rates button[data-r]').forEach(b => b.classList.toggle('on', parseFloat(b.dataset.r) === TTS.rate));
     refreshMeta();
@@ -7702,11 +7705,23 @@ document.addEventListener('click', function (e) {
       btn.type = 'button';
       btn.innerHTML = '<i class="fa-solid fa-headphones"></i><span>استمع للفصل</span>';
       btn.onclick = function () {
-        if (TTS.state === 'playing') pauseAudio();
-        else if (TTS.state === 'paused') startFrom(TTS.idx);
-        else begin(0);
+        if (TTS.state === 'playing') { pauseAudio(); return; }
+        if (TTS.state === 'paused') { startFrom(TTS.idx); return; }
+        TTS.loading = true;
+        try { updateUI(); } catch (e) {}
+        try { if (window.NXCloudTTS && window.NXCloudTTS.onStart) window.NXCloudTTS.onStart(function () { TTS.loading = false; try { updateUI(); } catch (e) {} }); } catch (e) {}
+        setTimeout(function () { if (TTS.loading) { TTS.loading = false; try { updateUI(); } catch (e) {} } }, 20000);
+        begin(0);
       };
       title.parentNode.appendChild(btn);
+      /* تسخين الصوت بدري: أول ما الفصل يتفتح، وأول ما الزرار يبان في الشاشة */
+      setTimeout(function () { try { window.NXCloudTTS && window.NXCloudTTS.warm && window.NXCloudTTS.warm(); } catch (e) {} }, 350);
+      try {
+        if (window.IntersectionObserver) {
+          var io2 = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) { try { window.NXCloudTTS && window.NXCloudTTS.warm && window.NXCloudTTS.warm(); } catch (e) {} io2.disconnect(); } }); }, { threshold: 0.2 });
+          io2.observe(btn);
+        }
+      } catch (e) {}
     }
 
     // شريط التحكم: الوقت + ±10 ثواني + السرعة بس
@@ -12899,6 +12914,25 @@ window.NX_CLOUD_TTS_URL = window.NX_CLOUD_TTS_URL || '';
     return tokP;
   }
   function partBlob(id, p, fmt) { return getTok().then(function (k) { return base() + '/api/tts/part/' + id + '/' + p + '?k=' + encodeURIComponent(k) + (fmt === 'mp3' ? '&f=mp3' : ''); }); }
+  /* أول ما الصوت يبدأ فعلاً: نبلّغ الواجهة علشان تشيل حالة «بجهّز الصوت» */
+  var startHook = null;
+  try { audio.addEventListener('playing', function () { try { if (startHook) startHook(); } catch (e) {} }); } catch (e) {}
+  /* تسخين: نجيب التصريح وبيانات الفصل ونبدأ تحميل أول بايتات من الجزء الأول قبل ما المستخدم يدوس تشغيل */
+  var warmed = {};
+  function warm() {
+    try {
+      if (!enabled()) return;
+      var k = curKey(); if (!k || warmed[k]) return;
+      warmed[k] = 1;
+      getTok().catch(function () {});
+      getMan(k).then(function (m) {
+        if (!m || !m.parts || !m.parts.length) return;
+        return partBlob(m.id, 0, m.fmt).then(function (src) {
+          try { fetch(src, { headers: { Range: 'bytes=0-131071' } }).catch(function () {}); } catch (e) {}
+        });
+      }).catch(function () {});
+    } catch (e) {}
+  }
   var SNAP = false; // مزامنة التظليل على وقفات الصوت الحقيقية: بتحتاج تنزيل وتحليل الجزء كله (لاج ونت) فمقفولة، والتظليل بيعتمد على التقدير بالوقت
   var tkr = 0, cur = null;
   function stop() { audio.onended = null; audio.onerror = null; audio.ontimeupdate = null; if (tkr) { clearInterval(tkr); tkr = 0; } try { audio.pause(); } catch (e) {} }
@@ -13069,7 +13103,7 @@ window.NX_CLOUD_TTS_URL = window.NX_CLOUD_TTS_URL || '';
       gateRe = true; try { b.click(); } catch (x) {} gateRe = false; // مفيش نت/خطأ مؤقت: نكمّل زي الأول
     });
   }, true);
-  window.NXCloudTTS = { pos: pos, seekAbs: seekAbs, setRate: setRate, available: available, enabled: enabled, usable: usable, allowed: allowed, upsell: upsell, speak: speak, stop: stop, noteFail: noteFail, resetSession: function () { sessionOff = false; lastUnavail = false; forced = null; }, _opt: opt };
+  window.NXCloudTTS = { pos: pos, seekAbs: seekAbs, setRate: setRate, available: available, enabled: enabled, usable: usable, allowed: allowed, upsell: upsell, speak: speak, stop: stop, noteFail: noteFail, warm: warm, onStart: function (fn) { startHook = fn; }, resetSession: function () { sessionOff = false; lastUnavail = false; forced = null; }, _opt: opt };
 })();
 </script>
 
