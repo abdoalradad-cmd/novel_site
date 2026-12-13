@@ -12928,7 +12928,8 @@ window.NX_CLOUD_TTS_URL = window.NX_CLOUD_TTS_URL || '';
       getMan(k).then(function (m) {
         if (!m || !m.parts || !m.parts.length) return;
         return partBlob(m.id, 0, m.fmt).then(function (src) {
-          try { fetch(src, { headers: { Range: 'bytes=0-131071' } }).catch(function () {}); } catch (e) {}
+          /* نحمّل أول جزء في عنصر الصوت نفسه (من غير تشغيل) علشان المتصفح يبقى جاهز أول ما يدوس */
+          try { if (!audio.src || audio.src !== src) { audio.src = src; audio.preload = 'auto'; try { audio.load(); } catch (e) {} } } catch (e) {}
         });
       }).catch(function () {});
     } catch (e) {}
