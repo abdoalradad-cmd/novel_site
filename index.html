@@ -15226,7 +15226,9 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
       var body = document.getElementById('rp-ac-body');
       if (!body) return;
       var list = body.querySelector('.rp-mlist');
-      var existing = body.querySelector('[data-rpq-card]');
+      /* تابة واحدة بس في قايمة حسابي: لو إحنا جوه قسم (مفيش قايمة) نشيل أي كارت اتكرر ونخرج */
+      if (!list) { var stray = body.querySelector('[data-rpq-card]'); if (stray) stray.remove(); return; }
+      var existing = list.querySelector('[data-rpq-card]');
       if (existing) { existing.style.opacity = '1'; existing.style.transform = 'none'; return; }
       var b = document.createElement('button');
       b.type = 'button';
@@ -15237,7 +15239,6 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
         '<span class="tx"><b>المصحف والأذكار</b><small>المصحف كامل والأذكار، وتحميل للقراءة بدون إنترنت</small></span>' +
         '<i class="fa-solid fa-chevron-left ch"></i>';
       b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openQuran(); });
-      if (!list) { b.style.marginTop = '14px'; body.appendChild(b); return; }
       var anchor = list.querySelector('button[data-t="novels"]');
       var logout = list.querySelector('button[data-act="logout"]');
       if (anchor) list.insertBefore(b, anchor); else if (logout) list.insertBefore(b, logout); else list.appendChild(b);
