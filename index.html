@@ -10211,14 +10211,23 @@ document.addEventListener('click', function (e) {
   function settingsTab() {
     var u = me();
     var cld = cldReady();
+    /* القيم اللي مكتوبة في ملف الموقع (النبذة واللينكات) بتظهر هنا لو الحساب لسه ماحفظش قيم خاصة بيه،
+       علشان تعدّلها من هنا وتحفظها فتظهر للناس في صفحتك */
+    var SC = cfg() || {}, adm = false;
+    try { adm = isAdmin(); } catch (e) {}
+    var own = u.links || {};
+    var bioV = u.bio || (adm ? (SC.authorBio || '') : '');
+    var fbV = own.facebook || (adm ? (SC.facebookUrl || '') : '');
+    var wpV = own.wattpad || (adm ? (SC.wattpadUrl || '') : '');
+    var ytV = own.youtube || (adm ? (SC.youtubeUrl || '') : '');
     return '<div class="rp-card"><h3>' + ic('id-card') + ' البروفايل</h3>' +
       '<div class="rp-row" style="gap:14px;flex-wrap:nowrap;margin:8px 0"><div class="rp-av" style="width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#2f5d4e,#1b3f33)">' + (u.avatar ? '<img loading="lazy" decoding="async" src="' + esc(u.avatar) + '" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" onerror="this.remove()">' : esc((u.name || '?').charAt(0))) + '</div>' +
       '<div style="flex:1">' + (cld ? '<input id="rp-av-file" type="file" accept="image/*" style="display:none"><button type="button" class="rp-btn sm sec" data-act="pickav">' + ic('camera') + ' تغيير الصورة</button><div class="rp-sub" id="rp-av-msg" style="margin:6px 0 0">بتترفع تلقائي واللينك بيتحط لوحده.</div>' : '<div class="rp-sub" style="margin:0">رفع الصور لسه مش متفعّل من الأدمن.</div>') + '</div></div>' +
       '<label class="rp-lbl">الاسم</label><input id="rp-s-name" class="rp-in" value="' + esc(u.name) + '" maxlength="40">' +
-      '<label class="rp-lbl">نبذة عنك (بتظهر في صفحتك)</label><textarea id="rp-s-bio" class="rp-in" rows="3" maxlength="300" placeholder="اكتب سطرين عن نفسك وعن أسلوبك في الكتابة">' + esc(u.bio || '') + '</textarea>' +
-      '<label class="rp-lbl">رابط فيسبوك (اختياري)</label><input id="rp-s-fb" class="rp-in" dir="ltr" placeholder="https://facebook.com/..." value="' + esc((u.links || {}).facebook || '') + '">' +
-      '<label class="rp-lbl">رابط واتباد (اختياري)</label><input id="rp-s-wp" class="rp-in" dir="ltr" placeholder="https://www.wattpad.com/..." value="' + esc((u.links || {}).wattpad || '') + '">' +
-      '<label class="rp-lbl">رابط يوتيوب (اختياري)</label><input id="rp-s-yt" class="rp-in" dir="ltr" placeholder="https://youtube.com/@..." value="' + esc((u.links || {}).youtube || '') + '">' +
+      '<label class="rp-lbl">نبذة عنك (بتظهر في صفحتك)</label><textarea id="rp-s-bio" class="rp-in" rows="3" maxlength="300" placeholder="اكتب سطرين عن نفسك وعن أسلوبك في الكتابة">' + esc(bioV) + '</textarea>' +
+      '<label class="rp-lbl">رابط فيسبوك (اختياري)</label><input id="rp-s-fb" class="rp-in" dir="ltr" placeholder="https://facebook.com/..." value="' + esc(fbV) + '">' +
+      '<label class="rp-lbl">رابط واتباد (اختياري)</label><input id="rp-s-wp" class="rp-in" dir="ltr" placeholder="https://www.wattpad.com/..." value="' + esc(wpV) + '">' +
+      '<label class="rp-lbl">رابط يوتيوب (اختياري)</label><input id="rp-s-yt" class="rp-in" dir="ltr" placeholder="https://youtube.com/@..." value="' + esc(ytV) + '">' +
       '<div class="rp-row" style="margin-top:10px"><button type="button" class="rp-btn sm" data-act="rename">' + ic('floppy-disk') + ' حفظ</button><button type="button" class="rp-btn sm sec" data-act="viewprofile">' + ic('user') + ' شوف صفحتي</button></div></div>' +
       '<div class="rp-card"><h3>' + ic('shield-halved') + ' تغيير الباسورد</h3><label class="rp-lbl">الباسورد الحالي</label>' + field('rp-p-old', 'password', 'lock', '', 'dir="ltr"') + '<label class="rp-lbl">الباسورد الجديد (8 حروف أو أكتر)</label>' + field('rp-p-new', 'password', 'key', '', 'dir="ltr"') + '<div class="rp-err" id="rp-p-err"></div><button type="button" class="rp-btn" data-act="savepass" style="margin-top:6px">حفظ الباسورد</button></div>' +
       devCard() + themeCard() + '<button type="button" class="rp-btn red block" data-act="logout">' + ic('right-from-bracket') + ' تسجيل الخروج</button>';
@@ -10306,7 +10315,7 @@ document.addEventListener('click', function (e) {
   function quotesTab() {
     var Q = window.__rpQuotes, L = Q ? Q.list() : [];
     return '<div class="rp-card"><h3>' + ic('quote-right') + ' اقتباساتي (' + L.length + ')</h3><p class="rp-sub">وأنت بتقرا: ظلّل أي جملة واضغط «اقتباس» علشان تحفظها وتشاركها.</p>' + (L.length ? L.map(function (q) {
-      return '<div class="rp-item" style="border-right:4px solid #e11d48"><div style="white-space:pre-wrap;font-weight:700;line-height:1.9">❝ ' + esc(q.t) + ' ❞</div><div class="rp-sub" style="margin:4px 0">' + esc(q.n || '') + (q.c ? ' · ' + esc(q.c) : '') + '</div><div class="rp-row"><button type="button" class="rp-btn sm sec" data-act="qcopy" data-id="' + esc(q.id) + '">' + ic('copy') + ' نسخ</button><button type="button" class="rp-btn sm" data-act="qshare" data-id="' + esc(q.id) + '">' + ic('share-nodes') + ' مشاركة</button><button type="button" class="rp-btn sm red" data-act="qdel" data-id="' + esc(q.id) + '">' + ic('trash') + '</button></div></div>';
+      return '<div class="rp-item" style="border-right:4px solid #e11d48"><div style="white-space:pre-wrap;font-weight:700;line-height:1.9">❝ ' + esc(q.t) + ' ❞</div><div class="rp-sub" style="margin:4px 0">' + esc(q.n || '') + (q.c ? ' · ' + esc(q.c) : '') + '</div><div class="rp-row"><button type="button" class="rp-btn sm sec" data-act="qcopy" data-id="' + esc(q.id) + '">' + ic('copy') + ' نسخ</button><button type="button" class="rp-btn sm" data-act="qdl" data-id="' + esc(q.id) + '">' + ic('download') + ' حفظ الصورة</button><button type="button" class="rp-btn sm" data-act="qshare" data-id="' + esc(q.id) + '">' + ic('share-nodes') + ' مشاركة</button><button type="button" class="rp-btn sm red" data-act="qdel" data-id="' + esc(q.id) + '">' + ic('trash') + '</button></div></div>';
     }).join('') : '<div class="rp-empty">' + ic('quote-right') + 'لسه ما حفظتش أي اقتباس</div>') + '</div>';
   }
   function loadUsers() { api('/api/admin/users').then(function (d) { S.users = d.users || []; S.usersLoaded = true; if (!S.online) loadOnline(); if (S.view === 'home' && S.tab === 'users') { var l = $('rp-u-list'); if (l) l.innerHTML = usersList(S.users); } }).catch(function (e) { S.err = e.message; }); }
@@ -11545,6 +11554,7 @@ document.addEventListener('click', function (e) {
     }
     else if (a === 'newsdel') { if (confirm('تمسح الخبر؟')) api('/api/admin/news/' + b.getAttribute('data-id') + '/delete', { method: 'POST', body: {} }).then(function () { NWX.list = null; NWX._l = 0; render(); }).catch(function (x) { flash(x.message); }); }
     else if (a === 'qcopy') { var Q = window.__rpQuotes; if (Q) Q.copy(b.getAttribute('data-id')); }
+    else if (a === 'qdl') { var Qd = window.__rpQuotes; if (Qd) Qd.save(b.getAttribute('data-id')); }
     else if (a === 'qshare') { var Q2 = window.__rpQuotes; if (Q2) Q2.share(b.getAttribute('data-id')); }
     else if (a === 'qdel') { var Q3 = window.__rpQuotes; if (Q3 && confirm('تمسح الاقتباس؟')) { Q3.del(b.getAttribute('data-id')); render(); } }
     else if (a === 'reonline') { loadOnline(); flash('بيتحدّث…'); }
@@ -12409,7 +12419,7 @@ function actBox() {
           x.fillText('بقلم ' + (q.a || 'عبدالرحمن الرداد'), W / 2, authorY);
           if (q.c) { x.fillStyle = 'rgba(255,255,255,.62)'; x.font = '600 26px Cairo, system-ui, sans-serif'; x.fillText(q.c, W / 2, chapterY); }
           x.fillStyle = 'rgba(255,255,255,.42)'; x.font = '600 24px Cairo, system-ui, sans-serif';
-          x.fillText('abdoalradad-cmd.github.io/novel_site', W / 2, footerY);
+          x.fillText('https://radpad-app.blogspot.com', W / 2, footerY);
           cv.toBlob(fin, 'image/png');
         } catch (e) { fin(null); }
       };
@@ -12418,16 +12428,46 @@ function actBox() {
       } else draw();
     } catch (e) { fin(null); }
   }
+  function qB64(b) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = no; r.readAsDataURL(b); }); }
+  function qNative() { try { var C = window.Capacitor; if (!(C && C.isPluginAvailable && C.isPluginAvailable('AppNative'))) return null; return (C.Plugins && C.Plugins.AppNative) || (C.registerPlugin && C.registerPlugin('AppNative')); } catch (e) { return null; } }
+  function qSaveName(q) { return 'radpad-quote-' + String((q && q.id) || Date.now()).replace(/[^A-Za-z0-9_-]/g, '') + '.png'; }
+  function qAnchor(b, name) {
+    try {
+      var url = URL.createObjectURL(b), a = document.createElement('a');
+      a.href = url; a.download = name; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { a.remove(); URL.revokeObjectURL(url); } catch (e) {} }, 10000);
+      return true;
+    } catch (e) { return false; }
+  }
+  /* الحفظ في مجلد التنزيلات مباشرة (في التطبيق): نفس مسار حفظ الـ PDF على الموبايل */
+  function qNativeSave(P, b, name) {
+    var id = null, CH = 786432, off = 0;
+    function step() {
+      if (off >= b.size) return P.fileClose({ id: id }).then(function (r) { id = null; return (r && r.uri) || ''; });
+      var sl = b.slice(off, off + CH);
+      return qB64(sl).then(function (d) { return P.fileWrite({ id: id, data: d }); }).then(function () { off += CH; return step(); });
+    }
+    return P.fileOpen({ name: name, mime: 'image/png' }).then(function (o) { id = o.id; return step(); }).catch(function (e) {
+      try { if (id && P.fileAbort) P.fileAbort({ id: id }); } catch (x) {}
+      throw e;
+    });
+  }
   function saveImg(q) {
     cardBlob(q, function (b) {
-      if (!b) { copy(qText(q)); return; }
-      try {
-        var url = URL.createObjectURL(b), a = document.createElement('a');
-        a.href = url; a.download = 'radpad-quote-' + (q.id || Date.now()) + '.png';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 6000);
-        toast('الصورة اتحفظت \uD83D\uDCF7');
-      } catch (e) { copy(qText(q)); }
+      if (!b) { copy(qText(q)); toast('تعذّر تجهيز الصورة — اتنسخ نص الاقتباس'); return; }
+      var name = qSaveName(q), P = qNative();
+      if (P && P.fileOpen && P.fileWrite && P.fileClose) {
+        qNativeSave(P, b, name).then(function () {
+          toast('الصورة اتحفظت في مجلد «التنزيلات» على الموبايل \uD83D\uDCE5');
+        }, function () {
+          if (qAnchor(b, name)) toast('الصورة نزلت في التنزيلات \uD83D\uDCE5');
+          else toast('مش قادر أحفظ الصورة على الجهاز — جرّب «مشاركة»');
+        });
+        return;
+      }
+      if (qAnchor(b, name)) { toast('الصورة نزلت في التنزيلات \uD83D\uDCE5'); return; }
+      toast('مش قادر أحفظ الصورة على الجهاز — جرّب «مشاركة»');
     });
   }
   function share(q) {
@@ -12445,7 +12485,8 @@ function actBox() {
   }
   window.__rpQuotes = {
     list: qGet, del: function (id) { qSet(qGet().filter(function (q) { return q.id !== id; })); },
-    copy: function (id) { var q = qById(id); if (q) copy(qText(q)); }, share: function (id) { var q = qById(id); if (q) share(q); }
+    copy: function (id) { var q = qById(id); if (q) copy(qText(q)); }, share: function (id) { var q = qById(id); if (q) share(q); },
+    save: function (id) { var q = qById(id); if (q) saveImg(q); }
   };
 
   function isAdm() { try { return window.__alradadAdmin === true || (window.__rp && window.__rp.me() && window.__rp.me().role === 'admin'); } catch (e) { return false; } }
@@ -12521,7 +12562,7 @@ function actBox() {
       q = { id: 'q' + Date.now().toString(36), t: t, n: m.n, c: m.c, a: m.a, ts: Date.now() };
       ov.innerHTML = '<div class="rp-qcard"><div class="q">❝ ' + esc(t) + ' ❞</div><div class="m">' + esc(m.n) + (m.c ? ' · ' + esc(m.c) : '') + '</div>' +
         '<div class="rp-qact"><button id="rp-q-pv">⬆ جملة قبل</button><button id="rp-q-nx">جملة بعد ⬇</button><button id="rp-q-sh">تقليل</button></div>' +
-        '<div class="rp-qact"><button class="p" id="rp-q-save">⭐ حفظ</button><button id="rp-q-share">مشاركة</button><button id="rp-q-dl">تحميل الصورة</button><button id="rp-q-copy">نسخ</button><button id="rp-q-x">إغلاق</button></div>' +
+        '<div class="rp-qact"><button class="p" id="rp-q-dl">📥 حفظ الصورة</button><button id="rp-q-save">⭐ حفظ الاقتباس</button><button id="rp-q-share">مشاركة</button><button id="rp-q-copy">نسخ</button><button id="rp-q-x">إغلاق</button></div>' +
         '<div class="m" style="margin-top:8px;font-size:11px">باقي ' + left + ' اقتباس النهارده · الحد الأقصى 5 سطور</div></div>';
       $('rp-q-pv').onclick = function () { if (a > 0 && clip(ss.slice(a - 1, b + 1).join(' ')).length >= 0 && ss.slice(a - 1, b + 1).join(' ').length <= QCH) { a--; draw(); } else toast('وصلت للحد الأقصى (5 سطور)'); };
       $('rp-q-nx').onclick = function () { if (b < ss.length - 1 && ss.slice(a, b + 2).join(' ').length <= QCH) { b++; draw(); } else toast('وصلت للحد الأقصى (5 سطور)'); };
