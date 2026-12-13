@@ -8720,7 +8720,7 @@ document.addEventListener('click', function (e) {
 (function () {
   'use strict';
   if (window.__rpMood) return;
-  var SOUND_BASE = window.__rpSoundBase || 'https://abdoalradad-cmd.github.io/novel_site/sounds/';
+  var SOUND_BASE = window.__rpSoundBase || 'sounds/';
   var MOODS = [
     ['', '🎧', 'بدون أجواء', 'قراءة هادية من غير خلفية'],
     ['rain', '🌧️', 'مطر', 'مطر هادي على الشباك'],
@@ -12799,7 +12799,7 @@ function actBox() {
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   function slideHtml(s, i) {
-    var img = '<img class="full" src="hero/s' + (i + 1) + '.webp" alt="" loading="lazy" onerror="if(!this.dataset.t){this.dataset.t=1;this.src=\'hero/s' + (i + 1) + '.jpg\'}else{this.remove()}">';
+    var img = ''; /* مفيش صور هيرو في المستودع: منطلبش ملفات مش موجودة */
     return '<div class="rp-hc-s" style="--bg:' + s.bg + '">' + LOGO +
       '<div class="rp-hc-txt"><span class="rp-hc-tag"><i class="fa-solid ' + s.tag[0] + '"></i>' + s.tag[1] + '</span><h3>' + s.h + '</h3><p>' + s.p + '</p><div class="rp-hc-chips">' + s.chips.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>' + (s.btn ? '<button class="rp-hc-btn" type="button" onclick="' + s.btn[1] + '">' + s.btn[0] + '</button>' : '') + '</div>' +
       '<div class="rp-hc-art">' + ART[s.art]() + img + '</div></div>';
