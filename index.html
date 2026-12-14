@@ -15328,6 +15328,10 @@ window.addEventListener('load', () => {
   try {
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       var rpHidAt = 0;
+      /* بنرد على السيرفس وركر لو سأل: الصفحة دي شغالة فعلاً (مش مستند بايظ) */
+      navigator.serviceWorker.addEventListener('message', function (ev) {
+        if (ev && ev.data && ev.data.type === 'rp-ping' && ev.ports && ev.ports[0]) { try { ev.ports[0].postMessage({ type: 'rp-pong' }); } catch (e) {} }
+      });
       navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
         try { reg.update(); } catch (e) {}
         setInterval(function () { try { if (!document.hidden) reg.update(); } catch (e) {} }, 1800000);

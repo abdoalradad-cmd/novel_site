@@ -3,7 +3,7 @@
    - التحديث ينزل في الخلفية ويُستخدم من الفتحة التالية (مفيش شاشة فاضية ولا إعادة تحميل).
    - بدون إنترنت: الموقع بيفتح عادي من آخر نسخة محفوظة.
    ضع هذا الملف بجانب index.html في مستودع الموقع (بنفس الاسم sw.js). */
-const CACHE = 'radpad-shell-v6'; // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
+const CACHE = 'radpad-shell-v7'; // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
 const CFG_KEY = '__rp_cfg';
 const NET_TIMEOUT = 7000;
 const BRIDGE = 'android-bridge.js?v=32';
@@ -33,15 +33,25 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     // منمسحش كاش القشرة بين النسخ: التحديث بيعتمد عليه علشان يفتح فورًا
-    const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
-    /* النسخة الجديدة بترطّب المستند المحفوظ علشان الفتحة الجاية تبقى على البناء الجديد */
+    /* استرجاع: بنمسح كل كاش الموقع (مش بس الأسماء المعروفة) علشان أي نسخة بايظة تختفي */
+    try {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    } catch (err) {}
     try {
       const home = scopeUrl('./');
       const res = await fetch('./', { cache: 'reload' });
       if (res && res.ok && home) { const cache = await caches.open(CACHE); await cache.put(home, res.clone()); }
     } catch (err) {}
     await self.clients.claim();
+    /* أي صفحة مفتوحة مستندها مش HTML (نسخة قديمة بايظة) بنعيد تحميلها على المستند النضيف */
+    try {
+      const cls = await self.clients.matchAll({ type: 'window' });
+      for (const c of cls) {
+        const alive = await ping(c);
+        if (!alive) { try { await c.navigate(c.url); } catch (err) {} }
+      }
+    } catch (err) {}
   })());
 });
 
@@ -68,6 +78,41 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(handle(e, req));
 });
 
+/* هل المستند المحفوظ HTML فعلاً؟ (حماية من نسخة اتخزنت غلط) */
+function isHtml(res) {
+  try { return /text\/html/i.test(res.headers.get('content-type') || ''); } catch (e) { return false; }
+}
+function isJs(res) {
+  try { return /(javascript|ecmascript)/i.test(res.headers.get('content-type') || ''); } catch (e) { return false; }
+}
+
+/* فحص سريع لأول بايتات المستند: لازم يبان HTML حقيقي قبل ما نقدّمه */
+async function looksHtml(res) {
+  try {
+    if (!res || !res.body || !res.body.getReader) return isHtml(res);
+    const r = res.clone().body.getReader();
+    const { value } = await r.read();
+    try { r.cancel(); } catch (e) {}
+    const head = new TextDecoder('utf-8').decode((value || new Uint8Array()).slice(0, 4096)).toLowerCase();
+    if (/<!doctype html|<html|<head|<body|id="rp-/.test(head)) return true;
+    return false;
+  } catch (e) { return isHtml(res); }
+}
+
+/* بنسأل الصفحة لو هي شغالة فعلاً؛ اللي مش بترد يبقى مستندها بايظ */
+function ping(client) {
+  return new Promise((resolve) => {
+    let done = false;
+    const ch = new MessageChannel();
+    const t = setTimeout(() => { if (!done) { done = true; resolve(false); } }, 1200);
+    ch.port1.onmessage = (ev) => {
+      if (done) return;
+      if (ev.data && ev.data.type === 'rp-pong') { done = true; clearTimeout(t); resolve(true); }
+    };
+    try { client.postMessage({ type: 'rp-ping' }, [ch.port2]); } catch (err) { done = true; clearTimeout(t); resolve(false); }
+  });
+}
+
 /* القشرة: صفحة الموقع نفسها + سكربت الجسر */
 function isShell(req, url) {
   if (req.mode === 'navigate') return true;
@@ -88,13 +133,21 @@ async function shellResponse(e, req) {
   let cached = null;
   try { cached = await cache.match(req, opts); } catch (err) {}
   if (!cached && home) { try { cached = await cache.match(home, { ignoreSearch: true }); } catch (err) {} }
+  /* المستند لازم يكون HTML والسكربت لازم يكون JS — غير كده منستعملش الكاش */
+  if (cached) {
+    const u = new URL(req.url).pathname;
+    const wantJs = /\/android-bridge\.js$/.test(u);
+    if (wantJs ? !isJs(cached) : !(await looksHtml(cached))) cached = null;
+  }
 
   const isDoc = req.mode === 'navigate' || /(^|\/)index\.html$/.test(new URL(req.url).pathname) || new URL(req.url).pathname.endsWith('/');
   const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then((res) => {
     if (res && res.ok) {
-      cache.put(req, res.clone()).catch(() => {});
-      /* المستند بس هو اللي بيتخزن تحت مفتاح الصفحة — الجسر ليه مفتاحه لوحده */
-      if (home && isDoc) cache.put(home, res.clone()).catch(() => {});
+      /* منخزّنش مستند مش HTML تحت مفتاح الصفحة */
+      if (!isDoc || isHtml(res)) {
+        cache.put(req, res.clone()).catch(() => {});
+        if (home && isDoc) cache.put(home, res.clone()).catch(() => {});
+      }
       if (req.mode === 'navigate') e.waitUntil(rememberCfg(res.clone()));
     }
     return res;
