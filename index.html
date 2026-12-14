@@ -1203,6 +1203,11 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
 </style><style id="rp-noshot-css">@media print{html:not(.rp-adm) body{display:none!important}}html.rp-shield body>*{visibility:hidden!important}html.rp-shield::after{content:"المحتوى محمي 🔒";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b1210;color:#fff;font:700 20px Cairo,sans-serif;z-index:2147483647}html:not(.rp-adm) #chapter-content,html:not(.rp-adm) .chapter-content{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}/* أزرار الهيدر: صندوق واحد متطابق للوضع الليلي وجرس الإشعارات — نفس العرض والارتفاع والزوايا والحشو والمحاذاة */
 header #rp-bell#rp-bell,header #rp-theme-btn#rp-theme-btn{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;padding:0!important;margin:0!important;border-radius:12px!important;box-sizing:border-box!important;align-self:center!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important}
 header #rp-bell>i,header #theme-icon{font-size:18px!important;line-height:18px!important;display:inline-block!important}
+/* جرس الإشعارات أخضر زي زرار الوضع الليلي (كان Tailwind بيلوّنه أصفر في الوضع الليلي) */
+header #rp-bell#rp-bell,header #rp-bell#rp-bell>i{color:#0f6b4a!important}
+html.dark header #rp-bell#rp-bell,html.dark header #rp-bell#rp-bell>i,body.dark header #rp-bell#rp-bell,body.dark header #rp-bell#rp-bell>i{color:#6ee7b7!important}
+html.rp-boot,html.rp-boot body{background:#e6ede8}
+html.dark.rp-boot,html.dark.rp-boot body,body.dark.rp-boot{background:#0b1210}
 header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-webkit-text-stroke:.7px currentColor;paint-order:stroke fill}
 @media (max-width:360px){header #rp-bell#rp-bell,header #rp-theme-btn#rp-theme-btn{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-height:34px!important;flex:0 0 34px!important;border-radius:12px!important}}
 /* R مرسوم: القلم بيلف حوالين الحرف ~2 ثانية، بعدها الحرف بيترسم بحركة إيد (~2.2 ثانية)، ويثبت لحد آخر الدورة */
@@ -1220,7 +1225,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
 </style><style>@keyframes rppdfsp{to{transform:rotate(360deg)}}</style><style>' + fc + '</style>
 </head>
 <body class="bg-parchment text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
-<script>document.documentElement.classList.add("rp-boot");window.__rpBootChk=function(){if(window.__rpRowsOk&&window.__rpHeroOk)requestAnimationFrame(function(){setTimeout(function(){document.documentElement.classList.remove("rp-boot")},60)})};setTimeout(function(){document.documentElement.classList.remove("rp-boot")},1000);</script>
+<script>document.documentElement.classList.add("rp-boot");window.__rpBootChk=function(){if(window.__rpRowsOk&&window.__rpHeroOk)requestAnimationFrame(function(){setTimeout(function(){document.documentElement.classList.remove("rp-boot")},60)})};setTimeout(function(){document.documentElement.classList.remove("rp-boot")},350);</script>
 
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>

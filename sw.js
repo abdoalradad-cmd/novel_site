@@ -3,10 +3,13 @@
    - التحديث ينزل في الخلفية ويُستخدم من الفتحة التالية (مفيش شاشة فاضية ولا إعادة تحميل).
    - بدون إنترنت: الموقع بيفتح عادي من آخر نسخة محفوظة.
    ضع هذا الملف بجانب index.html في مستودع الموقع (بنفس الاسم sw.js). */
-const CACHE = 'radpad-shell-v7'; // RECOVERY-2: purge shell caches only // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
+const CACHE = 'radpad-shell-v8'; // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
 const CFG_KEY = '__rp_cfg';
 const NET_TIMEOUT = 7000;
 const BRIDGE = 'android-bridge.js?v=32';
+const DOC_TIMEOUT = 2500;
+/* كاشات التحميل (فصول/صوت) هي الوحيدة اللي بنحتفظ بيها عند التنضيف */
+const KEEP_RE = /\.(mp3|m4a|aac|ogg|oga|opus|wav|webm)(\?|#|$)|\/(audio|chapters?|downloads?|offline)\//i;
 
 /* ملفات القشرة اللي بتتخزن مع التثبيت علشان أول فتحة بعد التحديث تبقى فورية */
 const SHELL = ['./', './index.html', BRIDGE];
@@ -33,10 +36,20 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     // منمسحش كاش القشرة بين النسخ: التحديث بيعتمد عليه علشان يفتح فورًا
-    /* استرجاع: بنمسح كاشات القشرة بتاعتنا بس (كل إصداراتها) — كاشات التحميل والتقدم بتاعة القارئ مش بنلمسها */
+    /* تنضيف شامل: بنمسح كل كاش الموقع ما عدا كاش التحميل (اللي فيه فصول/صوت محفوظ) */
     try {
       const keys = await caches.keys();
-      await Promise.all(keys.filter((k) => /^radpad-shell/i.test(k)).map((k) => caches.delete(k)));
+      for (const k of keys) {
+        if (k === CACHE) continue;
+        let keep = false;
+        try {
+          const c = await caches.open(k);
+          const reqs = await c.keys();
+          keep = reqs.some((r) => KEEP_RE.test(r.url));
+          if (!keep) console.log('[rp-sw] purge cache:', k, reqs.length);
+        } catch (err) {}
+        if (!keep) { try { await caches.delete(k); } catch (err) {} }
+      }
     } catch (err) {}
     try {
       const home = scopeUrl('./');
@@ -44,12 +57,17 @@ self.addEventListener('activate', (e) => {
       if (res && res.ok && home) { const cache = await caches.open(CACHE); await cache.put(home, res.clone()); }
     } catch (err) {}
     await self.clients.claim();
-    /* أي صفحة مفتوحة مستندها مش HTML (نسخة قديمة بايظة) بنعيد تحميلها على المستند النضيف */
+    /* أي صفحة مفتوحة مستندها مش HTML (نسخة قديمة بايظة) بنعيد تحميلها مرة واحدة بس لكل إصدار */
     try {
-      const cls = await self.clients.matchAll({ type: 'window' });
-      for (const c of cls) {
-        const alive = await ping(c);
-        if (!alive) { try { await c.navigate(c.url); } catch (err) {} }
+      const cache = await caches.open(CACHE);
+      const flag = await cache.match('__rp_healed');
+      if (!flag) {
+        await cache.put('__rp_healed', new Response('1'));
+        const cls = await self.clients.matchAll({ type: 'window' });
+        for (const c of cls) {
+          const alive = await ping(c);
+          if (!alive) { try { await c.navigate(c.url); } catch (err) {} }
+        }
       }
     } catch (err) {}
   })());
@@ -123,52 +141,75 @@ function isShell(req, url) {
   return false;
 }
 
-/* تقديم فوري من الجهاز + تحديث في الخلفية للفتحة اللي بعدها */
+/* المستند: الشبكة الأول (نسخة جديدة) والكاش احتياطي لو الشبكة فشلت أو اتأخرت.
+   الجسر: الكاش الأول لأنه صغير وبرقم إصدار في الرابط. */
 async function shellResponse(e, req) {
   const cache = await caches.open(CACHE);
   const home = scopeUrl('./');
-  /* الجسر بيتطابق بالرابط بالظبط: كده رفع رقم ?v= بيجيب نسخة جديدة بدل المحفوظة */
-  const exact = /\/android-bridge\.js$/.test(new URL(req.url).pathname);
+  const path = new URL(req.url).pathname;
+  const isDoc = req.mode === 'navigate' || /(^|\/)index\.html$/.test(path) || path.endsWith('/');
+  const exact = /\/android-bridge\.js$/.test(path);
   const opts = exact ? {} : { ignoreSearch: true };
-  let cached = null;
-  try { cached = await cache.match(req, opts); } catch (err) {}
-  if (!cached && home) { try { cached = await cache.match(home, { ignoreSearch: true }); } catch (err) {} }
-  /* المستند لازم يكون HTML والسكربت لازم يكون JS — غير كده منستعملش الكاش */
-  if (cached) {
-    const u = new URL(req.url).pathname;
-    const wantJs = /\/android-bridge\.js$/.test(u);
-    if (wantJs ? !isJs(cached) : !(await looksHtml(cached))) cached = null;
-  }
-  /* المستند اللي هيتقدّم لازم يكون HTML بترويسة واضحة — لو الترويسة ناقصة بنعيد بناءها */
-  if (cached && !/\/android-bridge\.js$/.test(new URL(req.url).pathname)) {
-    const ct = (cached.headers.get('content-type') || '').toLowerCase();
-    if (ct.indexOf('text/html') === -1) {
-      try {
-        const body = await cached.clone().text();
-        if (!/<html|<!doctype html|<head|<body|id="rp-/i.test(body.slice(0, 4096))) cached = null;
-        else cached = new Response(body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });
-      } catch (err) { cached = null; }
+
+  if (isDoc) {
+    let net = null;
+    try {
+      net = await withTimeout(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }), DOC_TIMEOUT);
+    } catch (err) { net = null; }
+    if (net && net.ok && isHtml(net)) {
+      try { cache.put(req, net.clone()).catch(() => {}); if (home) cache.put(home, net.clone()).catch(() => {}); } catch (err) {}
+      if (req.mode === 'navigate') { try { e.waitUntil(rememberCfg(net.clone())); } catch (err) {} }
+      return noStore(net, 'text/html; charset=utf-8');
     }
+    /* الشبكة فشلت أو اتأخرت: بنقدّم آخر مستند محفوظ لو سليم */
+    let cached = null;
+    try { cached = await cache.match(req, opts); } catch (err) {}
+    if (!cached && home) { try { cached = await cache.match(home, { ignoreSearch: true }); } catch (err) {} }
+    if (cached) {
+      if (!(await looksHtml(cached))) cached = null;
+      else {
+        const ct = (cached.headers.get('content-type') || '').toLowerCase();
+        if (ct.indexOf('text/html') === -1) {
+          try {
+            const body = await cached.clone().text();
+            cached = /<html|<!doctype html|<head|<body|id="rp-/i.test(body.slice(0, 4096))
+              ? new Response(body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+              : null;
+          } catch (err) { cached = null; }
+        }
+      }
+    }
+    if (cached) return noStore(cached, 'text/html; charset=utf-8');
+    if (net) return noStore(net, 'text/html; charset=utf-8');
+    return offlinePage();
   }
 
-  const isDoc = req.mode === 'navigate' || /(^|\/)index\.html$/.test(new URL(req.url).pathname) || new URL(req.url).pathname.endsWith('/');
+  /* الجسر وباقي ملفات القشرة: كاش أولًا وتحديث في الخلفية */
+  let cached = null;
+  try { cached = await cache.match(req, opts); } catch (err) {}
   const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then((res) => {
-    if (res && res.ok) {
-      /* منخزّنش مستند مش HTML تحت مفتاح الصفحة */
-      if (!isDoc || isHtml(res)) {
-        cache.put(req, res.clone()).catch(() => {});
-        if (home && isDoc) cache.put(home, res.clone()).catch(() => {});
-      }
-      if (req.mode === 'navigate') e.waitUntil(rememberCfg(res.clone()));
-    }
+    if (res && res.ok) { cache.put(req, res.clone()).catch(() => {}); }
     return res;
   });
   e.waitUntil(net.catch(() => {}));
-
-  if (cached) return cached;
-  try { return await net; } catch (err) {
-    return new Response('<!doctype html><meta charset="utf-8"><title>RadPad</title><body style="font-family:system-ui;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><b>تعذّر فتح الموقع. جرّب تاني.</b>', { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  if (cached) {
+    if (exact && !isJs(cached)) cached = null; else return cached;
   }
+  try { return await net; } catch (err) { return offlinePage(); }
+}
+
+/* ترويسات المستند: من غير كاش HTTP في الـ WebView (مفيش نسخة قديمة ترجع من عنده) */
+function noStore(res, ct) {
+  try {
+    const h = new Headers(res.headers);
+    h.set('Cache-Control', 'no-store, max-age=0');
+    h.set('Content-Type', ct || h.get('Content-Type') || 'text/html; charset=utf-8');
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+  } catch (err) { return res; }
+}
+
+function offlinePage() {
+  return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RadPad</title><style>html,body{margin:0;height:100%;background:#e6ede8;color:#065f46;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}@media(prefers-color-scheme:dark){html,body{background:#0b1210;color:#d1fae5}}b{font-size:17px;line-height:1.7}</style><b>تعذّر فتح الموقع دلوقتي.<br>اتأكد من النت وجرّب تاني.</b>', { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
 /* آخر إعدادات تحديث التطبيق (الفيرجن + رابط التحميل) اللي اتقرت من الصفحة الأحدث */
