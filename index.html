@@ -9436,8 +9436,8 @@ document.addEventListener('click', function (e) {
    window.__rpLeftHtml = function (ms) {
      var p = parts(ms);
      if (!p.left) return 'نزل دلوقتي';
-     var full = arN(p.d) + ' يوم ' + ar2(p.h) + ':' + ar2(p.m) + ':' + ar2(p.s);
-     return '<span class="rp-cdm">' + window.__rpLeft(ms) + '</span> <small class="rp-cdf">(' + full + ')</small>';
+     /* سطر فوق: «باقي ٦ أيام» — وتحته أرقام بس DD:HH:MM:SS بأرقام عربية وبتتحرك كل ثانية */
+     return '<span class="rp-cdm">باقي ' + arN(p.d) + ' أيام</span> <small class="rp-cdf">' + ar2(p.d) + ':' + ar2(p.h) + ':' + ar2(p.m) + ':' + ar2(p.s) + '</small>';
    };
   function when(ms) { try { return new Date(ms).toLocaleString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }); } catch (e) { return new Date(ms).toString(); } }
 
@@ -14127,6 +14127,26 @@ window.addEventListener('load', () => {
             updateSyncStatusBadge("متصل ⚡ (المشاهدات والتعليقات)", "emerald");
         }, cloudError('viewsCounts'));
 
+        /* إشارات لحظية من السيرفر: تعليق/تفاعل جديد أو رواية/فصل جديد */
+        try {
+          db.ref('live/comments').on('value', function () {
+            clearTimeout(window.__rpLiveC);
+            window.__rpLiveC = setTimeout(function () {
+              try {
+                var ov = document.getElementById('rp-pc-ov');
+                if (!ov) return;
+                if (window.__rpFetchCounts) window.__rpFetchCounts();
+                var p = window.__rpSheetPara ? window.__rpSheetPara() : -1;
+                if (p >= 0 && window.__rpFetchPara) window.__rpFetchPara(p);
+              } catch (e) {}
+            }, 400);
+          });
+          db.ref('live/novels').on('value', function () {
+            clearTimeout(window.__rpLiveN);
+            window.__rpLiveN = setTimeout(function () { try { if (window.rpFreshNovels) window.rpFreshNovels(); } catch (e) {} }, 700);
+          });
+        } catch (e) {}
+
         window.__fbCommentsData = {}; window.__fbLoadedKeys = {}; window.__fbActiveKey = null;
         window.__fbLoadChapterComments = function (key) {
             return new Promise(function (resolve) {
@@ -15784,6 +15804,11 @@ window.addEventListener('load', () => {
     R.api('/api/pc/del', { method: 'POST', body: { id: id } })
       .then(function () { toast('اتحذف'); fetchCounts(); return fetchPara(sheetPara); }).catch(function (e) { toast((e && e.message) || 'حصل خطأ'); });
   }
+
+  /* بنعرّض دوال الشيت علشان إشارة Firebase اللحظية تناديها من أي مكان */
+  window.__rpFetchCounts = function () { try { return fetchCounts(); } catch (e) {} };
+  window.__rpFetchPara = function (p) { try { return fetchPara(p); } catch (e) {} };
+  window.__rpSheetPara = function () { try { return (typeof sheetPara !== 'undefined') ? sheetPara : -1; } catch (e) { return -1; } };
 
   /* ---------- رصد اللمس/الضغط على الفقرة ---------- */
   var tapStart = null;
