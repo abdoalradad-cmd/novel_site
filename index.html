@@ -13412,16 +13412,16 @@ window.NX_CLOUD_TTS_URL = window.NX_CLOUD_TTS_URL || '';
     for (var i = 0; i < hs.length; i++) {
       var h = hs[i], id = h.getAttribute('data-rp-read'); if (!id) { var m = /requestNovelAccess\('([^']+)'/.exec(h.getAttribute('onclick') || ''); id = m && m[1]; } if (!id) continue;
       var v = READY.novels[id], txt = v ? '🎧 ' + v.d : '', cv = h.classList.contains('rp-bk-t') ? (h.closest('.rp-bk,.rp-li') || document).querySelector('.rp-bk-cv') : null;
-      if (cv) { var cx0 = cv.querySelector('.rp-aud'); if (cx0) cx0.remove(); var mm = (h.closest('.rp-bk,.rp-li') || document).querySelector('.rp-bk-m'); if (!mm) continue; var ex = mm.querySelector('.rp-aud'), tx2 = v ? '🎧 ' + v.d : ''; if (!v) { if (ex) ex.remove(); continue; } if (ex) { if (ex.textContent !== tx2) ex.textContent = tx2; continue; } var o = document.createElement('span'); o.className = 'rp-aud'; o.title = 'صوتية — ' + v.d + ' فصل جاهز'; o.textContent = tx2; mm.appendChild(o); continue; }
+      if (cv) { var cx0 = cv.querySelector('.rp-aud'); if (cx0) cx0.remove(); var mm = (h.closest('.rp-bk,.rp-li') || document).querySelector('.rp-bk-m'); if (!mm) continue; var ex = mm.querySelector('.rp-aud'), tx2 = v ? '🎧 ' + v.d : ''; if (!v) { if (ex && READY.loaded) ex.remove(); continue; } if (ex) { if (ex.textContent !== tx2) ex.textContent = tx2; continue; } var o = document.createElement('span'); o.className = 'rp-aud'; o.title = 'صوتية — ' + v.d + ' فصل جاهز'; o.textContent = tx2; mm.appendChild(o); continue; }
       var nx = h.nextElementSibling;
-      if (nx && nx.classList && nx.classList.contains('rp-aud')) { if (!v) nx.remove(); else if (nx.textContent !== txt) nx.textContent = txt; continue; }
+      if (nx && nx.classList && nx.classList.contains('rp-aud')) { if (!v && READY.loaded) nx.remove(); else if (nx.textContent !== txt) nx.textContent = txt; continue; }
       if (!v) continue;
       var b = document.createElement('div'); b.className = 'rp-aud'; b.textContent = txt + ' فصل'; h.parentNode.insertBefore(b, h.nextSibling);
     }
   }
   function loadReady() {
     if (!base()) return;
-    fetch(base() + '/api/tts/ready').then(function (r) { return r.json(); }).then(function (d) { READY = { hide: !!d.hide, open: !!d.open, novels: d.novels || {} }; window.RP_READY = READY; try { localStorage.setItem('rp_ready_c', JSON.stringify(READY)); } catch (e) {} applyHide(); paintAud(); }).catch(function () {});
+    fetch(base() + '/api/tts/ready').then(function (r) { return r.json(); }).then(function (d) { READY = { hide: !!d.hide, open: !!d.open, novels: d.novels || {}, loaded: true }; window.RP_READY = READY; try { localStorage.setItem('rp_ready_c', JSON.stringify(READY)); } catch (e) {} applyHide(); paintAud(); }).catch(function () {});
   }
   try { var at = null; new MutationObserver(function () { clearTimeout(at); at = setTimeout(paintAud, 150); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
   applyHide(); setTimeout(paintAud, 0); setTimeout(loadReady, 100); setInterval(loadReady, 300000); document.addEventListener('visibilitychange', function () { if (!document.hidden) loadReady(); });
