@@ -15669,6 +15669,18 @@ window.addEventListener('load', () => {
     $('rp-pc-ta').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
   }
 
+  /* تحديث حي للتعليقات: الـ API مش بيبعت إشارة على Firebase، فبنسأل نفس الشيت كل ١٢ ثانية وهو مفتوح بس */
+  setInterval(function () {
+    try {
+      var ov = document.getElementById('rp-pc-ov');
+      if (!ov || ov.style.display === 'none') return;
+      if (document.hidden) return;
+      if (typeof sheetPara === 'undefined' || sheetPara < 0) return;
+      if (typeof fetchCounts === 'function') fetchCounts();
+      if (typeof fetchPara === 'function') fetchPara(sheetPara);
+    } catch (e) {}
+  }, 12000);
+
   function openSheet(p) {
     css(); buildSheet();
     sheetPara = p; replyTo = 0;
