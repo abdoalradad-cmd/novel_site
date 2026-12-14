@@ -9430,7 +9430,7 @@ document.addEventListener('click', function (e) {
      if (!p.left) return 'نزل دلوقتي';
      /* أيام: «باقي ٦ أيام» — أقل من يوم: ساعات:دقايق بس، بأرقام عربية وترتيب واضح */
      if (p.d >= 1) return 'باقي ' + arN(p.d) + (p.d === 1 ? ' يوم' : ' أيام');
-     return ar2(p.h) + ':' + ar2(p.m);
+     return ar2(p.h) + ':' + ar2(p.m) + ':' + ar2(p.s);
    };
   function when(ms) { try { return new Date(ms).toLocaleString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }); } catch (e) { return new Date(ms).toString(); } }
 
@@ -9510,7 +9510,10 @@ document.addEventListener('click', function (e) {
       var meta = row.querySelector('.flex-wrap'); if (meta) { var sp = document.createElement('span'); sp.className = 'rp-cd'; sp.setAttribute('data-rel', rel); sp.textContent = '⏳ ' + window.__rpLeft(rel); meta.appendChild(sp); }
     });
   }
-  setInterval(function () { var els = document.querySelectorAll('.rp-cd[data-rel]'); for (var i = 0; i < els.length; i++) { var r = +els[i].getAttribute('data-rel'); els[i].textContent = r > Date.now() ? '⏳ ' + window.__rpLeft(r) : '🎉 نزل — حدّث الصفحة'; } }, 1000);
+  function rpTickCd() { var els = document.querySelectorAll('.rp-cd[data-rel]'); for (var i = 0; i < els.length; i++) { var r = +els[i].getAttribute('data-rel'); els[i].textContent = r > Date.now() ? '⏳ ' + window.__rpLeft(r) : '🎉 نزل — حدّث الصفحة'; } }
+   setInterval(rpTickCd, 1000);
+   /* بعد الرجوع من الخلفية: تحديث فوري بدل ما نستنى التكة الجاية */
+   document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { rpTickCd(); } catch (e) {} } });
 
 
   /* شريط «فصول قريباً» في الرئيسية */
