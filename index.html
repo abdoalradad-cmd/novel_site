@@ -14705,18 +14705,18 @@ header #rp-bell#rp-bell,header #rp-theme-btn#rp-theme-btn{width:38px!important;h
 header #rp-bell>i,header #theme-icon{font-size:18px!important;line-height:18px!important;display:inline-block!important}
 header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-webkit-text-stroke:.7px currentColor;paint-order:stroke fill}
 @media (max-width:360px){header #rp-bell#rp-bell,header #rp-theme-btn#rp-theme-btn{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-height:34px!important;flex:0 0 34px!important;border-radius:12px!important}}
-/* R مرسوم: الرسم على تايل الهيدر فقط، والحالة الثابتة هي R الكامل (لو الأنيميشن اتوقف تفضل ظاهرة) */
+/* R مرسوم: مقدمة قصيرة (القلم بيلف حوالي ثانية) بعدها الحرف بيترسم في حوالي 3 ثواني، والحالة الثابتة هي R الكامل */
 #rp-tile-r path{stroke-dasharray:1;stroke-dashoffset:0}
 @media (prefers-reduced-motion:no-preference){
-  #rp-tile-r{animation:rpDrawHold 3.6s ease-in-out infinite}
-  #rp-tile-r .rp-r1{animation:rpDrawA 3.6s ease-in-out infinite}
-  #rp-tile-r .rp-r2{animation:rpDrawB 3.6s ease-in-out infinite}
-  #rp-tile-r .rp-r3{animation:rpDrawC 3.6s ease-in-out infinite}
+  #rp-tile-r{animation:rpDrawHold 7s linear infinite}
+  #rp-tile-r .rp-r1{stroke-width:7.4;animation:rpDrawA 7s linear infinite}
+  #rp-tile-r .rp-r2{stroke-width:6.8;animation:rpDrawB 7s linear infinite}
+  #rp-tile-r .rp-r3{stroke-width:6;animation:rpDrawC 7s linear infinite}
 }
-@keyframes rpDrawA{0%{stroke-dashoffset:1}16%,100%{stroke-dashoffset:0}}
-@keyframes rpDrawB{0%,12%{stroke-dashoffset:1}30%,100%{stroke-dashoffset:0}}
-@keyframes rpDrawC{0%,26%{stroke-dashoffset:1}44%,100%{stroke-dashoffset:0}}
-@keyframes rpDrawHold{0%,96%{opacity:1}100%{opacity:0}}
+@keyframes rpDrawA{0%{stroke-dasharray:.10 .90;stroke-dashoffset:1}13%{stroke-dasharray:.10 .90;stroke-dashoffset:0}13.2%{stroke-dasharray:1 1;stroke-dashoffset:1}52%{stroke-dasharray:1 1;stroke-dashoffset:0}100%{stroke-dasharray:1 1;stroke-dashoffset:0}}
+@keyframes rpDrawB{0%,1.5%{stroke-dasharray:.10 .90;stroke-dashoffset:1}14.5%{stroke-dasharray:.10 .90;stroke-dashoffset:0}14.7%{stroke-dasharray:1 1;stroke-dashoffset:1}60%{stroke-dasharray:1 1;stroke-dashoffset:0}100%{stroke-dasharray:1 1;stroke-dashoffset:0}}
+@keyframes rpDrawC{0%,3%{stroke-dasharray:.10 .90;stroke-dashoffset:1}16%{stroke-dasharray:.10 .90;stroke-dashoffset:0}16.2%{stroke-dasharray:1 1;stroke-dashoffset:1}68%{stroke-dasharray:1 1;stroke-dashoffset:0}100%{stroke-dasharray:1 1;stroke-dashoffset:0}}
+@keyframes rpDrawHold{0%,97%{opacity:1}100%{opacity:0}}
 </style>
 <script id="rp-noshot">
 /* حماية من اللقطات في المتصفح لغير الأدمن. تنبيه: المتصفح مش بيقدر يمنع لقطة الشاشة من النظام نفسه؛ ده بيصعّبها (طباعة/PrintScreen/تبديل نافذة). المنع الحقيقي في التطبيق (FLAG_SECURE). */
