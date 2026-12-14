@@ -33,10 +33,10 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     // منمسحش كاش القشرة بين النسخ: التحديث بيعتمد عليه علشان يفتح فورًا
-    /* استرجاع: بنمسح كل كاش الموقع (مش بس الأسماء المعروفة) علشان أي نسخة بايظة تختفي */
+    /* استرجاع: بنمسح كاشات القشرة بتاعتنا بس (كل إصداراتها) — كاشات التحميل والتقدم بتاعة القارئ مش بنلمسها */
     try {
       const keys = await caches.keys();
-      await Promise.all(keys.map((k) => caches.delete(k)));
+      await Promise.all(keys.filter((k) => /^radpad-shell/i.test(k)).map((k) => caches.delete(k)));
     } catch (err) {}
     try {
       const home = scopeUrl('./');
@@ -138,6 +138,17 @@ async function shellResponse(e, req) {
     const u = new URL(req.url).pathname;
     const wantJs = /\/android-bridge\.js$/.test(u);
     if (wantJs ? !isJs(cached) : !(await looksHtml(cached))) cached = null;
+  }
+  /* المستند اللي هيتقدّم لازم يكون HTML بترويسة واضحة — لو الترويسة ناقصة بنعيد بناءها */
+  if (cached && !/\/android-bridge\.js$/.test(new URL(req.url).pathname)) {
+    const ct = (cached.headers.get('content-type') || '').toLowerCase();
+    if (ct.indexOf('text/html') === -1) {
+      try {
+        const body = await cached.clone().text();
+        if (!/<html|<!doctype html|<head|<body|id="rp-/i.test(body.slice(0, 4096))) cached = null;
+        else cached = new Response(body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });
+      } catch (err) { cached = null; }
+    }
   }
 
   const isDoc = req.mode === 'navigate' || /(^|\/)index\.html$/.test(new URL(req.url).pathname) || new URL(req.url).pathname.endsWith('/');
