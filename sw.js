@@ -3,7 +3,7 @@
    - التحديث ينزل في الخلفية ويُستخدم من الفتحة التالية (مفيش شاشة فاضية ولا إعادة تحميل).
    - بدون إنترنت: الموقع بيفتح عادي من آخر نسخة محفوظة.
    ضع هذا الملف بجانب index.html في مستودع الموقع (بنفس الاسم sw.js). */
-const CACHE = 'radpad-shell-v5'; // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
+const CACHE = 'radpad-shell-v6'; // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
 const CFG_KEY = '__rp_cfg';
 const NET_TIMEOUT = 7000;
 const BRIDGE = 'android-bridge.js?v=32';
@@ -34,7 +34,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     // منمسحش كاش القشرة بين النسخ: التحديث بيعتمد عليه علشان يفتح فورًا
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => !/^radpad-/.test(k)).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -83,10 +83,12 @@ async function shellResponse(e, req) {
   try { cached = await cache.match(req, opts); } catch (err) {}
   if (!cached && home) { try { cached = await cache.match(home, { ignoreSearch: true }); } catch (err) {} }
 
+  const isDoc = req.mode === 'navigate' || /(^|\/)index\.html$/.test(new URL(req.url).pathname) || new URL(req.url).pathname.endsWith('/');
   const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then((res) => {
     if (res && res.ok) {
       cache.put(req, res.clone()).catch(() => {});
-      if (home) cache.put(home, res.clone()).catch(() => {});
+      /* المستند بس هو اللي بيتخزن تحت مفتاح الصفحة — الجسر ليه مفتاحه لوحده */
+      if (home && isDoc) cache.put(home, res.clone()).catch(() => {});
       if (req.mode === 'navigate') e.waitUntil(rememberCfg(res.clone()));
     }
     return res;
