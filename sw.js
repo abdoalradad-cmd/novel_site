@@ -3,7 +3,7 @@
    - التحديث ينزل في الخلفية ويُستخدم من الفتحة التالية (مفيش شاشة فاضية ولا إعادة تحميل).
    - بدون إنترنت: الموقع بيفتح عادي من آخر نسخة محفوظة.
    ضع هذا الملف بجانب index.html في مستودع الموقع (بنفس الاسم sw.js). */
-const CACHE = 'radpad-shell-v7'; // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
+const CACHE = 'radpad-shell-v7'; // RECOVERY-2: purge shell caches only // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
 const CFG_KEY = '__rp_cfg';
 const NET_TIMEOUT = 7000;
 const BRIDGE = 'android-bridge.js?v=32';
