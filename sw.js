@@ -76,8 +76,11 @@ function isShell(req, url) {
 async function shellResponse(e, req) {
   const cache = await caches.open(CACHE);
   const home = scopeUrl('./');
+  /* الجسر بيتطابق بالرابط بالظبط: كده رفع رقم ?v= بيجيب نسخة جديدة بدل المحفوظة */
+  const exact = /\/android-bridge\.js$/.test(new URL(req.url).pathname);
+  const opts = exact ? {} : { ignoreSearch: true };
   let cached = null;
-  try { cached = await cache.match(req, { ignoreSearch: true }); } catch (err) {}
+  try { cached = await cache.match(req, opts); } catch (err) {}
   if (!cached && home) { try { cached = await cache.match(home, { ignoreSearch: true }); } catch (err) {} }
 
   const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then((res) => {
