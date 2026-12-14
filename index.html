@@ -336,8 +336,7 @@ html.dark #app-tabbar.rp-gel .tb-bub{animation:rpBubGelD .52s cubic-bezier(.3,1.
 #app-tabbar.rp-drag .tb-bub{transition:none!important}
 #app-tabbar .tb-bub{transition:translate .42s cubic-bezier(.3,1.5,.45,1),scale .3s cubic-bezier(.3,1.5,.5,1),filter .2s}
 </style>
-</head>
-<body class="bg-parchment text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300"><style id="rp-notify-style">
+<style id="rp-notify-style">
 #rp-bell{position:relative}
 #rp-bell-badge{position:absolute;top:-6px;left:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#dc2626;color:#fff;font:900 11px/19px Cairo,system-ui,sans-serif;text-align:center;border:2px solid #fff;box-sizing:content-box;display:none;box-shadow:0 2px 6px rgba(220,38,38,.5)}
 #rp-bell-badge.on{display:block;animation:rpPop .35s ease}
@@ -377,9 +376,7 @@ html.dark .rp-adm-in{background:#0f172a;border-color:#334155;color:#e2e8f0}
 .rp-adm-edit{border:0;background:#dbeafe;color:#1d4ed8;border-radius:10px;padding:6px 12px;font-weight:800;font-size:.75rem;cursor:pointer}
 .rp-adm-item{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
 html.dark .rp-adm-item{background:#0f172a;border-color:#334155}
-</style>
-<script>document.documentElement.classList.add("rp-boot");window.__rpBootChk=function(){if(window.__rpRowsOk&&window.__rpHeroOk)requestAnimationFrame(function(){setTimeout(function(){document.documentElement.classList.remove("rp-boot")},60)})};setTimeout(function(){document.documentElement.classList.remove("rp-boot")},1000);</script>
-<style id="rp-home-style">
+</style><style id="rp-home-style">
 html.rp-boot #view-home{opacity:1!important}
 #view-home{transition:opacity .22s ease}
 #author-bio-card{display:none!important}
@@ -480,8 +477,7 @@ html.dark .rp-fbtn.on{background:#1a2740;color:#cbd5e1}
 .rp-pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:14px}
 .rp-pf-grid .rp-bk{width:auto}
 .rp-bk-m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rp-bbs{display:flex;flex-direction:row;gap:5px;margin-top:auto}.rp-bbs .rp-bb{flex:1 1 0;width:auto;min-width:0;padding:8px 2px;font-size:.68rem;gap:4px;margin:0}.rp-bbs .rp-bb i{font-size:.72rem}.rp-bbs .rp-bb+.rp-bb{margin-top:0}
-</style>
-<style id="rp-acct-style">
+</style><style id="rp-acct-style">
 #rp-acct-page{display:none;position:fixed;left:0;right:0;top:var(--sat,0px);bottom:0;z-index:9310;overflow-y:auto;background:#eef1ee;color:#0f172a;direction:rtl;font-family:var(--ui-font,Cairo,sans-serif);-webkit-overflow-scrolling:touch}
 html.dark #rp-acct-page{background:#070d18;color:#e2e8f0}
 #rp-acct-page .rp-np-top{z-index:6}
@@ -768,7 +764,465 @@ html.rp-boot #view-home>*:nth-child(2){animation-delay:.06s}html.rp-boot #view-h
 .rp-wallet{background:linear-gradient(135deg,rgba(124,58,237,.14),rgba(236,72,153,.12))}
 .rp-wbig{font-size:2.4rem;font-weight:900;line-height:1.1}.rp-wbig small{font-size:.9rem;opacity:.7}
 @media (prefers-reduced-motion:reduce){.rp-npost,.rp-npav{animation:none!important}}
-</style>
+</style><style id="liquid-glass-pro-styles">
+    /* خلفية الإضاءة الديناميكية خلف الزجاج السائل */
+    #liquid-ambient-bg {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        overflow: hidden;
+    }
+    html.liquid-glass #liquid-ambient-bg {
+        display: block;
+        background: linear-gradient(135deg, #e2f1ec 0%, #f7f3e8 50%, #e6eef8 100%);
+    }
+    html.dark.liquid-glass #liquid-ambient-bg {
+        background: linear-gradient(135deg, #020813 0%, #041f19 50%, #0a0f24 100%);
+    }
+    .liquid-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(75px);
+        opacity: 0.65;
+        animation: floatOrb 18s infinite alternate ease-in-out;
+    }
+    html.dark.liquid-glass .liquid-orb {
+        opacity: 0.45;
+        filter: blur(90px);
+    }
+    .liquid-orb-1 {
+        width: 450px; height: 450px;
+        background: radial-gradient(circle, var(--brand-primary), transparent 70%);
+        top: -10%; right: -5%;
+    }
+    .liquid-orb-2 {
+        width: 400px; height: 400px;
+        background: radial-gradient(circle, var(--brand-accent), transparent 70%);
+        bottom: -10%; left: -5%;
+        animation-delay: -6s;
+    }
+    .liquid-orb-3 {
+        width: 350px; height: 350px;
+        background: radial-gradient(circle, #38bdf8, transparent 70%);
+        top: 40%; left: 35%;
+        animation-delay: -12s;
+    }
+    @keyframes floatOrb {
+        0% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(-40px, 30px) scale(1.12); }
+        100% { transform: translate(30px, -40px) scale(0.95); }
+    }
+
+    /* تفريغ الخلفية المصمتة عند تفعيل الزجاج السائل */
+    html.liquid-glass body {
+        background: transparent !important;
+    }
+
+    /* تأثير الزجاج السائل الحقيقي (Apple iOS 26 / visionOS Liquid Glass) */
+    html.liquid-glass header {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.22)) !important;
+        backdrop-filter: blur(28px) saturate(200%) !important;
+        -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.75) !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06), inset 0 1px 2px rgba(255, 255, 255, 0.9) !important;
+    }
+    html.dark.liquid-glass header {
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0.28)) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.22) !important;
+    }
+
+    /* الكروت والحاويات الرئيسية بالزجاج السائل ثلاثي الأبعاد */
+    html.liquid-glass #author-bio-card,
+    html.liquid-glass #novels-grid > div,
+    html.liquid-glass #novel-details-content,
+    html.liquid-glass #novel-promo-video-section,
+    html.liquid-glass #novel-chapters-section,
+    html.liquid-glass #chapters-list-grid > div,
+    html.liquid-glass #view-reader > div:first-child,
+    html.liquid-glass #chapter-comments-section,
+    html.liquid-glass footer,
+    html.liquid-glass #pdf-modal > div,
+    html.liquid-glass #content-password-modal > div,
+    html.liquid-glass #control-panel-modal > div {
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.24) 100%) !important;
+        backdrop-filter: blur(26px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(190%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.75) !important;
+        box-shadow: 
+            0 18px 40px -10px rgba(15, 23, 42, 0.1),
+            inset 0 2px 3px 0 rgba(255, 255, 255, 0.95),
+            inset 0 -1px 2px 0 rgba(255, 255, 255, 0.4) !important;
+    }
+
+    html.dark.liquid-glass #author-bio-card,
+    html.dark.liquid-glass #novels-grid > div,
+    html.dark.liquid-glass #novel-details-content,
+    html.dark.liquid-glass #novel-promo-video-section,
+    html.dark.liquid-glass #novel-chapters-section,
+    html.dark.liquid-glass #chapters-list-grid > div,
+    html.dark.liquid-glass #view-reader > div:first-child,
+    html.dark.liquid-glass #chapter-comments-section,
+    html.dark.liquid-glass footer,
+    html.dark.liquid-glass #pdf-modal > div,
+    html.dark.liquid-glass #content-password-modal > div,
+    html.dark.liquid-glass #control-panel-modal > div {
+        background: linear-gradient(145deg, rgba(30, 41, 59, 0.48) 0%, rgba(15, 23, 42, 0.28) 100%) !important;
+        backdrop-filter: blur(28px) saturate(200%) !important;
+        -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        box-shadow: 
+            0 20px 50px -12px rgba(0, 0, 0, 0.65),
+            inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.28),
+            inset 0 -1px 2px 0 rgba(255, 255, 255, 0.08) !important;
+    }
+
+    /* حركة انسيابية للكروت في وضع الزجاج السائل */
+    html.liquid-glass #novels-grid > div:hover,
+    html.liquid-glass #chapters-list-grid > div:hover {
+        transform: translateY(-6px) scale(1.01);
+        border-color: rgba(245, 158, 11, 0.65) !important;
+        box-shadow: 
+            0 25px 50px -12px rgba(var(--brand-primary-rgb), 0.22),
+            inset 0 2px 4px 0 rgba(255, 255, 255, 1) !important;
+    }
+
+    /* البانر الرئيسي (Hero) والأزرار بلمعة الزجاج السائل */
+    html.liquid-glass .theme-bg-gradient,
+    html.liquid-glass .theme-bg-primary {
+        background: linear-gradient(135deg, rgba(var(--brand-primary-rgb), 0.78), rgba(2, 44, 34, 0.85)) !important;
+        backdrop-filter: blur(22px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        box-shadow: 
+            0 14px 34px rgba(var(--brand-primary-rgb), 0.3),
+            inset 0 1.5px 2px rgba(255, 255, 255, 0.45) !important;
+    }
+
+    /* ورقة القراءة في وضع الزجاج السائل مع الحفاظ على راحة العين */
+    html.liquid-glass #reader-paper {
+        background: rgba(252, 248, 242, 0.72) !important;
+        backdrop-filter: blur(24px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.8) !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08), inset 0 2px 4px rgba(255, 255, 255, 0.9) !important;
+    }
+    html.dark.liquid-glass #reader-paper {
+        background: rgba(15, 23, 42, 0.68) !important;
+        color: #f1f5f9 !important;
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1.5px 2px rgba(255, 255, 255, 0.2) !important;
+    }
+
+    /* الحقول الداخلية وصناديق التعليقات في الزجاج السائل */
+    html.liquid-glass input:not([type="color"]),
+    html.liquid-glass textarea,
+    html.liquid-glass select,
+    html.liquid-glass .comment-card-item {
+        background: rgba(255, 255, 255, 0.55) !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.7) !important;
+        box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.85) !important;
+    }
+    html.dark.liquid-glass input:not([type="color"]),
+    html.dark.liquid-glass textarea,
+    html.dark.liquid-glass select,
+    html.dark.liquid-glass .comment-card-item {
+        background: rgba(15, 23, 42, 0.55) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.12) !important;
+        color: #f8fafc !important;
+    }
+
+    .social-glass-btn {
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .social-glass-btn:hover {
+        transform: translateY(-3px) scale(1.07);
+    }
+    .star-rating-input i {
+        transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .star-rating-input i:hover {
+        transform: scale(1.25);
+    }
+</style><style id="performance-and-pdf-fixes-style">
+    /* 1. إنهاء لاج وتهنيج الزجاج السائل (GPU Acceleration & Paint Containment) */
+    #liquid-ambient-bg {
+        will-change: auto !important;
+        contain: strict !important;
+        transform: translateZ(0);
+    }
+    /* إيقاف الأنيميشن المستمر للكرات الخلفية الذي يسبب سحب الرامات واللاج أثناء السكرول */
+    .liquid-orb {
+        animation: none !important;
+        filter: blur(55px) !important;
+        transform: translate3d(0, 0, 0) !important;
+        will-change: auto !important;
+    }
+    html.dark.liquid-glass .liquid-orb {
+        filter: blur(65px) !important;
+    }
+
+    /* تخفيف عبء الـ Backdrop Blur عن الكروت المتكررة لمنع التقطيع أثناء السكرول */
+    html.liquid-glass #novels-grid > div,
+    html.liquid-glass #chapters-list-grid > div,
+    html.liquid-glass .comment-card-item {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.72) 100%) !important;
+        transform: translateZ(0);
+        contain: layout style;
+    }
+    html.dark.liquid-glass #novels-grid > div,
+    html.dark.liquid-glass #chapters-list-grid > div,
+    html.dark.liquid-glass .comment-card-item {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: linear-gradient(145deg, rgba(30, 41, 59, 0.88) 0%, rgba(15, 23, 42, 0.78) 100%) !important;
+        transform: translateZ(0);
+        contain: layout style;
+    }
+
+    /* الإبقاء على الزجاج السائل الفاخر في العناصر الرئيسية الثابتة فقط وبأداء سريع */
+    html.liquid-glass header,
+    html.liquid-glass #author-bio-card,
+    html.liquid-glass #novel-details-content,
+    html.liquid-glass #reader-paper {
+        backdrop-filter: blur(14px) saturate(140%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+        transform: translate3d(0, 0, 0);
+    }
+
+    /* 2. تنسيقات الطباعة والـ PDF الاحترافية بدون تقطيع الحروف العربية */
+    @media print {
+        @page {
+            size: A4 portrait;
+            margin: 18mm 15mm;
+        }
+        html, body {
+            background: #ffffff !important;
+            color: #000000 !important;
+            font-family: 'Amiri', 'Cairo', serif !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            height: auto !important;
+            overflow: visible !important;
+        }
+        body > *:not(#print-area) {
+            display: none !important;
+        }
+        #print-area {
+            display: block !important;
+            visibility: visible !important;
+            position: static !important;
+            width: 100% !important;
+            background: #ffffff !important;
+            color: #111827 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        #print-area * {
+            visibility: visible !important;
+        }
+        .pdf-chapter-block {
+            page-break-before: always;
+            break-before: page;
+            padding-top: 10px;
+        }
+        .pdf-cover-block {
+            page-break-after: always;
+            break-after: page;
+        }
+    }
+</style><style id="rp-nm-global">
+:root{--g-bg:#e6ede8;--g-d:#c3cdc6;--g-l:#fbfffc;--g-t:#0f3d2e;--g-s:#6b7f74;--g-a:15,107,74}
+html.dark{--g-bg:#17261f;--g-d:#0d1712;--g-l:#213629;--g-t:#f1f5f3;--g-s:#8aa095;--g-a:52,211,153}
+body,html body.bg-parchment{background:var(--g-bg)!important}
+#rp-acct-page,#rp-all-page,#rp-prof-page,#rp-notif-page{background:var(--g-bg)!important;color:var(--g-t)}
+/* هيدر وفوتر */
+header.sticky{background:var(--g-bg)!important;border:0!important;box-shadow:0 10px 24px -10px var(--g-d)!important;backdrop-filter:none!important}
+footer.mt-16{background:var(--g-bg)!important;border:0!important;box-shadow:inset 0 12px 20px -14px var(--g-d)!important}
+/* الكروت */
+.dynamic-card-radius:not(.theme-bg-gradient):not(#reader-paper),.rp-card,.rp-adm-card{background:var(--g-bg)!important;border:0!important;box-shadow:9px 9px 20px var(--g-d),-9px -9px 20px var(--g-l)!important}
+.rp-item,.rp-note{background:var(--g-bg)!important;border:0!important;box-shadow:inset 4px 4px 9px var(--g-d),inset -4px -4px 9px var(--g-l)!important;border-radius:18px}
+/* الحقول */
+.rp-in,.rp-adm-in,input[type=text],input[type=email],input[type=password],input[type=search],input[type=number],input[type=url],textarea,select{background:var(--g-bg)!important;border:0!important;outline:0;color:var(--g-t)!important;box-shadow:inset 5px 5px 10px var(--g-d),inset -5px -5px 10px var(--g-l)!important;border-radius:16px}
+.rp-in:focus,.rp-adm-in:focus,input:focus,textarea:focus,select:focus{box-shadow:inset 5px 5px 10px var(--g-d),inset -5px -5px 10px var(--g-l),0 0 0 2px rgba(var(--g-a),.45)!important}
+input[type=checkbox],input[type=radio],input[type=range]{box-shadow:none!important}
+/* الأزرار */
+.rp-btn{box-shadow:7px 7px 15px var(--g-d),-7px -7px 15px var(--g-l)!important;border-radius:16px}
+.rp-btn:active{box-shadow:inset 4px 4px 8px rgba(0,0,0,.3)!important}
+.rp-btn.sec,.rp-btn.ghost,.rp-btn.gray{background:var(--g-bg)!important;color:rgb(var(--g-a))!important}
+.rp-pill{box-shadow:inset 2px 2px 5px var(--g-d),inset -2px -2px 5px var(--g-l)}
+.rp-chip{box-shadow:inset 2px 2px 5px rgba(0,0,0,.12)}
+/* مودالات وقوائم */
+#control-panel-modal>div,#pdf-modal>div,#content-password-modal>div,#secret-pin-modal>div{background:var(--g-bg)!important;border:0!important;box-shadow:14px 14px 30px var(--g-d),-14px -14px 30px var(--g-l)!important;color:var(--g-t)}
+header.sticky button:not(#header-logo-icon),header.sticky a.rounded-full{background:var(--g-bg)!important;border:0!important;box-shadow:5px 5px 10px var(--g-d),-5px -5px 10px var(--g-l)!important;color:rgb(var(--g-a))!important}
+header.sticky button:active{box-shadow:inset 3px 3px 7px var(--g-d),inset -3px -3px 7px var(--g-l)!important}
+html.is-native-app header.sticky button:not(#header-logo-icon){box-shadow:0 5px 12px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.5)!important;background:linear-gradient(145deg,var(--g-bg),var(--g-d))!important}html.is-native-app header.sticky button:active{box-shadow:inset 0 3px 8px rgba(0,0,0,.35)!important}
+.rp-rall{display:inline-flex!important;align-items:center;gap:7px;background:var(--g-bg)!important;color:rgb(var(--g-a))!important;padding:8px 15px!important;border-radius:16px;font:800 .78rem Cairo,sans-serif!important;box-shadow:5px 5px 11px var(--g-d),-5px -5px 11px var(--g-l)!important;transition:box-shadow .15s,transform .15s}.rp-rall i{font-size:.62rem;transition:transform .2s}.rp-rall:active{box-shadow:inset 3px 3px 7px var(--g-d),inset -3px -3px 7px var(--g-l)!important}.rp-rall:hover i{transform:translateX(-3px)}html.dark .rp-rall{color:rgb(var(--g-a))!important}
+.rp-bb{background:var(--g-bg)!important;border-radius:13px!important;box-shadow:4px 4px 9px var(--g-d),-4px -4px 9px var(--g-l)!important;transition:box-shadow .15s}.rp-bb.g{color:#15803d!important}.rp-bb.r{color:#dc2626!important}html.dark .rp-bb.g{color:#4ade80!important}html.dark .rp-bb.r{color:#f87171!important}.rp-bb:active{box-shadow:inset 3px 3px 7px var(--g-d),inset -3px -3px 7px var(--g-l)!important}
+.rp-rhead h3{color:var(--g-t)}
+.rp-sub,.rp-lbl{color:var(--g-s)!important}
+html.dark .rp-card,html.dark .rp-item{color:var(--g-t)}
+.text-slate-800,.dark .text-slate-100{color:var(--g-t)}
+/* شريط التطبيق السفلي والمكتبة */
+html.is-native-app #app-tabbar{background:var(--g-bg)!important;box-shadow:0 -8px 22px -8px var(--g-d),0 -2px 0 var(--g-l)!important;border-radius:26px 26px 0 0!important}
+#app-tabbar button{color:var(--g-s)!important}
+#app-tabbar button.on{color:rgb(var(--g-a))!important}
+#app-tabbar button.on i{background:var(--g-bg)!important;box-shadow:inset 3px 3px 7px var(--g-d),inset -3px -3px 7px var(--g-l)!important;color:rgb(var(--g-a))!important}
+html.is-native-app.lib-open #app-lib,html.is-native-app.search-open #app-search{background:var(--g-bg)!important;color:var(--g-t)!important}
+#app-lib button[data-tab]{background:var(--g-bg)!important;border:0!important;box-shadow:5px 5px 10px var(--g-d),-5px -5px 10px var(--g-l)!important;color:var(--g-s)!important}
+#app-lib button[data-tab].on{box-shadow:inset 4px 4px 8px var(--g-d),inset -4px -4px 8px var(--g-l)!important;color:rgb(var(--g-a))!important}
+#app-lib #app-lib [class*=card],#app-lib [class*=item]{background:var(--g-bg)!important;border:0!important;box-shadow:7px 7px 15px var(--g-d),-7px -7px 15px var(--g-l)!important}
+/* قائمة حسابي والتابات */
+.rp-mi,html.dark .rp-mi{background:var(--g-bg)!important;color:var(--g-t)!important;box-shadow:8px 8px 17px var(--g-d),-8px -8px 17px var(--g-l)!important;border-radius:22px}
+.rp-mi:active{box-shadow:inset 5px 5px 10px var(--g-d),inset -5px -5px 10px var(--g-l)!important}
+.rp-mi .ic{box-shadow:inset 3px 3px 7px rgba(255,255,255,.22),4px 4px 10px var(--g-d)!important}
+.rp-mi .tx small,.rp-mi .ch{color:var(--g-s)!important}
+.rp-mi.out,html.dark .rp-mi.out{background:var(--g-bg)!important}
+.rp-mi.out .tx b{color:#dc2626}
+.rp-seg,html.dark .rp-seg{background:var(--g-bg)!important;box-shadow:inset 5px 5px 10px var(--g-d),inset -5px -5px 10px var(--g-l)!important;border-radius:18px}
+.rp-seg button{color:var(--g-s)!important}
+.rp-seg button.on,html.dark .rp-seg button.on{background:var(--g-bg)!important;color:rgb(var(--g-a))!important;box-shadow:4px 4px 9px var(--g-d),-4px -4px 9px var(--g-l)!important}
+.rp-tab,.rp-subtabs button{background:var(--g-bg)!important;color:var(--g-s)!important;border:0!important;box-shadow:4px 4px 9px var(--g-d),-4px -4px 9px var(--g-l)!important}
+.rp-tab.on,.rp-subtabs button.on{color:rgb(var(--g-a))!important;box-shadow:inset 4px 4px 8px var(--g-d),inset -4px -4px 8px var(--g-l)!important}
+/* صفحة البروفايل */
+.rp-pf-hero,html.dark .rp-pf-hero{background:var(--g-bg)!important;border:0!important;box-shadow:10px 10px 22px var(--g-d),-10px -10px 22px var(--g-l)!important;color:var(--g-t)}
+.rp-pf-body{background:transparent!important}
+.rp-pf-st div,html.dark .rp-pf-st div{background:var(--g-bg)!important;box-shadow:inset 4px 4px 9px var(--g-d),inset -4px -4px 9px var(--g-l)!important;border-radius:18px}
+.rp-pf-st b{color:rgb(var(--g-a))!important}.rp-pf-st span{color:var(--g-s)!important}
+.rp-pf-name,.rp-pf-title{color:var(--g-t)!important}.rp-pf-bio{color:var(--g-s)!important}
+.rp-pf-tag{box-shadow:inset 2px 2px 5px rgba(0,0,0,.1)}
+.rp-pf-soc a,.rp-pf-soc button{box-shadow:5px 5px 11px var(--g-d),-5px -5px 11px var(--g-l)!important}
+.rp-pf-av{box-shadow:7px 7px 14px var(--g-d),-7px -7px 14px var(--g-l)!important}
+/* الإشعارات */
+.rp-np-top{background:var(--g-bg)!important;color:var(--g-t)!important;box-shadow:0 10px 22px -10px var(--g-d)!important}
+.rp-np-back{background:var(--g-bg)!important;color:rgb(var(--g-a))!important;box-shadow:5px 5px 10px var(--g-d),-5px -5px 10px var(--g-l)!important}
+.rp-np-back:active{box-shadow:inset 3px 3px 7px var(--g-d),inset -3px -3px 7px var(--g-l)!important}
+.rp-n-card,html.dark .rp-n-card{background:var(--g-bg)!important;border:0!important;box-shadow:8px 8px 18px var(--g-d),-8px -8px 18px var(--g-l)!important;border-radius:22px;color:var(--g-t)}
+.rp-n-card.new{box-shadow:8px 8px 18px var(--g-d),-8px -8px 18px var(--g-l),inset 4px 0 0 rgb(var(--g-a))!important}
+.rp-n-text,html.dark .rp-n-text{color:var(--g-s)!important}.rp-n-date{color:var(--g-s)!important}
+/* صفحة الرواية من جوا */
+#novel-details-content,#novel-chapters-section{background:var(--g-bg)!important;border:0!important;box-shadow:10px 10px 22px var(--g-d),-10px -10px 22px var(--g-l)!important}
+.rpnd-title{color:var(--g-t)!important}
+.rpnd-chip,html.dark .rpnd-chip{background:var(--g-bg)!important;color:rgb(var(--g-a))!important;box-shadow:inset 2px 2px 5px var(--g-d),inset -2px -2px 5px var(--g-l)}
+.rpnd-tile{box-shadow:7px 7px 15px var(--g-d),-7px -7px 15px var(--g-l)!important}
+.rpnd-tile:active{box-shadow:inset 4px 4px 9px rgba(0,0,0,.35)!important}
+#rp-fav-btn.rpnd-fav,#rp-fav-btn.rpnd-fav:not(.nx-fav-on){background:var(--g-bg)!important;border:0!important;color:#e11d48!important;box-shadow:7px 7px 15px var(--g-d),-7px -7px 15px var(--g-l)!important}
+#rp-fav-btn.rpnd-fav.nx-fav-on{background:linear-gradient(135deg,#f43f5e,#be123c)!important;color:#fff!important}
+.rpnd-stats,.rpnd-sts{background:var(--g-bg)!important;border:0!important;box-shadow:inset 5px 5px 11px var(--g-d),inset -5px -5px 11px var(--g-l)!important;border-radius:20px}
+.rpnd-st .v{color:var(--g-t)!important}.rpnd-st .l,.rpnd-hint{color:var(--g-s)!important}
+.rpnd-syn,.rpnd-syn h3{color:var(--g-t)!important}.rpnd-syn p{color:var(--g-s)!important}
+/* قايمة الفصول */
+#chapters-list-grid>div,html.dark #chapters-list-grid>div{background:var(--g-bg)!important;border:0!important;box-shadow:7px 7px 15px var(--g-d),-7px -7px 15px var(--g-l)!important;border-radius:20px}
+#chapters-list-grid>div:hover{background:var(--g-bg)!important}
+#chapters-list-grid>div:active{box-shadow:inset 4px 4px 9px var(--g-d),inset -4px -4px 9px var(--g-l)!important}
+#chapters-list-grid>div>div:first-child>div:first-child{background:var(--g-bg)!important;box-shadow:inset 3px 3px 7px var(--g-d),inset -3px -3px 7px var(--g-l)!important}
+#chapters-list-grid h4,#chapters-list-grid>div:hover h4{color:var(--g-t)!important}
+/* ===== الشريط السفلي: زجاج سائل شفاف — فقاعة بتنزلق بين التابات + تقعير متحرك + اسم تحت كل أيقونة ===== */
+@property --tb-x{syntax:'<length>';inherits:true;initial-value:50px}
+html.is-native-app #app-tabbar{left:14px!important;right:14px!important;bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;height:66px;padding:0 4px!important;border-radius:33px!important;background:transparent!important;border:0!important;align-items:center!important;box-shadow:0 10px 22px -12px rgba(15,23,42,.2),0 1px 4px rgba(15,23,42,.05)!important;isolation:isolate;z-index:9340;transition:--tb-x .24s cubic-bezier(.3,1.12,.5,1),transform .3s,opacity .2s}
+html.is-native-app.dark #app-tabbar{box-shadow:0 12px 26px -12px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.25)!important}
+html.is-native-app.kb-open #app-tabbar{transform:translateY(140%);opacity:0;pointer-events:none}
+html.is-native-app #app-tabbar::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:33px;pointer-events:none;
+  background:transparent;
+  -webkit-backdrop-filter:blur(3px) saturate(1.15);backdrop-filter:blur(3px) saturate(1.15);
+  -webkit-mask-image:radial-gradient(circle 34px at var(--tb-x,50%) 8px,transparent 32px,#000 34px);mask-image:radial-gradient(circle 34px at var(--tb-x,50%) 8px,transparent 32px,#000 34px);
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 0 3px 6px -5px rgba(255,255,255,.15);}
+html.is-native-app.dark #app-tabbar::before{background:linear-gradient(135deg,rgba(255,255,255,.02),rgba(20,28,26,.03));
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.12)}
+html.is-native-app #app-tabbar::after{display:none!important}
+/* الفقاعة المشتركة اللي بتنزلق */
+#app-tabbar .tb-bub{display:none}
+html.is-native-app #app-tabbar .tb-bub{display:block;position:absolute;z-index:0;top:-18px;left:0;width:52px;height:52px;transform:translateX(calc(var(--tb-x,50px) - 26px));border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.4),transparent 55%),linear-gradient(150deg,rgba(var(--brand-primary-rgb),.98),rgba(var(--brand-primary-rgb),.74));
+  box-shadow:0 0 0 4px rgba(255,255,255,.3),0 10px 20px -4px rgba(var(--brand-primary-rgb),.5),inset 0 1.5px 1px rgba(255,255,255,.6)}
+html.is-native-app #app-tabbar .tb-bub.jelly{animation:tbJelly .6s cubic-bezier(.3,1.2,.5,1)}
+@keyframes tbJelly{0%{scale:1 1}28%{scale:1.4 .84}62%{scale:.95 1.09}100%{scale:1 1}}
+/* ===== عدسة زجاجية (زي الفيديو): شفافة، بلور وتشبّع للي وراها، حافة لامعة، بتكبر لما تلمسها وبتتمدد وهي بتتحرك ===== */
+html.is-native-app #app-tabbar{touch-action:none}
+html.is-native-app #app-tabbar.dragging{transition:transform .3s,opacity .2s!important}
+html.is-native-app #app-tabbar .tb-bub{transform:none!important;translate:calc(var(--tb-x,50px) - 29px) 0;transform-origin:50% 50%;width:58px;height:58px;top:-21px;will-change:transform,scale;
+  background:radial-gradient(120% 80% at 26% 8%,rgba(255,255,255,.8),rgba(255,255,255,0) 46%),radial-gradient(90% 55% at 74% 102%,rgba(255,255,255,.4),rgba(255,255,255,0) 62%),linear-gradient(160deg,rgba(var(--brand-primary-rgb),.6),rgba(var(--brand-primary-rgb),.32));
+  -webkit-backdrop-filter:blur(7px) saturate(1.9) brightness(1.12);backdrop-filter:blur(7px) saturate(1.9) brightness(1.12);
+  border:1px solid rgba(255,255,255,.6);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.9),inset 0 -4px 7px rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.16),0 12px 22px -8px rgba(var(--brand-primary-rgb),.55),0 2px 7px rgba(0,0,0,.2);
+  transition:scale .28s cubic-bezier(.3,1.5,.5,1),filter .2s}
+html.is-native-app #app-tabbar .tb-bub.press{scale:1.22 1.22;filter:brightness(1.12) saturate(1.2)}
+html.is-native-app.dark #app-tabbar .tb-bub{border-color:rgba(255,255,255,.4);background:radial-gradient(120% 80% at 26% 8%,rgba(255,255,255,.5),rgba(255,255,255,0) 46%),radial-gradient(90% 55% at 74% 102%,rgba(255,255,255,.22),rgba(255,255,255,0) 62%),linear-gradient(160deg,rgba(var(--brand-primary-rgb),.55),rgba(var(--brand-primary-rgb),.26))}
+html.is-native-app #app-tabbar button{position:relative;z-index:1;height:100%;padding:0!important;color:rgba(15,23,42,.74)!important;gap:3px!important;background:none!important;-webkit-tap-highlight-color:transparent;justify-content:center!important}
+html.dark.is-native-app #app-tabbar button{color:rgba(255,255,255,.8)!important}
+html.is-native-app #app-tabbar button span{display:block!important;font-size:.64rem;line-height:1;font-weight:800;letter-spacing:0;text-shadow:0 0 6px rgba(255,255,255,.7);transition:color .2s,transform .3s}
+html.dark.is-native-app #app-tabbar button span{text-shadow:none}
+html.is-native-app #app-tabbar button i{width:30px!important;height:26px!important;font-size:1.12rem!important;background:transparent!important;box-shadow:none!important;color:inherit!important;border-radius:0!important;transition:transform .38s cubic-bezier(.3,1.3,.5,1),color .2s!important;animation:none!important}
+html.is-native-app #app-tabbar button:active i{transform:scale(.88)!important}
+html.is-native-app #app-tabbar button.on i{transform:translateY(-21px)!important;color:#fff!important;background:transparent!important;box-shadow:none!important}
+html.is-native-app #app-tabbar button.on span{color:rgb(var(--brand-primary-rgb))!important;transform:translateY(1px)}
+html.dark.is-native-app #app-tabbar button.on span{color:var(--brand-accent)!important}
+html.is-native-app #app-tabbar button.on:active i{transform:translateY(-21px) scale(.9)!important}
+/* لون تلقائي حسب الخلفية */
+html.is-native-app #app-tabbar button[data-tone="dark"],html.dark.is-native-app #app-tabbar button[data-tone="dark"]{color:#fff!important}
+html.is-native-app #app-tabbar button[data-tone="dark"] span{text-shadow:0 1px 3px rgba(0,0,0,.55)!important}
+html.is-native-app #app-tabbar button[data-tone="light"],html.dark.is-native-app #app-tabbar button[data-tone="light"]{color:#0b1220!important}
+html.is-native-app #app-tabbar button[data-tone="light"] span{text-shadow:0 0 5px rgba(255,255,255,.6)!important}
+html.is-native-app #app-tabbar button.on[data-tone="dark"] span,html.dark.is-native-app #app-tabbar button.on[data-tone="dark"] span{color:#fff!important}
+html.is-native-app #app-tabbar button.on[data-tone="light"] span,html.dark.is-native-app #app-tabbar button.on[data-tone="light"] span{color:#0b1220!important}
+html.is-native-app #app-tabbar button i{transition:transform .38s cubic-bezier(.3,1.3,.5,1),color .3s!important}
+/* ===== عدسة كبسولة زجاجية جوه الشريط (زي فيديو iOS 26): الأيقونة تفضل مكانها وتتلوّن تحت العدسة ===== */
+html.is-native-app #app-tabbar::before{-webkit-mask-image:none!important;mask-image:none!important}
+html.is-native-app #app-tabbar .tb-bub{width:var(--tb-w,84px);height:56px;top:5px;border-radius:28px;translate:calc(var(--tb-x,50px) - var(--tb-w,84px) / 2) 0;
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 45%,rgba(255,255,255,.08)),radial-gradient(120% 90% at 50% -10%,rgba(255,255,255,.25),rgba(255,255,255,0) 55%);
+  -webkit-backdrop-filter:blur(2px) saturate(1.6) brightness(1.04);backdrop-filter:blur(2px) saturate(1.6) brightness(1.04);
+  border:1px solid rgba(255,255,255,.5);
+  box-shadow:inset 0 1.5px 1.5px rgba(255,255,255,.85),inset 0 -2px 4px rgba(255,255,255,.28),inset 0 0 14px rgba(255,255,255,.18),0 6px 14px -6px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.12);
+  transition:scale .3s cubic-bezier(.3,1.5,.5,1),filter .2s}
+html.is-native-app.dark #app-tabbar .tb-bub{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.06) 45%,rgba(255,255,255,.1)),radial-gradient(120% 90% at 50% -10%,rgba(255,255,255,.25),rgba(255,255,255,0) 55%);border-color:rgba(255,255,255,.36)}
+html.is-native-app #app-tabbar .tb-bub.press{scale:1.2 1.24;filter:brightness(1.1) saturate(1.2)}
+@keyframes tbJelly{0%{scale:1 1}30%{scale:1.035 .9}65%{scale:.985 1.05}100%{scale:1 1}}
+html.is-native-app #app-tabbar button.on i{transform:none!important}
+html.is-native-app #app-tabbar button.on i,html.is-native-app #app-tabbar button[data-lit] i{color:var(--brand-accent,#f59e0b)!important}
+html.is-native-app #app-tabbar.dragging button.on:not([data-lit]) i{color:inherit!important}
+html.is-native-app #app-tabbar button.on span{transform:none!important}
+/* ===== تعديلات العدسة: لون أخضر غامق بدل الدهبي + حركة جيلي خفيفة (30%) للشريط الزجاجي ===== */
+html.is-native-app #app-tabbar button.on i,html.is-native-app #app-tabbar button[data-lit] i{color:var(--brand-primary,#065f46)!important;filter:drop-shadow(0 0 3px rgba(255,255,255,.75))}
+html.dark.is-native-app #app-tabbar button.on i,html.dark.is-native-app #app-tabbar button[data-lit] i{color:#10b981!important;filter:none}
+html.is-native-app #app-tabbar button.on span,html.is-native-app #app-tabbar button.on[data-tone="dark"] span,html.is-native-app #app-tabbar button.on[data-tone="light"] span{color:var(--brand-primary,#065f46)!important}
+html.dark.is-native-app #app-tabbar button.on span,html.dark.is-native-app #app-tabbar button.on[data-tone="dark"] span,html.dark.is-native-app #app-tabbar button.on[data-tone="light"] span{color:#10b981!important}
+html.is-native-app #app-tabbar{translate:var(--tb-sk,0px) 0;transform-origin:50% 50%}
+html.is-native-app #app-tabbar.tb-wob{animation:tbBarWob .7s cubic-bezier(.3,1.2,.5,1)}
+@keyframes tbBarWob{0%{scale:1 1}25%{scale:1.011 .972}55%{scale:.996 1.012}80%{scale:1.002 .997}100%{scale:1 1}}
+/* مساحة تحت المحتوى والصفحات الكاملة علشان الشريط العايم ما يغطيش آخر الصفحة */
+html.is-native-app body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+html.is-native-app #rp-all-page,html.is-native-app #rp-acct-page,html.is-native-app #rp-notif-page,html.is-native-app #rp-prof-page,html.is-native-app #app-search,html.is-native-app #app-lib{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
+html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+</style><style id="rp-noshot-css">@media print{html:not(.rp-adm) body{display:none!important}}html.rp-shield body>*{visibility:hidden!important}html.rp-shield::after{content:"المحتوى محمي 🔒";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b1210;color:#fff;font:700 20px Cairo,sans-serif;z-index:2147483647}html:not(.rp-adm) #chapter-content,html:not(.rp-adm) .chapter-content{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}/* أزرار الهيدر: صندوق واحد متطابق للوضع الليلي وجرس الإشعارات — نفس العرض والارتفاع والزوايا والحشو والمحاذاة */
+header #rp-bell#rp-bell,header #rp-theme-btn#rp-theme-btn{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;padding:0!important;margin:0!important;border-radius:12px!important;box-sizing:border-box!important;align-self:center!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important}
+header #rp-bell>i,header #theme-icon{font-size:18px!important;line-height:18px!important;display:inline-block!important}
+header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-webkit-text-stroke:.7px currentColor;paint-order:stroke fill}
+@media (max-width:360px){header #rp-bell#rp-bell,header #rp-theme-btn#rp-theme-btn{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-height:34px!important;flex:0 0 34px!important;border-radius:12px!important}}
+/* R مرسوم: مقدمة قصيرة (القلم بيلف حوالي ثانية) بعدها الحرف بيترسم في حوالي 3 ثواني، والحالة الثابتة هي R الكامل */
+#rp-tile-r path{stroke-dasharray:1;stroke-dashoffset:0}
+@media (prefers-reduced-motion:no-preference){
+  #rp-tile-r{animation:rpDrawHold 7s linear infinite}
+  #rp-tile-r .rp-r1{stroke-width:7.4;animation:rpDrawA 7s linear infinite}
+  #rp-tile-r .rp-r2{stroke-width:6.8;animation:rpDrawB 7s linear infinite}
+  #rp-tile-r .rp-r3{stroke-width:6;animation:rpDrawC 7s linear infinite}
+}
+@keyframes rpDrawA{0%{stroke-dasharray:.10 .90;stroke-dashoffset:1}13%{stroke-dasharray:.10 .90;stroke-dashoffset:0}13.2%{stroke-dasharray:1 1;stroke-dashoffset:1}52%{stroke-dasharray:1 1;stroke-dashoffset:0}100%{stroke-dasharray:1 1;stroke-dashoffset:0}}
+@keyframes rpDrawB{0%,1.5%{stroke-dasharray:.10 .90;stroke-dashoffset:1}14.5%{stroke-dasharray:.10 .90;stroke-dashoffset:0}14.7%{stroke-dasharray:1 1;stroke-dashoffset:1}60%{stroke-dasharray:1 1;stroke-dashoffset:0}100%{stroke-dasharray:1 1;stroke-dashoffset:0}}
+@keyframes rpDrawC{0%,3%{stroke-dasharray:.10 .90;stroke-dashoffset:1}16%{stroke-dasharray:.10 .90;stroke-dashoffset:0}16.2%{stroke-dasharray:1 1;stroke-dashoffset:1}68%{stroke-dasharray:1 1;stroke-dashoffset:0}100%{stroke-dasharray:1 1;stroke-dashoffset:0}}
+@keyframes rpDrawHold{0%,97%{opacity:1}100%{opacity:0}}
+</style><style>@keyframes rppdfsp{to{transform:rotate(360deg)}}</style><style>' + fc + '</style>
+</head>
+<body class="bg-parchment text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+<script>document.documentElement.classList.add("rp-boot");window.__rpBootChk=function(){if(window.__rpRowsOk&&window.__rpHeroOk)requestAnimationFrame(function(){setTimeout(function(){document.documentElement.classList.remove("rp-boot")},60)})};setTimeout(function(){document.documentElement.classList.remove("rp-boot")},1000);</script>
+
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <symbol id="rp-logo-sym" viewBox="0 0 100 100">
   <defs>
@@ -6015,192 +6469,7 @@ html.rp-boot #view-home>*:nth-child(2){animation-delay:.06s}html.rp-boot #view-h
     </script>
     
 <!-- ==================== التحديث الشامل: الزجاج السائل الفاخر + التعليقات السحابية الثابتة ==================== -->
-<style id="liquid-glass-pro-styles">
-    /* خلفية الإضاءة الديناميكية خلف الزجاج السائل */
-    #liquid-ambient-bg {
-        display: none;
-        position: fixed;
-        inset: 0;
-        z-index: -1;
-        pointer-events: none;
-        overflow: hidden;
-    }
-    html.liquid-glass #liquid-ambient-bg {
-        display: block;
-        background: linear-gradient(135deg, #e2f1ec 0%, #f7f3e8 50%, #e6eef8 100%);
-    }
-    html.dark.liquid-glass #liquid-ambient-bg {
-        background: linear-gradient(135deg, #020813 0%, #041f19 50%, #0a0f24 100%);
-    }
-    .liquid-orb {
-        position: absolute;
-        border-radius: 50%;
-        filter: blur(75px);
-        opacity: 0.65;
-        animation: floatOrb 18s infinite alternate ease-in-out;
-    }
-    html.dark.liquid-glass .liquid-orb {
-        opacity: 0.45;
-        filter: blur(90px);
-    }
-    .liquid-orb-1 {
-        width: 450px; height: 450px;
-        background: radial-gradient(circle, var(--brand-primary), transparent 70%);
-        top: -10%; right: -5%;
-    }
-    .liquid-orb-2 {
-        width: 400px; height: 400px;
-        background: radial-gradient(circle, var(--brand-accent), transparent 70%);
-        bottom: -10%; left: -5%;
-        animation-delay: -6s;
-    }
-    .liquid-orb-3 {
-        width: 350px; height: 350px;
-        background: radial-gradient(circle, #38bdf8, transparent 70%);
-        top: 40%; left: 35%;
-        animation-delay: -12s;
-    }
-    @keyframes floatOrb {
-        0% { transform: translate(0, 0) scale(1); }
-        50% { transform: translate(-40px, 30px) scale(1.12); }
-        100% { transform: translate(30px, -40px) scale(0.95); }
-    }
 
-    /* تفريغ الخلفية المصمتة عند تفعيل الزجاج السائل */
-    html.liquid-glass body {
-        background: transparent !important;
-    }
-
-    /* تأثير الزجاج السائل الحقيقي (Apple iOS 26 / visionOS Liquid Glass) */
-    html.liquid-glass header {
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.22)) !important;
-        backdrop-filter: blur(28px) saturate(200%) !important;
-        -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.75) !important;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06), inset 0 1px 2px rgba(255, 255, 255, 0.9) !important;
-    }
-    html.dark.liquid-glass header {
-        background: linear-gradient(135deg, rgba(15, 23, 42, 0.55), rgba(15, 23, 42, 0.28)) !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.22) !important;
-    }
-
-    /* الكروت والحاويات الرئيسية بالزجاج السائل ثلاثي الأبعاد */
-    html.liquid-glass #author-bio-card,
-    html.liquid-glass #novels-grid > div,
-    html.liquid-glass #novel-details-content,
-    html.liquid-glass #novel-promo-video-section,
-    html.liquid-glass #novel-chapters-section,
-    html.liquid-glass #chapters-list-grid > div,
-    html.liquid-glass #view-reader > div:first-child,
-    html.liquid-glass #chapter-comments-section,
-    html.liquid-glass footer,
-    html.liquid-glass #pdf-modal > div,
-    html.liquid-glass #content-password-modal > div,
-    html.liquid-glass #control-panel-modal > div {
-        background: linear-gradient(145deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.24) 100%) !important;
-        backdrop-filter: blur(26px) saturate(190%) !important;
-        -webkit-backdrop-filter: blur(26px) saturate(190%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.75) !important;
-        box-shadow: 
-            0 18px 40px -10px rgba(15, 23, 42, 0.1),
-            inset 0 2px 3px 0 rgba(255, 255, 255, 0.95),
-            inset 0 -1px 2px 0 rgba(255, 255, 255, 0.4) !important;
-    }
-
-    html.dark.liquid-glass #author-bio-card,
-    html.dark.liquid-glass #novels-grid > div,
-    html.dark.liquid-glass #novel-details-content,
-    html.dark.liquid-glass #novel-promo-video-section,
-    html.dark.liquid-glass #novel-chapters-section,
-    html.dark.liquid-glass #chapters-list-grid > div,
-    html.dark.liquid-glass #view-reader > div:first-child,
-    html.dark.liquid-glass #chapter-comments-section,
-    html.dark.liquid-glass footer,
-    html.dark.liquid-glass #pdf-modal > div,
-    html.dark.liquid-glass #content-password-modal > div,
-    html.dark.liquid-glass #control-panel-modal > div {
-        background: linear-gradient(145deg, rgba(30, 41, 59, 0.48) 0%, rgba(15, 23, 42, 0.28) 100%) !important;
-        backdrop-filter: blur(28px) saturate(200%) !important;
-        -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.16) !important;
-        box-shadow: 
-            0 20px 50px -12px rgba(0, 0, 0, 0.65),
-            inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.28),
-            inset 0 -1px 2px 0 rgba(255, 255, 255, 0.08) !important;
-    }
-
-    /* حركة انسيابية للكروت في وضع الزجاج السائل */
-    html.liquid-glass #novels-grid > div:hover,
-    html.liquid-glass #chapters-list-grid > div:hover {
-        transform: translateY(-6px) scale(1.01);
-        border-color: rgba(245, 158, 11, 0.65) !important;
-        box-shadow: 
-            0 25px 50px -12px rgba(var(--brand-primary-rgb), 0.22),
-            inset 0 2px 4px 0 rgba(255, 255, 255, 1) !important;
-    }
-
-    /* البانر الرئيسي (Hero) والأزرار بلمعة الزجاج السائل */
-    html.liquid-glass .theme-bg-gradient,
-    html.liquid-glass .theme-bg-primary {
-        background: linear-gradient(135deg, rgba(var(--brand-primary-rgb), 0.78), rgba(2, 44, 34, 0.85)) !important;
-        backdrop-filter: blur(22px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.35) !important;
-        box-shadow: 
-            0 14px 34px rgba(var(--brand-primary-rgb), 0.3),
-            inset 0 1.5px 2px rgba(255, 255, 255, 0.45) !important;
-    }
-
-    /* ورقة القراءة في وضع الزجاج السائل مع الحفاظ على راحة العين */
-    html.liquid-glass #reader-paper {
-        background: rgba(252, 248, 242, 0.72) !important;
-        backdrop-filter: blur(24px) saturate(160%) !important;
-        -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
-        border: 1px solid rgba(255, 255, 255, 0.8) !important;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08), inset 0 2px 4px rgba(255, 255, 255, 0.9) !important;
-    }
-    html.dark.liquid-glass #reader-paper {
-        background: rgba(15, 23, 42, 0.68) !important;
-        color: #f1f5f9 !important;
-        border: 1px solid rgba(255, 255, 255, 0.15) !important;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1.5px 2px rgba(255, 255, 255, 0.2) !important;
-    }
-
-    /* الحقول الداخلية وصناديق التعليقات في الزجاج السائل */
-    html.liquid-glass input:not([type="color"]),
-    html.liquid-glass textarea,
-    html.liquid-glass select,
-    html.liquid-glass .comment-card-item {
-        background: rgba(255, 255, 255, 0.55) !important;
-        backdrop-filter: blur(12px) !important;
-        -webkit-backdrop-filter: blur(12px) !important;
-        border: 1px solid rgba(255, 255, 255, 0.7) !important;
-        box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.85) !important;
-    }
-    html.dark.liquid-glass input:not([type="color"]),
-    html.dark.liquid-glass textarea,
-    html.dark.liquid-glass select,
-    html.dark.liquid-glass .comment-card-item {
-        background: rgba(15, 23, 42, 0.55) !important;
-        border: 1px solid rgba(255, 255, 255, 0.14) !important;
-        box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.12) !important;
-        color: #f8fafc !important;
-    }
-
-    .social-glass-btn {
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .social-glass-btn:hover {
-        transform: translateY(-3px) scale(1.07);
-    }
-    .star-rating-input i {
-        transition: transform 0.15s ease, color 0.15s ease;
-    }
-    .star-rating-input i:hover {
-        transform: scale(1.25);
-    }
-</style>
 
 <script id="platform-enhancements-v2">
 (function() {
@@ -13321,96 +13590,7 @@ window.NX_CLOUD_TTS_URL = window.NX_CLOUD_TTS_URL || '';
      تحديث الأداء الشامل (إصلاح الـ PDF + إنهاء لاج الزجاج السائل + دعم العامية المصرية)
      يوضع قبل </body> مباشرة دون حذف أي شيء من الكود الأصلي
      ============================================================================ -->
-<style id="performance-and-pdf-fixes-style">
-    /* 1. إنهاء لاج وتهنيج الزجاج السائل (GPU Acceleration & Paint Containment) */
-    #liquid-ambient-bg {
-        will-change: auto !important;
-        contain: strict !important;
-        transform: translateZ(0);
-    }
-    /* إيقاف الأنيميشن المستمر للكرات الخلفية الذي يسبب سحب الرامات واللاج أثناء السكرول */
-    .liquid-orb {
-        animation: none !important;
-        filter: blur(55px) !important;
-        transform: translate3d(0, 0, 0) !important;
-        will-change: auto !important;
-    }
-    html.dark.liquid-glass .liquid-orb {
-        filter: blur(65px) !important;
-    }
 
-    /* تخفيف عبء الـ Backdrop Blur عن الكروت المتكررة لمنع التقطيع أثناء السكرول */
-    html.liquid-glass #novels-grid > div,
-    html.liquid-glass #chapters-list-grid > div,
-    html.liquid-glass .comment-card-item {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-        background: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.72) 100%) !important;
-        transform: translateZ(0);
-        contain: layout style;
-    }
-    html.dark.liquid-glass #novels-grid > div,
-    html.dark.liquid-glass #chapters-list-grid > div,
-    html.dark.liquid-glass .comment-card-item {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-        background: linear-gradient(145deg, rgba(30, 41, 59, 0.88) 0%, rgba(15, 23, 42, 0.78) 100%) !important;
-        transform: translateZ(0);
-        contain: layout style;
-    }
-
-    /* الإبقاء على الزجاج السائل الفاخر في العناصر الرئيسية الثابتة فقط وبأداء سريع */
-    html.liquid-glass header,
-    html.liquid-glass #author-bio-card,
-    html.liquid-glass #novel-details-content,
-    html.liquid-glass #reader-paper {
-        backdrop-filter: blur(14px) saturate(140%) !important;
-        -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
-        transform: translate3d(0, 0, 0);
-    }
-
-    /* 2. تنسيقات الطباعة والـ PDF الاحترافية بدون تقطيع الحروف العربية */
-    @media print {
-        @page {
-            size: A4 portrait;
-            margin: 18mm 15mm;
-        }
-        html, body {
-            background: #ffffff !important;
-            color: #000000 !important;
-            font-family: 'Amiri', 'Cairo', serif !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            height: auto !important;
-            overflow: visible !important;
-        }
-        body > *:not(#print-area) {
-            display: none !important;
-        }
-        #print-area {
-            display: block !important;
-            visibility: visible !important;
-            position: static !important;
-            width: 100% !important;
-            background: #ffffff !important;
-            color: #111827 !important;
-            padding: 0 !important;
-            margin: 0 !important;
-        }
-        #print-area * {
-            visibility: visible !important;
-        }
-        .pdf-chapter-block {
-            page-break-before: always;
-            break-before: page;
-            padding-top: 10px;
-        }
-        .pdf-cover-block {
-            page-break-after: always;
-            break-after: page;
-        }
-    }
-</style>
 
 <script id="all-in-one-fixes-script">
 (function() {
@@ -14428,169 +14608,7 @@ window.addEventListener('load', () => {
   setInterval(function () { try { paint(); } catch (e) {} }, 700);
 })();
 </script>
-<style id="rp-nm-global">
-:root{--g-bg:#e6ede8;--g-d:#c3cdc6;--g-l:#fbfffc;--g-t:#0f3d2e;--g-s:#6b7f74;--g-a:15,107,74}
-html.dark{--g-bg:#17261f;--g-d:#0d1712;--g-l:#213629;--g-t:#f1f5f3;--g-s:#8aa095;--g-a:52,211,153}
-body,html body.bg-parchment{background:var(--g-bg)!important}
-#rp-acct-page,#rp-all-page,#rp-prof-page,#rp-notif-page{background:var(--g-bg)!important;color:var(--g-t)}
-/* هيدر وفوتر */
-header.sticky{background:var(--g-bg)!important;border:0!important;box-shadow:0 10px 24px -10px var(--g-d)!important;backdrop-filter:none!important}
-footer.mt-16{background:var(--g-bg)!important;border:0!important;box-shadow:inset 0 12px 20px -14px var(--g-d)!important}
-/* الكروت */
-.dynamic-card-radius:not(.theme-bg-gradient):not(#reader-paper),.rp-card,.rp-adm-card{background:var(--g-bg)!important;border:0!important;box-shadow:9px 9px 20px var(--g-d),-9px -9px 20px var(--g-l)!important}
-.rp-item,.rp-note{background:var(--g-bg)!important;border:0!important;box-shadow:inset 4px 4px 9px var(--g-d),inset -4px -4px 9px var(--g-l)!important;border-radius:18px}
-/* الحقول */
-.rp-in,.rp-adm-in,input[type=text],input[type=email],input[type=password],input[type=search],input[type=number],input[type=url],textarea,select{background:var(--g-bg)!important;border:0!important;outline:0;color:var(--g-t)!important;box-shadow:inset 5px 5px 10px var(--g-d),inset -5px -5px 10px var(--g-l)!important;border-radius:16px}
-.rp-in:focus,.rp-adm-in:focus,input:focus,textarea:focus,select:focus{box-shadow:inset 5px 5px 10px var(--g-d),inset -5px -5px 10px var(--g-l),0 0 0 2px rgba(var(--g-a),.45)!important}
-input[type=checkbox],input[type=radio],input[type=range]{box-shadow:none!important}
-/* الأزرار */
-.rp-btn{box-shadow:7px 7px 15px var(--g-d),-7px -7px 15px var(--g-l)!important;border-radius:16px}
-.rp-btn:active{box-shadow:inset 4px 4px 8px rgba(0,0,0,.3)!important}
-.rp-btn.sec,.rp-btn.ghost,.rp-btn.gray{background:var(--g-bg)!important;color:rgb(var(--g-a))!important}
-.rp-pill{box-shadow:inset 2px 2px 5px var(--g-d),inset -2px -2px 5px var(--g-l)}
-.rp-chip{box-shadow:inset 2px 2px 5px rgba(0,0,0,.12)}
-/* مودالات وقوائم */
-#control-panel-modal>div,#pdf-modal>div,#content-password-modal>div,#secret-pin-modal>div{background:var(--g-bg)!important;border:0!important;box-shadow:14px 14px 30px var(--g-d),-14px -14px 30px var(--g-l)!important;color:var(--g-t)}
-header.sticky button:not(#header-logo-icon),header.sticky a.rounded-full{background:var(--g-bg)!important;border:0!important;box-shadow:5px 5px 10px var(--g-d),-5px -5px 10px var(--g-l)!important;color:rgb(var(--g-a))!important}
-header.sticky button:active{box-shadow:inset 3px 3px 7px var(--g-d),inset -3px -3px 7px var(--g-l)!important}
-html.is-native-app header.sticky button:not(#header-logo-icon){box-shadow:0 5px 12px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.5)!important;background:linear-gradient(145deg,var(--g-bg),var(--g-d))!important}html.is-native-app header.sticky button:active{box-shadow:inset 0 3px 8px rgba(0,0,0,.35)!important}
-.rp-rall{display:inline-flex!important;align-items:center;gap:7px;background:var(--g-bg)!important;color:rgb(var(--g-a))!important;padding:8px 15px!important;border-radius:16px;font:800 .78rem Cairo,sans-serif!important;box-shadow:5px 5px 11px var(--g-d),-5px -5px 11px var(--g-l)!important;transition:box-shadow .15s,transform .15s}.rp-rall i{font-size:.62rem;transition:transform .2s}.rp-rall:active{box-shadow:inset 3px 3px 7px var(--g-d),inset -3px -3px 7px var(--g-l)!important}.rp-rall:hover i{transform:translateX(-3px)}html.dark .rp-rall{color:rgb(var(--g-a))!important}
-.rp-bb{background:var(--g-bg)!important;border-radius:13px!important;box-shadow:4px 4px 9px var(--g-d),-4px -4px 9px var(--g-l)!important;transition:box-shadow .15s}.rp-bb.g{color:#15803d!important}.rp-bb.r{color:#dc2626!important}html.dark .rp-bb.g{color:#4ade80!important}html.dark .rp-bb.r{color:#f87171!important}.rp-bb:active{box-shadow:inset 3px 3px 7px var(--g-d),inset -3px -3px 7px var(--g-l)!important}
-.rp-rhead h3{color:var(--g-t)}
-.rp-sub,.rp-lbl{color:var(--g-s)!important}
-html.dark .rp-card,html.dark .rp-item{color:var(--g-t)}
-.text-slate-800,.dark .text-slate-100{color:var(--g-t)}
-/* شريط التطبيق السفلي والمكتبة */
-html.is-native-app #app-tabbar{background:var(--g-bg)!important;box-shadow:0 -8px 22px -8px var(--g-d),0 -2px 0 var(--g-l)!important;border-radius:26px 26px 0 0!important}
-#app-tabbar button{color:var(--g-s)!important}
-#app-tabbar button.on{color:rgb(var(--g-a))!important}
-#app-tabbar button.on i{background:var(--g-bg)!important;box-shadow:inset 3px 3px 7px var(--g-d),inset -3px -3px 7px var(--g-l)!important;color:rgb(var(--g-a))!important}
-html.is-native-app.lib-open #app-lib,html.is-native-app.search-open #app-search{background:var(--g-bg)!important;color:var(--g-t)!important}
-#app-lib button[data-tab]{background:var(--g-bg)!important;border:0!important;box-shadow:5px 5px 10px var(--g-d),-5px -5px 10px var(--g-l)!important;color:var(--g-s)!important}
-#app-lib button[data-tab].on{box-shadow:inset 4px 4px 8px var(--g-d),inset -4px -4px 8px var(--g-l)!important;color:rgb(var(--g-a))!important}
-#app-lib #app-lib [class*=card],#app-lib [class*=item]{background:var(--g-bg)!important;border:0!important;box-shadow:7px 7px 15px var(--g-d),-7px -7px 15px var(--g-l)!important}
-/* قائمة حسابي والتابات */
-.rp-mi,html.dark .rp-mi{background:var(--g-bg)!important;color:var(--g-t)!important;box-shadow:8px 8px 17px var(--g-d),-8px -8px 17px var(--g-l)!important;border-radius:22px}
-.rp-mi:active{box-shadow:inset 5px 5px 10px var(--g-d),inset -5px -5px 10px var(--g-l)!important}
-.rp-mi .ic{box-shadow:inset 3px 3px 7px rgba(255,255,255,.22),4px 4px 10px var(--g-d)!important}
-.rp-mi .tx small,.rp-mi .ch{color:var(--g-s)!important}
-.rp-mi.out,html.dark .rp-mi.out{background:var(--g-bg)!important}
-.rp-mi.out .tx b{color:#dc2626}
-.rp-seg,html.dark .rp-seg{background:var(--g-bg)!important;box-shadow:inset 5px 5px 10px var(--g-d),inset -5px -5px 10px var(--g-l)!important;border-radius:18px}
-.rp-seg button{color:var(--g-s)!important}
-.rp-seg button.on,html.dark .rp-seg button.on{background:var(--g-bg)!important;color:rgb(var(--g-a))!important;box-shadow:4px 4px 9px var(--g-d),-4px -4px 9px var(--g-l)!important}
-.rp-tab,.rp-subtabs button{background:var(--g-bg)!important;color:var(--g-s)!important;border:0!important;box-shadow:4px 4px 9px var(--g-d),-4px -4px 9px var(--g-l)!important}
-.rp-tab.on,.rp-subtabs button.on{color:rgb(var(--g-a))!important;box-shadow:inset 4px 4px 8px var(--g-d),inset -4px -4px 8px var(--g-l)!important}
-/* صفحة البروفايل */
-.rp-pf-hero,html.dark .rp-pf-hero{background:var(--g-bg)!important;border:0!important;box-shadow:10px 10px 22px var(--g-d),-10px -10px 22px var(--g-l)!important;color:var(--g-t)}
-.rp-pf-body{background:transparent!important}
-.rp-pf-st div,html.dark .rp-pf-st div{background:var(--g-bg)!important;box-shadow:inset 4px 4px 9px var(--g-d),inset -4px -4px 9px var(--g-l)!important;border-radius:18px}
-.rp-pf-st b{color:rgb(var(--g-a))!important}.rp-pf-st span{color:var(--g-s)!important}
-.rp-pf-name,.rp-pf-title{color:var(--g-t)!important}.rp-pf-bio{color:var(--g-s)!important}
-.rp-pf-tag{box-shadow:inset 2px 2px 5px rgba(0,0,0,.1)}
-.rp-pf-soc a,.rp-pf-soc button{box-shadow:5px 5px 11px var(--g-d),-5px -5px 11px var(--g-l)!important}
-.rp-pf-av{box-shadow:7px 7px 14px var(--g-d),-7px -7px 14px var(--g-l)!important}
-/* الإشعارات */
-.rp-np-top{background:var(--g-bg)!important;color:var(--g-t)!important;box-shadow:0 10px 22px -10px var(--g-d)!important}
-.rp-np-back{background:var(--g-bg)!important;color:rgb(var(--g-a))!important;box-shadow:5px 5px 10px var(--g-d),-5px -5px 10px var(--g-l)!important}
-.rp-np-back:active{box-shadow:inset 3px 3px 7px var(--g-d),inset -3px -3px 7px var(--g-l)!important}
-.rp-n-card,html.dark .rp-n-card{background:var(--g-bg)!important;border:0!important;box-shadow:8px 8px 18px var(--g-d),-8px -8px 18px var(--g-l)!important;border-radius:22px;color:var(--g-t)}
-.rp-n-card.new{box-shadow:8px 8px 18px var(--g-d),-8px -8px 18px var(--g-l),inset 4px 0 0 rgb(var(--g-a))!important}
-.rp-n-text,html.dark .rp-n-text{color:var(--g-s)!important}.rp-n-date{color:var(--g-s)!important}
-/* صفحة الرواية من جوا */
-#novel-details-content,#novel-chapters-section{background:var(--g-bg)!important;border:0!important;box-shadow:10px 10px 22px var(--g-d),-10px -10px 22px var(--g-l)!important}
-.rpnd-title{color:var(--g-t)!important}
-.rpnd-chip,html.dark .rpnd-chip{background:var(--g-bg)!important;color:rgb(var(--g-a))!important;box-shadow:inset 2px 2px 5px var(--g-d),inset -2px -2px 5px var(--g-l)}
-.rpnd-tile{box-shadow:7px 7px 15px var(--g-d),-7px -7px 15px var(--g-l)!important}
-.rpnd-tile:active{box-shadow:inset 4px 4px 9px rgba(0,0,0,.35)!important}
-#rp-fav-btn.rpnd-fav,#rp-fav-btn.rpnd-fav:not(.nx-fav-on){background:var(--g-bg)!important;border:0!important;color:#e11d48!important;box-shadow:7px 7px 15px var(--g-d),-7px -7px 15px var(--g-l)!important}
-#rp-fav-btn.rpnd-fav.nx-fav-on{background:linear-gradient(135deg,#f43f5e,#be123c)!important;color:#fff!important}
-.rpnd-stats,.rpnd-sts{background:var(--g-bg)!important;border:0!important;box-shadow:inset 5px 5px 11px var(--g-d),inset -5px -5px 11px var(--g-l)!important;border-radius:20px}
-.rpnd-st .v{color:var(--g-t)!important}.rpnd-st .l,.rpnd-hint{color:var(--g-s)!important}
-.rpnd-syn,.rpnd-syn h3{color:var(--g-t)!important}.rpnd-syn p{color:var(--g-s)!important}
-/* قايمة الفصول */
-#chapters-list-grid>div,html.dark #chapters-list-grid>div{background:var(--g-bg)!important;border:0!important;box-shadow:7px 7px 15px var(--g-d),-7px -7px 15px var(--g-l)!important;border-radius:20px}
-#chapters-list-grid>div:hover{background:var(--g-bg)!important}
-#chapters-list-grid>div:active{box-shadow:inset 4px 4px 9px var(--g-d),inset -4px -4px 9px var(--g-l)!important}
-#chapters-list-grid>div>div:first-child>div:first-child{background:var(--g-bg)!important;box-shadow:inset 3px 3px 7px var(--g-d),inset -3px -3px 7px var(--g-l)!important}
-#chapters-list-grid h4,#chapters-list-grid>div:hover h4{color:var(--g-t)!important}
-/* ===== الشريط السفلي: زجاج سائل شفاف — فقاعة بتنزلق بين التابات + تقعير متحرك + اسم تحت كل أيقونة ===== */
-@property --tb-x{syntax:'<length>';inherits:true;initial-value:50px}
-html.is-native-app #app-tabbar{left:14px!important;right:14px!important;bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;height:66px;padding:0 4px!important;border-radius:33px!important;background:transparent!important;border:0!important;align-items:center!important;box-shadow:0 10px 22px -12px rgba(15,23,42,.2),0 1px 4px rgba(15,23,42,.05)!important;isolation:isolate;z-index:9340;transition:--tb-x .24s cubic-bezier(.3,1.12,.5,1),transform .3s,opacity .2s}
-html.is-native-app.dark #app-tabbar{box-shadow:0 12px 26px -12px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.25)!important}
-html.is-native-app.kb-open #app-tabbar{transform:translateY(140%);opacity:0;pointer-events:none}
-html.is-native-app #app-tabbar::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:33px;pointer-events:none;
-  background:transparent;
-  -webkit-backdrop-filter:blur(3px) saturate(1.15);backdrop-filter:blur(3px) saturate(1.15);
-  -webkit-mask-image:radial-gradient(circle 34px at var(--tb-x,50%) 8px,transparent 32px,#000 34px);mask-image:radial-gradient(circle 34px at var(--tb-x,50%) 8px,transparent 32px,#000 34px);
-  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 0 3px 6px -5px rgba(255,255,255,.15);}
-html.is-native-app.dark #app-tabbar::before{background:linear-gradient(135deg,rgba(255,255,255,.02),rgba(20,28,26,.03));
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.12)}
-html.is-native-app #app-tabbar::after{display:none!important}
-/* الفقاعة المشتركة اللي بتنزلق */
-#app-tabbar .tb-bub{display:none}
-html.is-native-app #app-tabbar .tb-bub{display:block;position:absolute;z-index:0;top:-18px;left:0;width:52px;height:52px;transform:translateX(calc(var(--tb-x,50px) - 26px));border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.4),transparent 55%),linear-gradient(150deg,rgba(var(--brand-primary-rgb),.98),rgba(var(--brand-primary-rgb),.74));
-  box-shadow:0 0 0 4px rgba(255,255,255,.3),0 10px 20px -4px rgba(var(--brand-primary-rgb),.5),inset 0 1.5px 1px rgba(255,255,255,.6)}
-html.is-native-app #app-tabbar .tb-bub.jelly{animation:tbJelly .6s cubic-bezier(.3,1.2,.5,1)}
-@keyframes tbJelly{0%{scale:1 1}28%{scale:1.4 .84}62%{scale:.95 1.09}100%{scale:1 1}}
-/* ===== عدسة زجاجية (زي الفيديو): شفافة، بلور وتشبّع للي وراها، حافة لامعة، بتكبر لما تلمسها وبتتمدد وهي بتتحرك ===== */
-html.is-native-app #app-tabbar{touch-action:none}
-html.is-native-app #app-tabbar.dragging{transition:transform .3s,opacity .2s!important}
-html.is-native-app #app-tabbar .tb-bub{transform:none!important;translate:calc(var(--tb-x,50px) - 29px) 0;transform-origin:50% 50%;width:58px;height:58px;top:-21px;will-change:transform,scale;
-  background:radial-gradient(120% 80% at 26% 8%,rgba(255,255,255,.8),rgba(255,255,255,0) 46%),radial-gradient(90% 55% at 74% 102%,rgba(255,255,255,.4),rgba(255,255,255,0) 62%),linear-gradient(160deg,rgba(var(--brand-primary-rgb),.6),rgba(var(--brand-primary-rgb),.32));
-  -webkit-backdrop-filter:blur(7px) saturate(1.9) brightness(1.12);backdrop-filter:blur(7px) saturate(1.9) brightness(1.12);
-  border:1px solid rgba(255,255,255,.6);
-  box-shadow:inset 0 2px 3px rgba(255,255,255,.9),inset 0 -4px 7px rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.16),0 12px 22px -8px rgba(var(--brand-primary-rgb),.55),0 2px 7px rgba(0,0,0,.2);
-  transition:scale .28s cubic-bezier(.3,1.5,.5,1),filter .2s}
-html.is-native-app #app-tabbar .tb-bub.press{scale:1.22 1.22;filter:brightness(1.12) saturate(1.2)}
-html.is-native-app.dark #app-tabbar .tb-bub{border-color:rgba(255,255,255,.4);background:radial-gradient(120% 80% at 26% 8%,rgba(255,255,255,.5),rgba(255,255,255,0) 46%),radial-gradient(90% 55% at 74% 102%,rgba(255,255,255,.22),rgba(255,255,255,0) 62%),linear-gradient(160deg,rgba(var(--brand-primary-rgb),.55),rgba(var(--brand-primary-rgb),.26))}
-html.is-native-app #app-tabbar button{position:relative;z-index:1;height:100%;padding:0!important;color:rgba(15,23,42,.74)!important;gap:3px!important;background:none!important;-webkit-tap-highlight-color:transparent;justify-content:center!important}
-html.dark.is-native-app #app-tabbar button{color:rgba(255,255,255,.8)!important}
-html.is-native-app #app-tabbar button span{display:block!important;font-size:.64rem;line-height:1;font-weight:800;letter-spacing:0;text-shadow:0 0 6px rgba(255,255,255,.7);transition:color .2s,transform .3s}
-html.dark.is-native-app #app-tabbar button span{text-shadow:none}
-html.is-native-app #app-tabbar button i{width:30px!important;height:26px!important;font-size:1.12rem!important;background:transparent!important;box-shadow:none!important;color:inherit!important;border-radius:0!important;transition:transform .38s cubic-bezier(.3,1.3,.5,1),color .2s!important;animation:none!important}
-html.is-native-app #app-tabbar button:active i{transform:scale(.88)!important}
-html.is-native-app #app-tabbar button.on i{transform:translateY(-21px)!important;color:#fff!important;background:transparent!important;box-shadow:none!important}
-html.is-native-app #app-tabbar button.on span{color:rgb(var(--brand-primary-rgb))!important;transform:translateY(1px)}
-html.dark.is-native-app #app-tabbar button.on span{color:var(--brand-accent)!important}
-html.is-native-app #app-tabbar button.on:active i{transform:translateY(-21px) scale(.9)!important}
-/* لون تلقائي حسب الخلفية */
-html.is-native-app #app-tabbar button[data-tone="dark"],html.dark.is-native-app #app-tabbar button[data-tone="dark"]{color:#fff!important}
-html.is-native-app #app-tabbar button[data-tone="dark"] span{text-shadow:0 1px 3px rgba(0,0,0,.55)!important}
-html.is-native-app #app-tabbar button[data-tone="light"],html.dark.is-native-app #app-tabbar button[data-tone="light"]{color:#0b1220!important}
-html.is-native-app #app-tabbar button[data-tone="light"] span{text-shadow:0 0 5px rgba(255,255,255,.6)!important}
-html.is-native-app #app-tabbar button.on[data-tone="dark"] span,html.dark.is-native-app #app-tabbar button.on[data-tone="dark"] span{color:#fff!important}
-html.is-native-app #app-tabbar button.on[data-tone="light"] span,html.dark.is-native-app #app-tabbar button.on[data-tone="light"] span{color:#0b1220!important}
-html.is-native-app #app-tabbar button i{transition:transform .38s cubic-bezier(.3,1.3,.5,1),color .3s!important}
-/* ===== عدسة كبسولة زجاجية جوه الشريط (زي فيديو iOS 26): الأيقونة تفضل مكانها وتتلوّن تحت العدسة ===== */
-html.is-native-app #app-tabbar::before{-webkit-mask-image:none!important;mask-image:none!important}
-html.is-native-app #app-tabbar .tb-bub{width:var(--tb-w,84px);height:56px;top:5px;border-radius:28px;translate:calc(var(--tb-x,50px) - var(--tb-w,84px) / 2) 0;
-  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 45%,rgba(255,255,255,.08)),radial-gradient(120% 90% at 50% -10%,rgba(255,255,255,.25),rgba(255,255,255,0) 55%);
-  -webkit-backdrop-filter:blur(2px) saturate(1.6) brightness(1.04);backdrop-filter:blur(2px) saturate(1.6) brightness(1.04);
-  border:1px solid rgba(255,255,255,.5);
-  box-shadow:inset 0 1.5px 1.5px rgba(255,255,255,.85),inset 0 -2px 4px rgba(255,255,255,.28),inset 0 0 14px rgba(255,255,255,.18),0 6px 14px -6px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.12);
-  transition:scale .3s cubic-bezier(.3,1.5,.5,1),filter .2s}
-html.is-native-app.dark #app-tabbar .tb-bub{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.06) 45%,rgba(255,255,255,.1)),radial-gradient(120% 90% at 50% -10%,rgba(255,255,255,.25),rgba(255,255,255,0) 55%);border-color:rgba(255,255,255,.36)}
-html.is-native-app #app-tabbar .tb-bub.press{scale:1.2 1.24;filter:brightness(1.1) saturate(1.2)}
-@keyframes tbJelly{0%{scale:1 1}30%{scale:1.035 .9}65%{scale:.985 1.05}100%{scale:1 1}}
-html.is-native-app #app-tabbar button.on i{transform:none!important}
-html.is-native-app #app-tabbar button.on i,html.is-native-app #app-tabbar button[data-lit] i{color:var(--brand-accent,#f59e0b)!important}
-html.is-native-app #app-tabbar.dragging button.on:not([data-lit]) i{color:inherit!important}
-html.is-native-app #app-tabbar button.on span{transform:none!important}
-/* ===== تعديلات العدسة: لون أخضر غامق بدل الدهبي + حركة جيلي خفيفة (30%) للشريط الزجاجي ===== */
-html.is-native-app #app-tabbar button.on i,html.is-native-app #app-tabbar button[data-lit] i{color:var(--brand-primary,#065f46)!important;filter:drop-shadow(0 0 3px rgba(255,255,255,.75))}
-html.dark.is-native-app #app-tabbar button.on i,html.dark.is-native-app #app-tabbar button[data-lit] i{color:#10b981!important;filter:none}
-html.is-native-app #app-tabbar button.on span,html.is-native-app #app-tabbar button.on[data-tone="dark"] span,html.is-native-app #app-tabbar button.on[data-tone="light"] span{color:var(--brand-primary,#065f46)!important}
-html.dark.is-native-app #app-tabbar button.on span,html.dark.is-native-app #app-tabbar button.on[data-tone="dark"] span,html.dark.is-native-app #app-tabbar button.on[data-tone="light"] span{color:#10b981!important}
-html.is-native-app #app-tabbar{translate:var(--tb-sk,0px) 0;transform-origin:50% 50%}
-html.is-native-app #app-tabbar.tb-wob{animation:tbBarWob .7s cubic-bezier(.3,1.2,.5,1)}
-@keyframes tbBarWob{0%{scale:1 1}25%{scale:1.011 .972}55%{scale:.996 1.012}80%{scale:1.002 .997}100%{scale:1 1}}
-/* مساحة تحت المحتوى والصفحات الكاملة علشان الشريط العايم ما يغطيش آخر الصفحة */
-html.is-native-app body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
-html.is-native-app #rp-all-page,html.is-native-app #rp-acct-page,html.is-native-app #rp-notif-page,html.is-native-app #rp-prof-page,html.is-native-app #app-search,html.is-native-app #app-lib{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
-html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
-</style>
+
 <script id="rp-glassbar-module">
 (function () {
   /* الشريط السفلي (زجاج سائل): فقاعة مشتركة بتنزلق + تقعير متحرك + قفل أي صفحة مفتوحة عند الضغط */
@@ -14761,24 +14779,7 @@ html.is-native-app #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))!im
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
-<style id="rp-noshot-css">@media print{html:not(.rp-adm) body{display:none!important}}html.rp-shield body>*{visibility:hidden!important}html.rp-shield::after{content:"المحتوى محمي 🔒";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b1210;color:#fff;font:700 20px Cairo,sans-serif;z-index:2147483647}html:not(.rp-adm) #chapter-content,html:not(.rp-adm) .chapter-content{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}/* أزرار الهيدر: صندوق واحد متطابق للوضع الليلي وجرس الإشعارات — نفس العرض والارتفاع والزوايا والحشو والمحاذاة */
-header #rp-bell#rp-bell,header #rp-theme-btn#rp-theme-btn{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;max-height:38px!important;flex:0 0 38px!important;padding:0!important;margin:0!important;border-radius:12px!important;box-sizing:border-box!important;align-self:center!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1!important}
-header #rp-bell>i,header #theme-icon{font-size:18px!important;line-height:18px!important;display:inline-block!important}
-header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-webkit-text-stroke:.7px currentColor;paint-order:stroke fill}
-@media (max-width:360px){header #rp-bell#rp-bell,header #rp-theme-btn#rp-theme-btn{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-height:34px!important;flex:0 0 34px!important;border-radius:12px!important}}
-/* R مرسوم: مقدمة قصيرة (القلم بيلف حوالي ثانية) بعدها الحرف بيترسم في حوالي 3 ثواني، والحالة الثابتة هي R الكامل */
-#rp-tile-r path{stroke-dasharray:1;stroke-dashoffset:0}
-@media (prefers-reduced-motion:no-preference){
-  #rp-tile-r{animation:rpDrawHold 7s linear infinite}
-  #rp-tile-r .rp-r1{stroke-width:7.4;animation:rpDrawA 7s linear infinite}
-  #rp-tile-r .rp-r2{stroke-width:6.8;animation:rpDrawB 7s linear infinite}
-  #rp-tile-r .rp-r3{stroke-width:6;animation:rpDrawC 7s linear infinite}
-}
-@keyframes rpDrawA{0%{stroke-dasharray:.10 .90;stroke-dashoffset:1}13%{stroke-dasharray:.10 .90;stroke-dashoffset:0}13.2%{stroke-dasharray:1 1;stroke-dashoffset:1}52%{stroke-dasharray:1 1;stroke-dashoffset:0}100%{stroke-dasharray:1 1;stroke-dashoffset:0}}
-@keyframes rpDrawB{0%,1.5%{stroke-dasharray:.10 .90;stroke-dashoffset:1}14.5%{stroke-dasharray:.10 .90;stroke-dashoffset:0}14.7%{stroke-dasharray:1 1;stroke-dashoffset:1}60%{stroke-dasharray:1 1;stroke-dashoffset:0}100%{stroke-dasharray:1 1;stroke-dashoffset:0}}
-@keyframes rpDrawC{0%,3%{stroke-dasharray:.10 .90;stroke-dashoffset:1}16%{stroke-dasharray:.10 .90;stroke-dashoffset:0}16.2%{stroke-dasharray:1 1;stroke-dashoffset:1}68%{stroke-dasharray:1 1;stroke-dashoffset:0}100%{stroke-dasharray:1 1;stroke-dashoffset:0}}
-@keyframes rpDrawHold{0%,97%{opacity:1}100%{opacity:0}}
-</style>
+
 <script id="rp-noshot">
 /* حماية من اللقطات في المتصفح لغير الأدمن. تنبيه: المتصفح مش بيقدر يمنع لقطة الشاشة من النظام نفسه؛ ده بيصعّبها (طباعة/PrintScreen/تبديل نافذة). المنع الحقيقي في التطبيق (FLAG_SECURE). */
 (function () {
@@ -14875,7 +14876,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
       '<div id="rp-pdf-s" style="font-size:13px;opacity:.85;min-height:20px">جاري التحضير…</div>' +
       '<div style="height:8px;background:#1e293b;border-radius:99px;margin:14px 0;overflow:hidden"><div id="rp-pdf-b" style="height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#fbbf24);transition:width .25s"></div></div>' +
       '<div id="rp-pdf-btns"><button id="rp-pdf-x" type="button" style="background:#334155;color:#fff;border:0;border-radius:12px;padding:9px 20px;font-weight:700;font-family:inherit;font-size:14px">إلغاء</button></div></div>' +
-      '<style>@keyframes rppdfsp{to{transform:rotate(360deg)}}</style>';
+      '';
     document.body.appendChild(o);
     var ui = { cancelled: false, el: o,
       status: function (t, p) { var s = document.getElementById('rp-pdf-s'), b = document.getElementById('rp-pdf-b'); if (s) s.textContent = t; if (b && p != null) b.style.width = Math.max(0, Math.min(100, p)) + '%'; },
@@ -14987,7 +14988,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
   }
   async function rasterSvg(el) {
     var xml = new XMLSerializer().serializeToString(el), fc = await fontCss();
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '">' + (fc ? '<style>' + fc + '</style>' : '') + '<foreignObject width="100%" height="100%">' + xml + '</foreignObject></svg>';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '">' + (fc ? '' : '') + '<foreignObject width="100%" height="100%">' + xml + '</foreignObject></svg>';
     var img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     await new Promise(function (ok, no) { img.onload = ok; img.onerror = function () { no(new Error('svg')); }; });
     var cv = document.createElement('canvas'); cv.width = Math.round(W * SCALE); cv.height = Math.round(H * SCALE);
