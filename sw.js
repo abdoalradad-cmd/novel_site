@@ -35,6 +35,12 @@ self.addEventListener('activate', (e) => {
     // منمسحش كاش القشرة بين النسخ: التحديث بيعتمد عليه علشان يفتح فورًا
     const keys = await caches.keys();
     await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    /* النسخة الجديدة بترطّب المستند المحفوظ علشان الفتحة الجاية تبقى على البناء الجديد */
+    try {
+      const home = scopeUrl('./');
+      const res = await fetch('./', { cache: 'reload' });
+      if (res && res.ok && home) { const cache = await caches.open(CACHE); await cache.put(home, res.clone()); }
+    } catch (err) {}
     await self.clients.claim();
   })());
 });
@@ -138,6 +144,12 @@ async function handle(e, req) {
     return net;
   }
 }
+
+/* الصفحة بتطلب تفعيل النسخة الجديدة بعد ما ترجع من الخلفية (تحديث معلّق) */
+self.addEventListener('message', (e) => {
+  const d = e.data || {};
+  if (d.type === 'skip-waiting') self.skipWaiting();
+});
 
 // تخزين مسبق من أول فتحة: الصفحة ترسل قائمة الملفات التي حمّلتها
 self.addEventListener('message', (e) => {

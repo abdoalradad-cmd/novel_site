@@ -15327,7 +15327,24 @@ window.addEventListener('load', () => {
   /* السيرفس وركر على الموقع كمان: بيجيب الصفحة من الشبكة دايمًا (مفيش نسخة قديمة تظهر الأول) */
   try {
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) { try { reg.update(); } catch (e) {} setInterval(function () { try { if (!document.hidden) reg.update(); } catch (e) {} }, 1800000); }).catch(function () {});
+      var rpHidAt = 0;
+      navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+        try { reg.update(); } catch (e) {}
+        setInterval(function () { try { if (!document.hidden) reg.update(); } catch (e) {} }, 1800000);
+        /* تحديث معلّق: لو التطبيق رجع من الخلفية بعد دقيقة أو أكتر، نفعّل النسخة الجديدة ونحدّث المستند المحفوظ — من غير إعادة تحميل ظاهرة */
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) { rpHidAt = Date.now(); return; }
+          if (!rpHidAt || Date.now() - rpHidAt < 60000) return;
+          rpHidAt = 0;
+          try {
+            reg.update().then(function () {
+              var w = reg.waiting;
+              if (!w) return;
+              try { w.postMessage({ type: 'skip-waiting' }); } catch (e) {}
+            }).catch(function () {});
+          } catch (e) {}
+        });
+      }).catch(function () {});
     }
   } catch (e) {}
 })();
