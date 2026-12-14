@@ -9423,7 +9423,15 @@ document.addEventListener('click', function (e) {
   window.__rpSchedOf = function (nid, i) { return relOf(novelById(nid), +i); };
   function parts(ms) { var s = Math.max(0, Math.floor((ms - Date.now()) / 1000)); return { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60, left: s }; }
   var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
-  window.__rpLeft = function (ms) { var p = parts(ms); if (!p.left) return 'نزل دلوقتي'; return (p.d ? p.d + ' يوم ' : '') + p2(p.h) + ':' + p2(p.m) + ':' + p2(p.s); };
+  var ar2 = function (n) { var t = (n < 10 ? '0' : '') + n; return t.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
+   var arN = function (n) { try { return Number(n).toLocaleString('ar-EG', { useGrouping: false }); } catch (e) { return String(n); } };
+   window.__rpLeft = function (ms) {
+     var p = parts(ms);
+     if (!p.left) return 'نزل دلوقتي';
+     /* أيام: «باقي ٦ أيام» — أقل من يوم: ساعات:دقايق بس، بأرقام عربية وترتيب واضح */
+     if (p.d >= 1) return 'باقي ' + arN(p.d) + (p.d === 1 ? ' يوم' : ' أيام');
+     return ar2(p.h) + ':' + ar2(p.m);
+   };
   function when(ms) { try { return new Date(ms).toLocaleString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }); } catch (e) { return new Date(ms).toString(); } }
 
   /* ---------- CSS ---------- */
@@ -9433,7 +9441,7 @@ document.addEventListener('click', function (e) {
     '#rp-sch .lk{font-size:2.6rem;line-height:1;margin-bottom:6px}#rp-sch h3{font-size:1.15rem;font-weight:900;margin:0 0 4px}#rp-sch .nv{opacity:.75;font-size:.85rem;margin-bottom:2px}#rp-sch .wh{opacity:.9;font-size:.88rem;margin:8px 0 14px}' +
     '#rp-sch .cd{display:flex;gap:8px;justify-content:center;direction:ltr;margin:6px 0 16px}#rp-sch .cd div{min-width:64px;padding:10px 4px 8px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}#rp-sch .cd b{display:block;font-size:1.7rem;font-weight:900;font-variant-numeric:tabular-nums;color:#fcd34d}#rp-sch .cd span{font-size:.68rem;opacity:.75}' +
     '#rp-sch button{display:block;width:100%;padding:13px;margin-top:9px;border-radius:15px;border:0;font:inherit;font-weight:900;font-size:.98rem;cursor:pointer}#rp-sch .nt{background:linear-gradient(135deg,#f59e0b,#f97316);color:#1c1002}#rp-sch .nt.on{background:rgba(16,185,129,.22);color:#a7f3d0;border:1px solid rgba(16,185,129,.5)}#rp-sch .cl{background:rgba(255,255,255,.1);color:#eafaf3}#rp-sch .go{background:linear-gradient(135deg,#10b981,#059669);color:#fff}' +
-    '.rp-cd{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:8px;background:rgba(245,158,11,.18);color:#b45309;font-size:.7rem;font-weight:900;direction:ltr}html.dark .rp-cd{color:#fcd34d}' +
+    '.rp-cd{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:8px;background:rgba(245,158,11,.18);color:#b45309;font-size:.7rem;font-weight:900;direction:rtl;unicode-bidi:isolate}html.dark .rp-cd{color:#fcd34d}' +
     '.rp-fb{display:inline-flex;align-items:center;gap:3px;margin-inline-start:6px;padding:1px 8px 1px 6px;border-radius:99px;font-size:.66rem;font-weight:900;vertical-align:middle;white-space:nowrap;line-height:1.7}' +
     '.rp-fb.top{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#451a03;box-shadow:0 0 0 1px #f59e0b,0 2px 10px rgba(245,158,11,.45)}.rp-fb.big{background:linear-gradient(135deg,#c4b5fd,#7c3aed);color:#fff}.rp-fb.pro{background:linear-gradient(135deg,#fdba74,#ea580c);color:#fff}.rp-fb.fan{background:rgba(16,185,129,.18);color:#047857;border:1px solid rgba(16,185,129,.4)}html.dark .rp-fb.fan{color:#6ee7b7}' +
     '#rp-fans-strip{margin:0 14px 8px;padding:9px 12px;border-radius:16px;background:linear-gradient(135deg,rgba(245,158,11,.14),rgba(124,58,237,.1));border:1px solid rgba(245,158,11,.3);font-size:.78rem}#rp-fans-strip b{display:block;margin-bottom:5px;font-size:.8rem}#rp-fans-strip .ch{display:inline-flex;align-items:center;gap:4px;margin:2px 3px 2px 0;padding:2px 9px;border-radius:99px;background:rgba(127,127,127,.15);font-weight:800}' +
