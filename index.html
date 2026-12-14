@@ -12127,10 +12127,11 @@ document.addEventListener('click', function (e) {
     return '<div class="rp-bk-cv" data-rp-read="' + esc(n.id) + '" style="background:' + bg + '">' + (rank ? '<span class="rp-rank">' + rank + '</span>' : '') + lk + inner + '</div>';
   }
   function authorHtml(n) { return '<div class="rp-bk-a" data-rp-author="' + esc(authorKey(n)) + '">' + n.author + '</div>'; }
+  function audHtml(n) { try { var r = window.RP_READY && window.RP_READY.novels && window.RP_READY.novels[n.id]; if (!r || !r.d) return ''; return '<span class="rp-aud" title="صوتية — ' + r.d + ' فصل جاهز">🎧 ' + r.d + '</span>'; } catch (e) { return ''; } }
   function btns(n) { return '<button type="button" class="rp-bb g" data-rp-read="' + esc(n.id) + '"><i class="fa-solid fa-book-open"></i> قراءة</button><button type="button" class="rp-bb r" data-rp-pdf="' + esc(n.id) + '"><i class="fa-solid fa-file-pdf"></i> تحميل PDF</button>'; }
   function card(n, o) {
     o = o || {};
-    return '<div class="rp-bk">' + coverHtml(n, o.rank, true) + '<div class="rp-bk-t" data-rp-read="' + esc(n.id) + '">' + n.title + '</div>' + authorHtml(n) + '<div class="rp-bk-m">' + '<svg class="rp-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/></svg>' + '<span>' + (readsOk ? fnum(readsOf(n)) : '–') + '</span>' + (n.isPaper ? ' <span class="rp-ppr">📖 ورقية</span>' : '') + '</div><div class="rp-bbs">' + btns(n).replace('تحميل PDF', 'PDF') + '</div></div>';
+    return '<div class="rp-bk">' + coverHtml(n, o.rank, true) + '<div class="rp-bk-t" data-rp-read="' + esc(n.id) + '">' + n.title + '</div>' + authorHtml(n) + '<div class="rp-bk-m">' + '<svg class="rp-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/></svg>' + '<span>' + (readsOk ? fnum(readsOf(n)) : '–') + '</span>' + (n.isPaper ? ' <span class="rp-ppr">📖 ورقية</span>' : '') + audHtml(n) + '</div><div class="rp-bbs">' + btns(n).replace('تحميل PDF', 'PDF') + '</div></div>';
   }
   function section(icon, title, list, o) {
     o = o || {};
