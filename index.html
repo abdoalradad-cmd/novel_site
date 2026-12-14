@@ -9721,7 +9721,7 @@ document.addEventListener('click', function (e) {
 
 
   /* ===== أدوات مشتركة: رفع صورة، إشعارات المتابعين، مواضيع الإشعارات ===== */
-  function cldReady() { var c = cfg(); return !!(c.cloudName && c.cloudPreset); }
+  function cldReady() { return !!base(); }
   function shrinkImg(file, maxSide) {
     return new Promise(function (res) {
       var img = new Image(), url = URL.createObjectURL(file);
@@ -9737,23 +9737,27 @@ document.addEventListener('click', function (e) {
       img.src = url;
     });
   }
-  // يرفع الصورة إلى Cloudinary (موقع صور منفصل) ويرجّع الرابط. opts: {maxSide, transform, onProgress}
+  // بيرفع الصورة على R2 (نفس تخزين الصوت) ويرجّع رابط بيفتح الصورة مباشرة. opts: {maxSide, kind, onProgress}
   function cldUpload(file, opts) {
     opts = opts || {};
     return new Promise(function (resolve, reject) {
-      if (!cldReady()) return reject(new Error('رفع الصور مش متفعّل لسه'));
+      if (!cldReady()) return reject(new Error('سيرفر الحسابات مش متظبط'));
       if (!/^image\//.test(file.type)) return reject(new Error('اختار ملف صورة'));
+      if (!token()) return reject(new Error('سجّل الدخول الأول'));
       shrinkImg(file, opts.maxSide || 900).then(function (blob) {
-        var fd = new FormData(); fd.append('file', blob, 'img.jpg'); fd.append('upload_preset', cfg().cloudPreset);
-        var x = new XMLHttpRequest(); x.open('POST', 'https://api.cloudinary.com/v1_1/' + cfg().cloudName + '/image/upload');
+        var x = new XMLHttpRequest();
+        x.open('POST', base() + '/api/img?kind=' + encodeURIComponent(opts.kind || 'covers'));
+        x.setRequestHeader('Content-Type', 'image/jpeg');
+        x.setRequestHeader('Authorization', 'Bearer ' + token());
+        x.setRequestHeader('X-Device', devId());
         x.upload.onprogress = function (ev) { if (ev.lengthComputable && opts.onProgress) opts.onProgress(Math.round(ev.loaded / ev.total * 100)); };
         x.onerror = function () { reject(new Error('فشل الرفع، تأكد من النت وجرّب تاني')); };
         x.onload = function () {
           var j = {}; try { j = JSON.parse(x.responseText); } catch (e) {}
-          if (x.status === 200 && j.secure_url) resolve(String(j.secure_url).replace('/upload/', '/upload/' + (opts.transform || 'f_auto,q_auto,w_700') + '/'));
-          else reject(new Error((j.error && j.error.message) ? 'خطأ من موقع الصور: ' + j.error.message : 'فشل الرفع'));
+          if (x.status === 200 && j.url) resolve(String(j.url));
+          else reject(new Error(j.error || 'فشل الرفع'));
         };
-        x.send(fd);
+        x.send(blob);
       });
     });
   }
@@ -10371,7 +10375,7 @@ document.addEventListener('click', function (e) {
         '<label class="rp-lbl">وسوم (افصل بينها بفاصلة)</label><input class="rp-in" data-f="tags" value="' + esc(e.tags) + '" placeholder="تشويق، أسرار، حب">' +
         '<label class="rp-lbl">نبذة عن الرواية</label><textarea class="rp-in" data-f="synopsis" rows="5" maxlength="2000">' + esc(e.synopsis) + '</textarea></div>';
     } else if (S.edTab === 'cover') {
-      var cld = cfg().cloudName && cfg().cloudPreset;
+      var cld = !!base();
       h += '<div class="rp-card"><h3>' + ic('image') + ' غلاف الرواية</h3><div id="rp-cv-prev">' + coverBox({ cover: e.cover, grad: e.grad, icon: e.icon, title: e.title }, true) + '</div>' +
         (cld ? '<input id="rp-cv-file" type="file" accept="image/*" style="display:none"><button type="button" class="rp-btn block" data-act="pickcover" style="margin-top:14px">' + ic('cloud-arrow-up') + ' ارفع صورة الغلاف من جهازك</button><div class="rp-prog" id="rp-cv-prog" style="display:none"><i></i></div><div class="rp-sub" id="rp-cv-msg" style="margin-top:6px">الصورة بتتصغّر وبتترفع لوحدها واللينك بيتحط تلقائي.</div>' : '<div class="rp-note">' + ic('circle-info') + '<div>رفع الصور مش متفعّل لسه. تقدر تلصق رابط صورة (https) تحت، أو الأدمن يفعّل الرفع التلقائي.</div></div>') +
         '<label class="rp-lbl">أو الصق رابط صورة (https)</label><input class="rp-in" dir="ltr" data-f="cover" placeholder="https://..." value="' + esc(e.cover) + '">' +
@@ -10433,7 +10437,7 @@ document.addEventListener('click', function (e) {
     var msg = $('rp-cv-msg'), prog = $('rp-cv-prog');
     if (msg) { msg.textContent = 'جاري تجهيز الصورة…'; msg.style.color = ''; }
     if (prog) { prog.style.display = 'block'; prog.firstChild.style.width = '0'; }
-    cldUpload(file, { maxSide: 900, transform: 'f_auto,q_auto,w_700', onProgress: function (p) { if (prog) prog.firstChild.style.width = p + '%'; if (msg) msg.textContent = 'جاري الرفع…'; } }).then(function (url) {
+    cldUpload(file, { maxSide: 900, kind: 'covers', onProgress: function (p) { if (prog) prog.firstChild.style.width = p + '%'; if (msg) msg.textContent = 'جاري الرفع…'; } }).then(function (url) {
       S.ed.cover = url; markDirty(); renderEditor(); var m2 = $('rp-cv-msg'); if (m2) { m2.textContent = 'تم رفع الغلاف ✅'; m2.className = 'rp-sub rp-ok'; }
     }).catch(function (e) { if (msg) { msg.textContent = e.message; msg.style.color = '#dc2626'; } });
   }
@@ -11606,14 +11610,14 @@ document.addEventListener('click', function (e) {
         if (t.id === 'rp-cv-file' && t.files[0]) { uploadCover(t.files[0]); t.value = ''; return; }
         if (t.id === 'rp-av-file' && t.files[0]) {
           var am = $('rp-av-msg'); if (am) am.textContent = 'جاري رفع الصورة…';
-          cldUpload(t.files[0], { maxSide: 500, transform: 'f_auto,q_auto,w_300,h_300,c_fill,g_face' }).then(function (url) { return api('/api/me', { method: 'PUT', body: { avatar: url } }); })
+          cldUpload(t.files[0], { maxSide: 500, kind: 'avatars' }).then(function (url) { return api('/api/me', { method: 'PUT', body: { avatar: url } }); })
             .then(function (d) { lsSet(USER_KEY, JSON.stringify(d.user)); render(); flash('تم تغيير صورتك ✅'); })
             .catch(function (x) { var m2 = $('rp-av-msg'); if (m2) { m2.textContent = x.message; m2.style.color = '#dc2626'; } });
           t.value = ''; return;
         }
         if (t.id === 'rp-pay-file' && t.files[0]) {
           var um = $('rp-pay-up'); if (um) { um.textContent = 'جاري رفع الصورة…'; um.style.color = ''; }
-          cldUpload(t.files[0], { maxSide: 1400, transform: 'f_auto,q_auto,w_1000' }).then(function (url) { S.payProof = url; render(); flash('تم رفع صورة التحويل ✅'); })
+          cldUpload(t.files[0], { maxSide: 1400, kind: 'proofs' }).then(function (url) { S.payProof = url; render(); flash('تم رفع صورة التحويل ✅'); })
             .catch(function (x) { var m3 = $('rp-pay-up'); if (m3) { m3.textContent = x.message; m3.style.color = '#dc2626'; } });
           t.value = ''; return;
         }
