@@ -3,7 +3,7 @@
    - التحديث ينزل في الخلفية ويُستخدم من الفتحة التالية (مفيش شاشة فاضية ولا إعادة تحميل).
    - بدون إنترنت: الموقع بيفتح عادي من آخر نسخة محفوظة.
    ضع هذا الملف بجانب index.html في مستودع الموقع (بنفس الاسم sw.js). */
-const CACHE = 'radpad-shell-v8'; // RECOVERY-4 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
+const CACHE = 'radpad-shell-v8'; // RECOVERY-5 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
 const CFG_KEY = '__rp_cfg';
 const NET_TIMEOUT = 7000;
 const BRIDGE = 'android-bridge.js?v=32';
@@ -47,6 +47,16 @@ self.addEventListener('activate', (e) => {
           const reqs = await c.keys();
           keep = reqs.some((r) => KEEP_RE.test(r.url));
           if (!keep) console.log('[rp-sw] purge cache:', k, reqs.length);
+          else {
+            /* كاش محفوظ علشان فيه تحميل: بنشيل منه نسخ مستندات الموقع بس — مش الفصول ولا الصوت */
+            const homeKey = scopeUrl('./');
+            for (const r of reqs) {
+              const u = r.url.split('?')[0];
+              if (homeKey && (u === homeKey || u === homeKey + 'index.html')) {
+                try { await c.delete(r); console.log('[rp-sw] prune stale document:', k, u); } catch (err) {}
+              }
+            }
+          }
         } catch (err) {}
         if (!keep) { try { await caches.delete(k); } catch (err) {} }
       }
