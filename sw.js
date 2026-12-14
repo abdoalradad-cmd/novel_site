@@ -1,28 +1,40 @@
 /* RadPad — العمل بدون إنترنت
-   - عند وجود إنترنت: يجلب أحدث نسخة من الموقع ويحفظها (فتظهر الروايات الجديدة فورًا).
-   - بدون إنترنت أو مع شبكة بطيئة: يعرض آخر نسخة محفوظة.
+   - الصفحة الرئيسية تُقدَّم من الجهاز فورًا (من الكاش) مهما كان الاتصال.
+   - التحديث ينزل في الخلفية ويُستخدم من الفتحة التالية (مفيش شاشة فاضية ولا إعادة تحميل).
+   - بدون إنترنت: الموقع بيفتح عادي من آخر نسخة محفوظة.
    ضع هذا الملف بجانب index.html في مستودع الموقع (بنفس الاسم sw.js). */
-const CACHE = 'radpad-v4'; // رفع الرقم بيمسح الكاش القديم كله (كان فيه أجزاء صوت متراكمة بمئات الميجا)
+const CACHE = 'radpad-shell-v5'; // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
 const CFG_KEY = '__rp_cfg';
 const NET_TIMEOUT = 7000;
+const BRIDGE = 'android-bridge.js?v=32';
+
+/* ملفات القشرة اللي بتتخزن مع التثبيت علشان أول فتحة بعد التحديث تبقى فورية */
+const SHELL = ['./', './index.html', BRIDGE];
+
+function scopeUrl(p) { try { return new URL(p, self.registration.scope).href; } catch (e) { return null; } }
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  // أول تثبيت: نحفظ الصفحة الرئيسية فورًا علشان التطبيق يفتح بدون نت حتى لو اتفتح مرة واحدة بس
   e.waitUntil((async () => {
-    try {
-      const cache = await caches.open(CACHE);
-      const home = new URL('./', self.registration.scope).href;
-      const res = await fetch(home, { cache: 'no-cache' });
-      if (res && res.ok) await cache.put(home, res);
-    } catch (err) {}
+    const cache = await caches.open(CACHE);
+    for (const p of SHELL) {
+      const u = scopeUrl(p);
+      if (!u) continue;
+      try {
+        const hit = await cache.match(u, { ignoreSearch: true });
+        if (hit) continue;
+        const res = await fetch(u, { cache: 'no-cache' });
+        if (res && res.ok) await cache.put(u, res.clone());
+      } catch (err) {}
+    }
   })());
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
+    // منمسحش كاش القشرة بين النسخ: التحديث بيعتمد عليه علشان يفتح فورًا
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => !/^radpad-/.test(k)).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -46,8 +58,43 @@ self.addEventListener('fetch', (e) => {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
   if (SKIP.test(url.host + url.pathname)) return;
   if (url.pathname.endsWith('/' + CFG_KEY)) { e.respondWith(cfgResponse()); return; }
+  if (isShell(req, url)) { e.respondWith(shellResponse(e, req)); return; }
   e.respondWith(handle(e, req));
 });
+
+/* القشرة: صفحة الموقع نفسها + سكربت الجسر */
+function isShell(req, url) {
+  if (req.mode === 'navigate') return true;
+  if (url.origin !== self.location.origin) return false;
+  if (/(^|\/)index\.html$/.test(url.pathname)) return true;
+  if (url.pathname.endsWith('/')) return true;
+  if (/\/android-bridge\.js$/.test(url.pathname)) return true;
+  return false;
+}
+
+/* تقديم فوري من الجهاز + تحديث في الخلفية للفتحة اللي بعدها */
+async function shellResponse(e, req) {
+  const cache = await caches.open(CACHE);
+  const home = scopeUrl('./');
+  let cached = null;
+  try { cached = await cache.match(req, { ignoreSearch: true }); } catch (err) {}
+  if (!cached && home) { try { cached = await cache.match(home, { ignoreSearch: true }); } catch (err) {} }
+
+  const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then((res) => {
+    if (res && res.ok) {
+      cache.put(req, res.clone()).catch(() => {});
+      if (home) cache.put(home, res.clone()).catch(() => {});
+      if (req.mode === 'navigate') e.waitUntil(rememberCfg(res.clone()));
+    }
+    return res;
+  });
+  e.waitUntil(net.catch(() => {}));
+
+  if (cached) return cached;
+  try { return await net; } catch (err) {
+    return new Response('<!doctype html><meta charset="utf-8"><title>RadPad</title><body style="font-family:system-ui;background:#065f46;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><b>تعذّر فتح الموقع. جرّب تاني.</b>', { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  }
+}
 
 /* آخر إعدادات تحديث التطبيق (الفيرجن + رابط التحميل) اللي اتقرت من الصفحة الأحدث */
 async function cfgResponse() {
@@ -58,6 +105,7 @@ async function cfgResponse() {
   } catch (err) {}
   return new Response('{}', { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 }
+
 async function rememberCfg(res) {
   try {
     const t = await res.clone().text();
@@ -68,41 +116,20 @@ async function rememberCfg(res) {
   } catch (err) {}
 }
 
+/* بقية الملفات: الشبكة أولًا مع مهلة، والكاش لو الشبكة اتأخرت أو فشلت */
 async function handle(e, req) {
   const cache = await caches.open(CACHE);
-  // الشبكة أولًا؛ ولو أي تحميل نجح (حتى بعد انتهاء المهلة) يُحفظ في الخلفية
-  // الصفحة الرئيسية: نتجاوز كاش المتصفح (10 دقايق في GitHub Pages) علشان التعديلات الجديدة تظهر فورًا
-  const isPage = req.mode === 'navigate' || /\/(index\.html)?$/.test(new URL(req.url).pathname);
-  const net = (isPage ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req)).then((res) => {
-    // مبنخزّنش الصوت ولا أي ملف كبير (كان بيملّى مساحة الموبايل)
+  const net = fetch(req).then((res) => {
     const ct = (res && res.headers && res.headers.get('content-type')) || '', cl = +((res && res.headers && res.headers.get('content-length')) || 0);
     if (res && (res.ok || res.type === 'opaque') && !/no-store/i.test(res.headers.get('cache-control') || '') && !/^(audio|video)\//i.test(ct) && cl < 3000000) cache.put(req, res.clone()).catch(() => {});
-    if (isPage && res && res.ok) e.waitUntil(rememberCfg(res.clone()));
     return res;
   });
   e.waitUntil(net.catch(() => {}));
-  // صفحة الموقع: مفيش مهلة — الشبكة تجيب النسخة الحالية، والمحفوظة تظهر بس لو الشبكة فشلت فعلاً.
-  if (isPage) {
-    try {
-      return await net;
-    } catch (err) {
-      const hit = await cache.match(req, { ignoreSearch: true });
-      if (hit) return hit;
-      const home = await cache.match(new URL('./', self.registration.scope).href, { ignoreSearch: true });
-      if (home) return home;
-      return net;
-    }
-  }
   try {
     return await withTimeout(net, NET_TIMEOUT);
   } catch (err) {
-    const hit = await cache.match(req, { ignoreSearch: req.mode === 'navigate' });
+    const hit = await cache.match(req, { ignoreSearch: true });
     if (hit) return hit;
-    if (req.mode === 'navigate') {
-      const home = await cache.match(new URL('./', self.registration.scope).href, { ignoreSearch: true });
-      if (home) return home;
-    }
-    // لا يوجد نسخة محفوظة: انتظر نتيجة الشبكة الأصلية (قد تفشل)
     return net;
   }
 }
