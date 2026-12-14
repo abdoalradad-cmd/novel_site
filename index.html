@@ -14141,20 +14141,42 @@ window.addEventListener('load', () => {
               } catch (e) {}
             }, 400);
           });
-          /* احتياطي لو إشارة Firebase مش متاحة: بنسأل رقم إصدار المحتوى كل ٢٠ ثانية (endpoint صغير) */
+          /* تحديث شبه لحظي من غير Firebase: طلب شرطي كل ٣ ثواني وهو ظاهر بس.
+             لو مفيش تغيير السيرفر بيرجع 304 من غير أي بيانات. */
           try {
+            var rpVerEt = '', rpPcEt = '';
+            function rpBase() { try { return (window.__rp && window.__rp.base) ? window.__rp.base() : ''; } catch (e) { return ''; } }
+            function rpCond(url, etag, onNew) {
+              var b = rpBase(); if (!b) return;
+              var h = {}; if (etag) h['If-None-Match'] = etag;
+              fetch(b + url, { cache: 'no-store', headers: h }).then(function (r) {
+                if (r.status === 304) return null;
+                var ne = r.headers.get('ETag') || '';
+                return r.json().then(function (d) { return { d: d, et: ne }; });
+              }).then(function (res) { if (res) onNew(res.d, res.et); }).catch(function () {});
+            }
             setInterval(function () {
               try {
                 if (document.hidden) return;
-                var b = window.__rp && window.__rp.base ? window.__rp.base() : '';
-                if (!b) return;
-                fetch(b + '/api/novels/ver', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+                rpCond('/api/novels/ver', rpVerEt, function (d, et) {
+                  rpVerEt = et;
                   var v = String((d && d.v) || '');
                   if (!window.__rpNvVer) { window.__rpNvVer = v; return; }
                   if (v && v !== window.__rpNvVer) { window.__rpNvVer = v; try { if (window.rpFreshNovels) window.rpFreshNovels(); } catch (e) {} }
-                }).catch(function () {});
+                });
+                var ov = document.getElementById('rp-pc-ov');
+                if (ov && window.__rpFetchCounts) {
+                  var p = window.__rpSheetPara ? window.__rpSheetPara() : -1;
+                  if (p >= 0) {
+                    rpCond('/api/pc?counts=1&nid=' + encodeURIComponent(window.__rpCurNid ? window.__rpCurNid() : '') + '&ch=' + (window.__rpCurCh ? window.__rpCurCh() : 0), rpPcEt, function (d, et) {
+                      rpPcEt = et;
+                      if (window.__rpFetchCounts) window.__rpFetchCounts();
+                      if (window.__rpFetchPara) window.__rpFetchPara(p);
+                    });
+                  }
+                }
               } catch (e) {}
-            }, 20000);
+            }, 3000);
           } catch (e) {}
 
           db.ref('live/novels').on('value', function () {
@@ -15825,6 +15847,8 @@ window.addEventListener('load', () => {
   window.__rpFetchCounts = function () { try { return fetchCounts(); } catch (e) {} };
   window.__rpFetchPara = function (p) { try { return fetchPara(p); } catch (e) {} };
   window.__rpSheetPara = function () { try { return (typeof sheetPara !== 'undefined') ? sheetPara : -1; } catch (e) { return -1; } };
+  window.__rpCurNid = function () { try { return nid(); } catch (e) { return ''; } };
+  window.__rpCurCh = function () { try { return chIx(); } catch (e) { return 0; } };
 
   /* ---------- رصد اللمس/الضغط على الفقرة ---------- */
   var tapStart = null;
