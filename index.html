@@ -14141,6 +14141,22 @@ window.addEventListener('load', () => {
               } catch (e) {}
             }, 400);
           });
+          /* احتياطي لو إشارة Firebase مش متاحة: بنسأل رقم إصدار المحتوى كل ٢٠ ثانية (endpoint صغير) */
+          try {
+            setInterval(function () {
+              try {
+                if (document.hidden) return;
+                var b = window.__rp && window.__rp.base ? window.__rp.base() : '';
+                if (!b) return;
+                fetch(b + '/api/novels/ver', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+                  var v = String((d && d.v) || '');
+                  if (!window.__rpNvVer) { window.__rpNvVer = v; return; }
+                  if (v && v !== window.__rpNvVer) { window.__rpNvVer = v; try { if (window.rpFreshNovels) window.rpFreshNovels(); } catch (e) {} }
+                }).catch(function () {});
+              } catch (e) {}
+            }, 20000);
+          } catch (e) {}
+
           db.ref('live/novels').on('value', function () {
             clearTimeout(window.__rpLiveN);
             window.__rpLiveN = setTimeout(function () { try { if (window.rpFreshNovels) window.rpFreshNovels(); } catch (e) {} }, 700);
