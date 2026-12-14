@@ -9526,10 +9526,18 @@ document.addEventListener('click', function (e) {
         window.__rpFollowsLoading = true;
         try {
           if (token()) {
-            api('/api/me/follows').then(function (d) {
-              window.__rpFollowsIds = (d.ids || []).map(String); window.__rpFollowsLoading = false;
+            var pFollows = api('/api/me/follows').then(function (d) {
+              window.__rpFollowsIds = (d.ids || []).map(String);
+              return window.__rpFollowsIds;
+            }).catch(function () { window.__rpFollowsIds = []; return []; });
+            /* صفحات الأدمن متابَعة تلقائيًا للكل، ففصولها تفضل ظاهرة زي الأول */
+            var pAdmins = api('/api/authors', { auth: false }).then(function (d) {
+              window.__rpAdminIds = (d.authors || []).filter(function (a) { return a && a.isAdmin; }).map(function (a) { return String(a.id); });
+            }).catch(function () { window.__rpAdminIds = window.__rpAdminIds || []; });
+            Promise.all([pFollows, pAdmins]).then(function () {
+              window.__rpFollowsLoading = false;
               try { upcoming(); } catch (e) {}
-            }).catch(function () { window.__rpFollowsIds = []; window.__rpFollowsLoading = false; });
+            });
           } else { window.__rpFollowsIds = []; window.__rpFollowsLoading = false; }
         } catch (e) { window.__rpFollowsIds = []; window.__rpFollowsLoading = false; }
       }
@@ -9543,6 +9551,7 @@ document.addEventListener('click', function (e) {
       var au = ''; try { au = String(authorUidOf(x.n) || ''); } catch (e) {}
       if (!au) return false;
       if (upMe && au === upMe) return true;
+      if ((window.__rpAdminIds || []).indexOf(au) !== -1) return true;
       return upFollows.indexOf(au) !== -1;
     });
     list.sort(function (a, b) { return a.rel - b.rel; }); list = list.slice(0, 8);
