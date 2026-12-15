@@ -10660,9 +10660,19 @@ document.addEventListener('click', function (e) {
   function onlineCard() {
     var o = S.online;
     function box(n, sub, lbl) { return '<div style="flex:1 1 44%;background:rgba(127,127,127,.12);border-radius:12px;padding:10px;text-align:center"><div style="font-size:1.5rem;font-weight:900">' + n + '</div><div class="rp-sub" style="margin:0">' + lbl + '</div><div class="rp-sub" style="margin:0;font-size:.68rem;opacity:.8">' + sub + '</div></div>'; }
+    /* الإجمالي من البداية: الأجهزة من أول يوم تسجيل زيارات، والحسابات من أول حساب اتسجل */
+    var accN = (o && o.accounts != null) ? o.accounts : (S.usersLoaded ? S.users.length : null);
+    var accFrom = (o && o.firstAccount) ? o.firstAccount : (S.usersLoaded ? S.users.reduce(function (m, u) { return (u.createdAt && (!m || u.createdAt < m)) ? u.createdAt : m; }, 0) : 0);
+    var devN = (o && o.total != null) ? o.total : null;
+    var devFrom = (o && o.totalSince) ? o.totalSince : '';
+    var allTime = '<div class="rp-row" style="flex-wrap:wrap;gap:8px;margin-bottom:8px">' +
+      (devN != null ? '<div style="flex:1 1 44%;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.35);border-radius:12px;padding:10px;text-align:center"><div style="font-size:1.5rem;font-weight:900">' + devN + '</div><div class="rp-sub" style="margin:0">إجمالي الأجهزة من البداية</div><div class="rp-sub" style="margin:0;font-size:.68rem;opacity:.8">' + (devFrom ? 'من ' + esc(devFrom) + ' · ' : '') + 'منهم ' + (o.totalUsers || 0) + ' بحساب</div></div>' : '') +
+      (accN != null ? '<div style="flex:1 1 44%;background:rgba(127,127,127,.12);border-radius:12px;padding:10px;text-align:center"><div style="font-size:1.5rem;font-weight:900">' + accN + '</div><div class="rp-sub" style="margin:0">حسابات من البداية</div><div class="rp-sub" style="margin:0;font-size:.68rem;opacity:.8">' + (accFrom ? 'أول حساب ' + fdate(accFrom) : '') + '</div></div>' : '') +
+      '</div>';
     return '<div class="rp-card"><h3>' + ic('chart-line') + ' الزوار والتطبيق</h3>' + (!o ? '<div class="rp-empty">جاري التحميل…</div>' :
+      allTime +
       '<div class="rp-row" style="flex-wrap:wrap;gap:8px">' + box('🟢 ' + o.online, 'منهم ' + o.onlineUsers + ' بحساب', 'أونلاين دلوقتي') + box(o.day, 'منهم ' + o.dayUsers + ' بحساب', 'النهارده') + box(o.week, 'منهم ' + o.weekUsers + ' بحساب', 'آخر 7 أيام') + box(o.month, 'منهم ' + o.monthUsers + ' بحساب', 'آخر 30 يوم') + '</div>' +
-      '<p class="rp-sub" style="margin-top:8px">العدّ بالجهاز (اللي فتح الموقع أو التطبيق)، حتى من غير تسجيل دخول. «أونلاين» = فاتح من آخر 3 دقايق.' + (o.since ? ' الإحصاء شغال من ' + esc(o.since) + '.' : '') + '</p>') +
+      '<p class="rp-sub" style="margin-top:8px">العدّ بالجهاز (اللي فتح الموقع أو التطبيق)، حتى من غير تسجيل دخول. «أونلاين» = فاتح من آخر 3 دقايق.' + (o.since ? ' تسجيل الزيارات بدأ من ' + esc(o.since) + '.' : '') + '</p>') +
       '<button type="button" class="rp-btn sm sec" data-act="reonline">' + ic('rotate') + ' تحديث</button></div>';
   }
   function loadOnline() { api('/api/admin/online').then(function (d) { S.online = d; if (S.view === 'home' && S.tab === 'users') render(); }).catch(function () {}); }
