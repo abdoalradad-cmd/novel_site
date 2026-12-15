@@ -12787,13 +12787,25 @@ function actBox() {
     words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
     if (cur) lines.push(cur); return lines;
   }
+  /* كاش للصورة: تتجهّز مرة واحدة لكل اقتباس، فالحفظ والمشاركة بياخدوا الـ blob جاهز على طول */
+  var QCB = { k: '', b: null, wait: null };
+  function qKeyOf(q) { return [q && q.t, q && q.n, q && q.c, q && q.a].join('|'); }
   function cardBlob(q, cb) {
-    var sent = false, fin = function (b) { if (!sent) { sent = true; cb(b); } };
+    var qk = qKeyOf(q);
+    if (QCB.b && QCB.k === qk) { try { cb(QCB.b); } catch (e) {} return; }
+    if (QCB.k === qk && QCB.wait) { QCB.wait.push(cb); return; }
+    QCB = { k: qk, b: null, wait: [cb] };
+    var sent = false, fin = function (b) {
+      if (sent) return; sent = true;
+      var w = QCB.wait || [];
+      if (b) QCB = { k: qk, b: b, wait: null }; else QCB = { k: '', b: null, wait: null };
+      w.forEach(function (f) { try { f(b); } catch (e) {} });
+    };
     try {
       var W = 1080, H = 1350;
       var draw = function () {
         try {
-          var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
+          var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d', { alpha: false });
           var g = x.createLinearGradient(0, 0, W, H);
           g.addColorStop(0, '#012018'); g.addColorStop(.5, '#065f46'); g.addColorStop(1, '#022c22');
           x.fillStyle = g; x.fillRect(0, 0, W, H);
@@ -12839,7 +12851,7 @@ function actBox() {
       } else draw();
     } catch (e) { fin(null); }
   }
-  function qB64(b) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = no; r.readAsDataURL(b); }); }
+  function qB64(b) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { var s = String(r.result), i = s.indexOf(','); ok(i >= 0 ? s.slice(i + 1) : s); }; r.onerror = no; r.readAsDataURL(b); }); }
   function qNative() { try { var C = window.Capacitor; if (!(C && C.isPluginAvailable && C.isPluginAvailable('AppNative'))) return null; return (C.Plugins && C.Plugins.AppNative) || (C.registerPlugin && C.registerPlugin('AppNative')); } catch (e) { return null; } }
   function qSaveName(q) { return 'radpad-quote-' + String((q && q.id) || Date.now()).replace(/[^A-Za-z0-9_-]/g, '') + '.png'; }
   function qAnchor(b, name) {
@@ -12853,7 +12865,7 @@ function actBox() {
   }
   /* الحفظ في مجلد التنزيلات مباشرة (في التطبيق): نفس مسار حفظ الـ PDF على الموبايل */
   function qNativeSave(P, b, name) {
-    var id = null, CH = 786432, off = 0;
+    var id = null, CH = 1572864, off = 0;
     function step() {
       if (off >= b.size) return P.fileClose({ id: id }).then(function (r) { id = null; return (r && r.uri) || ''; });
       var sl = b.slice(off, off + CH);
@@ -12865,18 +12877,24 @@ function actBox() {
     });
   }
   function saveImg(q) {
+    var btn = document.getElementById('rp-q-dl'), lbl = btn ? btn.innerHTML : '';
+    function busy(on) { try { if (btn) { btn.disabled = !!on; btn.innerHTML = on ? '⏳ جاري الحفظ…' : lbl; } } catch (e) {} }
+    busy(true);
     cardBlob(q, function (b) {
-      if (!b) { copy(qText(q)); toast('تعذّر تجهيز الصورة — اتنسخ نص الاقتباس'); return; }
+      if (!b) { busy(false); copy(qText(q)); toast('تعذّر تجهيز الصورة — اتنسخ نص الاقتباس'); return; }
       var name = qSaveName(q), P = qNative();
       if (P && P.fileOpen && P.fileWrite && P.fileClose) {
         qNativeSave(P, b, name).then(function () {
+          busy(false);
           toast('الصورة اتحفظت في مجلد «التنزيلات» على الموبايل \uD83D\uDCE5');
         }, function () {
+          busy(false);
           if (qAnchor(b, name)) toast('الصورة نزلت في التنزيلات \uD83D\uDCE5');
           else toast('مش قادر أحفظ الصورة على الجهاز — جرّب «مشاركة»');
         });
         return;
       }
+      busy(false);
       if (qAnchor(b, name)) { toast('الصورة نزلت في التنزيلات \uD83D\uDCE5'); return; }
       toast('مش قادر أحفظ الصورة على الجهاز — جرّب «مشاركة»');
     });
@@ -12984,6 +13002,8 @@ function actBox() {
       $('rp-q-dl').onclick = function () { if (!use()) return; saveImg(q); };
       $('rp-q-copy').onclick = function () { if (!use()) return; copy(qText(q)); };
       $('rp-q-x').onclick = function () { ov.classList.remove('open'); };
+      /* نجهّز الصورة في الخلفية بعد ما الشكل يستقر، فالحفظ يبدأ على طول */
+      try { clearTimeout(ov.__pc); ov.__pc = setTimeout(function () { try { cardBlob(q, function () {}); } catch (e) {} }, 350); } catch (e) {}
     }
     draw(); ov.classList.add('open');
   }
