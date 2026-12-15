@@ -10927,8 +10927,14 @@ document.addEventListener('click', function (e) {
     var lines = [];
     rows.forEach(function (r) {
       r.items.sort(function (a, b) { return b.x - a.x; });
+      /* حروف بعرض صفر بقت جزء من العنصر اللي جنبها (ligature) */
+      for (var z = 0; z < r.items.length - 1; z++) {
+        var zi = r.items[z], zn = r.items[z + 1];
+        if (zi.w <= 0.01 && zn && Math.abs(zi.x - zn.x) <= 0.6) { zn.s = zn.s + zi.s; zi.s = ''; }
+      }
       var line = '', px = null, pw = 0, gapMin = Math.max(1.5, 0.18 * r.h);
       r.items.forEach(function (it) {
+        if (!it.s) return;
         if (px !== null) { var gap = (px - pw) - (it.x + it.w); if (gap > gapMin) line += ' '; }
         line += it.s; px = it.x; pw = it.w;
       });
