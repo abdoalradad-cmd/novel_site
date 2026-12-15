@@ -10666,8 +10666,8 @@ document.addEventListener('click', function (e) {
     var devN = (o && o.total != null) ? o.total : null;
     var devFrom = (o && o.totalSince) ? o.totalSince : '';
     var allTime = '<div class="rp-row" style="flex-wrap:wrap;gap:8px;margin-bottom:8px">' +
-      (devN != null ? '<div style="flex:1 1 44%;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.35);border-radius:12px;padding:10px;text-align:center"><div style="font-size:1.5rem;font-weight:900">' + devN + '</div><div class="rp-sub" style="margin:0">إجمالي الأجهزة من البداية</div><div class="rp-sub" style="margin:0;font-size:.68rem;opacity:.8">' + (devFrom ? 'من ' + esc(devFrom) + ' · ' : '') + 'منهم ' + (o.totalUsers || 0) + ' بحساب</div></div>' : '') +
-      (accN != null ? '<div style="flex:1 1 44%;background:rgba(127,127,127,.12);border-radius:12px;padding:10px;text-align:center"><div style="font-size:1.5rem;font-weight:900">' + accN + '</div><div class="rp-sub" style="margin:0">حسابات من البداية</div><div class="rp-sub" style="margin:0;font-size:.68rem;opacity:.8">' + (accFrom ? 'أول حساب ' + fdate(accFrom) : '') + '</div></div>' : '') +
+      (devN != null ? '<div style="flex:1 1 44%;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.35);border-radius:12px;padding:10px;text-align:center"><div style="font-size:1.5rem;font-weight:900">' + devN + '</div><div class="rp-sub" style="margin:0">إجمالي الأجهزة من البداية</div>' + (devFrom ? '<div class="rp-sub" style="margin:0;font-size:.68rem;opacity:.8">من ' + esc(devFrom) + '</div>' : '') + '</div>' : '') +
+      (accN != null ? '<div style="flex:1 1 44%;background:rgba(127,127,127,.12);border-radius:12px;padding:10px;text-align:center"><div style="font-size:1.5rem;font-weight:900">' + accN + '</div><div class="rp-sub" style="margin:0">حسابات من البداية</div>' + (accFrom ? '<div class="rp-sub" style="margin:0;font-size:.68rem;opacity:.8">أول حساب ' + fdate(accFrom) + '</div>' : '') + '</div>' : '') +
       '</div>';
     return '<div class="rp-card"><h3>' + ic('chart-line') + ' الزوار والتطبيق</h3>' + (!o ? '<div class="rp-empty">جاري التحميل…</div>' :
       allTime +
