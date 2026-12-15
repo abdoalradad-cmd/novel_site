@@ -10895,7 +10895,7 @@ document.addEventListener('click', function (e) {
     var pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
     var out = [], empty = [];
     for (var n = 1; n <= pdf.numPages; n++) {
-      var page = await pdf.getPage(n), tc = await page.getTextContent();
+      var page = await pdf.getPage(n), tc = await page.getTextContent({ disableCombineTextItems: true });
       try { (window.__rpPdfDbg = window.__rpPdfDbg || []).push({ page: n, items: tc.items.map(function (q) { return { s: q.str, x: q.transform[4], y: q.transform[5], h: Math.abs(q.transform[3]), w: q.width }; }) }); } catch (e) {}
       var txt = pdfItemsToText(tc.items || []);
       var pl = txt.split('\n'), num = /^(?:[-–—]\s*)?[0-9\u0660-\u0669]{1,4}(?:\s*[-–—])?$/;
