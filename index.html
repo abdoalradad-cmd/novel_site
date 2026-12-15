@@ -14141,10 +14141,13 @@ window.addEventListener('load', () => {
               } catch (e) {}
             }, 400);
           });
-          /* تحديث شبه لحظي من غير Firebase: طلب شرطي كل ٣ ثواني وهو ظاهر بس.
-             لو مفيش تغيير السيرفر بيرجع 304 من غير أي بيانات. */
+          /* تحديث حي من غير Firebase، بإيقاع متغيّر علشان حصة Cloudflare تفضل في المجاني:
+             ٣ ثواني وقت النشاط (أول دقيقة من فتح الصفحة، أو بعد لمسة/كتابة، أو طول ما شيت التعليقات مفتوح)،
+             ١٥ ثانية باقي الوقت، وصفر طلبات لما الصفحة تكون مخفية. السيرفر بيرجع 304 من غير بيانات لو مفيش تغيير. */
           try {
             var rpVerEt = '', rpPcEt = '';
+            var RP_FAST = 3000, RP_SLOW = 15000, RP_ACT_MS = 20000, RP_BOOT_MS = 60000;
+            var rpActAt = Date.now(), rpBootAt = Date.now(), rpDue = 0;
             function rpBase() { try { return (window.__rp && window.__rp.base) ? window.__rp.base() : ''; } catch (e) { return ''; } }
             function rpCond(url, etag, onNew) {
               var b = rpBase(); if (!b) return;
@@ -14155,9 +14158,15 @@ window.addEventListener('load', () => {
                 return r.json().then(function (d) { return { d: d, et: ne }; });
               }).then(function (res) { if (res) onNew(res.d, res.et); }).catch(function () {});
             }
-            setInterval(function () {
+            function rpSheetOpen() { var ov = document.getElementById('rp-pc-ov'); return !!(ov && ov.classList.contains('open')); }
+            function rpAct() {
+              var was = rpActAt; rpActAt = Date.now();
+              if (rpActAt - was > RP_FAST) { var cap = rpActAt + RP_FAST; if (!rpDue || rpDue > cap) rpDue = cap; }
+            }
+            ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, rpAct, { passive: true, capture: true }); });
+            function rpFast() { var n = Date.now(); return rpSheetOpen() || (n - rpActAt < RP_ACT_MS) || (n - rpBootAt < RP_BOOT_MS); }
+            function rpTick() {
               try {
-                if (document.hidden) return;
                 rpCond('/api/novels/ver', rpVerEt, function (d, et) {
                   rpVerEt = et;
                   var v = String((d && d.v) || '');
@@ -14176,7 +14185,19 @@ window.addEventListener('load', () => {
                   }
                 }
               } catch (e) {}
-            }, 3000);
+            }
+            /* نبضة كل ثانية بتقرر الإيقاع من غير ما تعمل أي طلب، فالطلبات بس هي اللي بتتعدّل */
+            setInterval(function () {
+              try {
+                if (document.hidden) { rpDue = 0; return; }
+                var now = Date.now();
+                if (rpSheetOpen() && (!rpDue || rpDue > now + RP_FAST)) rpDue = now + RP_FAST;
+                if (now < rpDue) return;
+                rpDue = now + (rpFast() ? RP_FAST : RP_SLOW);
+                rpTick();
+              } catch (e) {}
+            }, 1000);
+            document.addEventListener('visibilitychange', function () { if (!document.hidden) { rpDue = 0; rpAct(); } });
           } catch (e) {}
 
           db.ref('live/novels').on('value', function () {
