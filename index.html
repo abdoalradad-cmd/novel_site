@@ -10909,6 +10909,7 @@ document.addEventListener('click', function (e) {
       out.push(txt);
     }
     if (empty.length === pdf.numPages) throw new Error('الملف ده صور مش نص (نسخة سكانر) — محتاج تحويل OCR الأول، مفيش نص اتقرأ من ' + pdf.numPages + ' صفحة');
+    if (empty.length) throw new Error('الصفحات دي فيها صور مش نص: ' + empty.join('، ') + ' — محتاجة OCR قبل الاستيراد، ومفيش حاجة اتستوردت عشان ما ينقصش من الرواية حاجة');
     return { text: out.join('\n\n'), empty: empty, pages: pdf.numPages };
   }
   function pdfItemsToText(items) {
