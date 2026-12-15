@@ -12865,7 +12865,7 @@ function actBox() {
   }
   /* الحفظ في مجلد التنزيلات مباشرة (في التطبيق): نفس مسار حفظ الـ PDF على الموبايل */
   function qNativeSave(P, b, name) {
-    var id = null, CH = 1572864, off = 0;
+    var id = null, CH = 786432, off = 0;
     function step() {
       if (off >= b.size) return P.fileClose({ id: id }).then(function (r) { id = null; return (r && r.uri) || ''; });
       var sl = b.slice(off, off + CH);
