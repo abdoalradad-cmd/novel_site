@@ -14141,13 +14141,17 @@ window.addEventListener('load', () => {
               } catch (e) {}
             }, 400);
           });
-          /* تحديث حي من غير Firebase، بإيقاع متغيّر علشان حصة Cloudflare تفضل في المجاني:
-             ٣ ثواني وقت النشاط (أول دقيقة من فتح الصفحة، أو بعد لمسة/كتابة، أو طول ما شيت التعليقات مفتوح)،
-             ١٥ ثانية باقي الوقت، وصفر طلبات لما الصفحة تكون مخفية. السيرفر بيرجع 304 من غير بيانات لو مفيش تغيير. */
+          /* ---------- التحديث الحي: طلب واحد معلّق ----------
+             الصفحة بتفتح /api/live مرة واحدة، والسيرفر بيرد أول ما رقم التغيير يتغيّر
+             (نشر، فصل جديد، تعليق، تصويت، حذف) أو بعد ٢٥ ثانية لو مفيش تغيير، والصفحة
+             بتعيد فتحه فورًا. يعني طلب واحد كل ٢٥ ثانية بدل ٢٠ طلب في الدقيقة.
+             لو الطلب المعلّق فشل ٣ مرات بنرجع للبولنج الاحتياطي (٣ ثواني وقت النشاط
+             و١٥ ثانية باقي الوقت)، والصفحة المخفية مابتطلبش حاجة خالص. */
           try {
             var rpVerEt = '', rpPcEt = '';
             var RP_FAST = 3000, RP_SLOW = 15000, RP_ACT_MS = 20000, RP_BOOT_MS = 60000;
             var rpActAt = Date.now(), rpBootAt = Date.now(), rpDue = 0;
+            var rpLiveVer = '', rpLiveCtl = null, rpLiveTimer = null, rpLiveFails = 0, rpLiveAbort = 0, rpPollOn = 0;
             function rpBase() { try { return (window.__rp && window.__rp.base) ? window.__rp.base() : ''; } catch (e) { return ''; } }
             function rpCond(url, etag, onNew) {
               var b = rpBase(); if (!b) return;
@@ -14165,6 +14169,7 @@ window.addEventListener('load', () => {
             }
             ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, rpAct, { passive: true, capture: true }); });
             function rpFast() { var n = Date.now(); return rpSheetOpen() || (n - rpActAt < RP_ACT_MS) || (n - rpBootAt < RP_BOOT_MS); }
+            /* الاحتياطي بس: بولنج شرطي لما الطلب المعلّق يفشل */
             function rpTick() {
               try {
                 rpCond('/api/novels/ver', rpVerEt, function (d, et) {
@@ -14186,18 +14191,74 @@ window.addEventListener('load', () => {
                 }
               } catch (e) {}
             }
-            /* نبضة كل ثانية بتقرر الإيقاع من غير ما تعمل أي طلب، فالطلبات بس هي اللي بتتعدّل */
-            setInterval(function () {
+            function rpPollBeat() {
+              if (!rpPollOn) return;
               try {
-                if (document.hidden) { rpDue = 0; return; }
-                var now = Date.now();
-                if (rpSheetOpen() && (!rpDue || rpDue > now + RP_FAST)) rpDue = now + RP_FAST;
-                if (now < rpDue) return;
-                rpDue = now + (rpFast() ? RP_FAST : RP_SLOW);
-                rpTick();
+                if (!document.hidden) {
+                  var now = Date.now();
+                  if (rpSheetOpen() && (!rpDue || rpDue > now + RP_FAST)) rpDue = now + RP_FAST;
+                  if (now >= rpDue) { rpDue = now + (rpFast() ? RP_FAST : RP_SLOW); rpTick(); }
+                }
               } catch (e) {}
-            }, 1000);
-            document.addEventListener('visibilitychange', function () { if (!document.hidden) { rpDue = 0; rpAct(); } });
+              setTimeout(rpPollBeat, 1000);
+            }
+            function rpPollStart() { if (!rpPollOn) { rpPollOn = 1; rpPollBeat(); } }
+            function rpPollStop() { rpPollOn = 0; }
+            /* اللي بيحصل لما رقم التغيير يتغيّر */
+            function rpLiveRefresh() {
+              try { if (window.rpFreshNovels) window.rpFreshNovels(); } catch (e) {}
+              try {
+                if (document.getElementById('rp-pc-ov') && window.__rpFetchCounts) {
+                  window.__rpFetchCounts();
+                  var p = window.__rpSheetPara ? window.__rpSheetPara() : -1;
+                  if (p >= 0 && window.__rpFetchPara) window.__rpFetchPara(p);
+                }
+              } catch (e) {}
+            }
+            function rpLiveStop() {
+              if (rpLiveTimer) { clearTimeout(rpLiveTimer); rpLiveTimer = null; }
+              if (rpLiveCtl) { rpLiveAbort = 1; try { rpLiveCtl.abort(); } catch (e) {} rpLiveCtl = null; }
+            }
+            function rpLiveSchedule(ms) {
+              if (document.hidden) return;
+              if (rpLiveTimer) clearTimeout(rpLiveTimer);
+              rpLiveTimer = setTimeout(rpLiveOpen, ms);
+            }
+            function rpLiveOpen() {
+              rpLiveTimer = null;
+              if (document.hidden || rpLiveCtl) return;
+              var b = rpBase(); if (!b) { rpLiveSchedule(5000); return; }
+              var ctl = null;
+              try { ctl = new AbortController(); } catch (e) { ctl = null; }
+              rpLiveCtl = ctl;
+              var guard = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} }, 35000);
+              var opt = { cache: 'no-store' }; if (ctl) opt.signal = ctl.signal;
+              fetch(b + '/api/live?v=' + encodeURIComponent(rpLiveVer) + '&t=25', opt)
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (d) {
+                  clearTimeout(guard); rpLiveCtl = null;
+                  if (!d || d.v === undefined || d.v === null) throw new Error('bad-live');
+                  var nv = String(d.v);
+                  var changed = !!rpLiveVer && nv !== rpLiveVer;
+                  rpLiveVer = nv;
+                  rpLiveFails = 0;
+                  rpPollStop();
+                  if (changed) rpLiveRefresh();
+                  rpLiveSchedule(150);
+                })
+                .catch(function () {
+                  clearTimeout(guard); rpLiveCtl = null;
+                  if (rpLiveAbort) { rpLiveAbort = 0; return; }
+                  rpLiveFails++;
+                  if (rpLiveFails >= 3) rpPollStart();
+                  rpLiveSchedule(Math.min(20000, 2000 * rpLiveFails));
+                });
+            }
+            document.addEventListener('visibilitychange', function () {
+              if (document.hidden) { rpLiveStop(); }
+              else { rpLiveStop(); rpLiveOpen(); }
+            });
+            rpLiveOpen();
           } catch (e) {}
 
           db.ref('live/novels').on('value', function () {
