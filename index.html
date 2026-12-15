@@ -10896,6 +10896,7 @@ document.addEventListener('click', function (e) {
     var out = [], empty = [];
     for (var n = 1; n <= pdf.numPages; n++) {
       var page = await pdf.getPage(n), tc = await page.getTextContent();
+      try { (window.__rpPdfDbg = window.__rpPdfDbg || []).push({ page: n, items: tc.items.map(function (q) { return { s: q.str, x: q.transform[4], y: q.transform[5], h: Math.abs(q.transform[3]), w: q.width }; }) }); } catch (e) {}
       var txt = pdfItemsToText(tc.items || []);
       var pl = txt.split('\n'), num = /^(?:[-–—]\s*)?[0-9\u0660-\u0669]{1,4}(?:\s*[-–—])?$/;
       while (pl.length && num.test(pl[0].trim())) pl.shift();
@@ -10911,17 +10912,17 @@ document.addEventListener('click', function (e) {
     var its = [];
     items.forEach(function (it) {
       if (!it || !it.str) return;
-      var tr = it.transform || [1, 0, 0, 1, 0, 0];
-      its.push({ y: tr[5], x: tr[4], w: it.width || 0, s: it.str, h: Math.abs(tr[3]) || 10 });
+      var tr = it.transform || [1, 0, 0, 1, 0, 0], hh = Math.abs(tr[3]) || 10;
+      its.push({ y: tr[5], yc: tr[5] + 0.35 * hh, x: tr[4], w: it.width || 0, s: it.str, h: hh });
     });
-    its.sort(function (a, b) { return b.y - a.y || b.x - a.x; });
+    its.sort(function (a, b) { return b.yc - a.yc || b.x - a.x; });
     var rows = [], cur = null;
     its.forEach(function (it) {
       if (cur) {
-        var tol = Math.max(2, 0.45 * Math.max(cur.h, it.h));
-        if (Math.abs(cur.y - it.y) <= tol) { cur.items.push(it); if (it.h > cur.h) cur.h = it.h; return; }
+        var tol = Math.max(1.5, 0.30 * Math.max(cur.h, it.h));
+        if (Math.abs(cur.yc - it.yc) <= tol) { cur.items.push(it); if (it.h > cur.h) cur.h = it.h; return; }
       }
-      cur = { y: it.y, h: it.h, items: [it] }; rows.push(cur);
+      cur = { y: it.y, yc: it.yc, h: it.h, items: [it] }; rows.push(cur);
     });
     var lines = [];
     rows.forEach(function (r) {
