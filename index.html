@@ -10897,9 +10897,10 @@ document.addEventListener('click', function (e) {
     for (var n = 1; n <= pdf.numPages; n++) {
       var page = await pdf.getPage(n), tc = await page.getTextContent({ disableCombineTextItems: true });
       var txt = pdfItemsToText(tc.items || []);
-      var pl = txt.split('\n'), num = /^(?:[-–—]\s*)?[0-9\u0660-\u0669]{1,4}(?:\s*[-–—])?$/;
-      while (pl.length && num.test(pl[0].trim())) pl.shift();
-      while (pl.length && num.test(pl[pl.length - 1].trim())) pl.pop();
+      var pl = txt.split('\n'), numAny = /^(?:[-–—]\s*)?(?:صفحة|صفحه|page|p\.)?\s*[0-9\u0660-\u0669]{1,4}\s*(?:[\/\\-–—]\s*[0-9\u0660-\u0669]{1,4})?\s*[-–—]?$/i;
+      var numTop = /^(?:[-–—]\s*)?(?:صفحة|صفحه|page|p\.)\s*[0-9\u0660-\u0669]{1,4}\s*(?:[\/\\-–—]\s*[0-9\u0660-\u0669]{1,4})?\s*[-–—]?$|^[-–—]?\s*[0-9\u0660-\u0669]{1,4}\s*[\/\\]\s*[0-9\u0660-\u0669]{1,4}\s*[-–—]?$/i;
+      while (pl.length && numTop.test(pl[0].trim())) pl.shift();
+      while (pl.length && numAny.test(pl[pl.length - 1].trim())) pl.pop();
       txt = pl.join('\n');
       if (txt.replace(/\s/g, '').length < 20) empty.push(n);
       out.push(txt);
