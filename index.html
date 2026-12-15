@@ -10794,8 +10794,8 @@ document.addEventListener('click', function (e) {
               (e.lockMode === 'some' ? '<button type="button" class="rp-btn sm ' + (c.locked ? '' : 'sec') + '" data-act="chlock" data-i="' + i + '">' + ic(c.locked ? 'lock' : 'lock-open') + ' ' + (c.locked ? 'مقفول' : 'مفتوح') + '</button>' : '') +
               '<button type="button" class="rp-btn sm red" data-act="chdel" data-i="' + i + '">' + ic('trash') + '</button></div></div>' : '') + '</div>';
         }).join('') + '</div>' +
-        '<div class="rp-row" style="margin-top:12px"><button type="button" class="rp-btn sec" data-act="chadd">' + ic('plus') + ' فصل جديد</button><button type="button" class="rp-btn sec" data-act="chtxt">' + ic('file-import') + ' استيراد من ملف</button></div><input id="rp-txt-file" type="file" accept=".txt,.docx,.pdf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none">' +
-        '<p class="rp-sub" style="margin-top:8px">يقبل Word (.docx) وPDF وملف نصي (.txt). لو الملف فيه عناوين زي «الفصل الأول» أو «الباب الأول» أو «مقدمة» بيتقسّم لفصول لوحدها، والنص بيتنقل زي ما هو من غير أي تعديل.</p><div id="rp-imp-msg" class="rp-sub" style="margin-top:6px"></div></div>';
+        '<div class="rp-row" style="margin-top:12px"><button type="button" class="rp-btn sec" data-act="chadd">' + ic('plus') + ' فصل جديد</button><button type="button" class="rp-btn sec" data-act="chtxt">' + ic('file-import') + ' استيراد من ملف</button></div><input id="rp-txt-file" type="file" accept=".txt,text/plain" style="display:none">' +
+        '<p class="rp-sub" style="margin-top:8px">يقبل ملف نصي (.txt). لو الملف فيه عناوين زي «الفصل الأول» أو «الباب الأول» أو «مقدمة» بيتقسّم لفصول لوحدها، والنص بيتنقل زي ما هو من غير أي تعديل.</p><div id="rp-imp-msg" class="rp-sub" style="margin-top:6px"></div></div>';
     } else {
       var lm = e.lockMode;
       h += '<div class="rp-card"><h3>' + ic('lock') + ' القفل بباسورد</h3><p class="rp-sub">اختياري. القارئ لازم يكتب الباسورد علشان يفتح.</p><div class="rp-seg"><button type="button" data-act="lockmode" data-v="none" class="' + (lm === 'none' ? 'on' : '') + '">من غير قفل</button><button type="button" data-act="lockmode" data-v="all" class="' + (lm === 'all' ? 'on' : '') + '">كل الرواية</button><button type="button" data-act="lockmode" data-v="some" class="' + (lm === 'some' ? 'on' : '') + '">فصول معينة</button></div>' +
@@ -10897,6 +10897,10 @@ document.addEventListener('click', function (e) {
     for (var n = 1; n <= pdf.numPages; n++) {
       var page = await pdf.getPage(n), tc = await page.getTextContent();
       var txt = pdfItemsToText(tc.items || []);
+      var pl = txt.split('\n'), num = /^(?:[-–—]\s*)?[0-9\u0660-\u0669]{1,4}(?:\s*[-–—])?$/;
+      while (pl.length && num.test(pl[0].trim())) pl.shift();
+      while (pl.length && num.test(pl[pl.length - 1].trim())) pl.pop();
+      txt = pl.join('\n');
       if (txt.replace(/\s/g, '').length < 20) empty.push(n);
       out.push(txt);
     }
@@ -10930,28 +10934,43 @@ document.addEventListener('click', function (e) {
     return t;
   }
   /* تقسيم الفصول: عناوين عربية وإنجليزية + أرقام لوحدها لو مفيش عناوين */
+  function isHeadLine(t) {
+    if (!t || t.length > 60) return false;
+    if (/[.،؛؟!]$/.test(t)) return false;                    /* جملة عادية مش عنوان */
+    if (/^(?:المقدمة|مقدمة|الخاتمة|خاتمة|إهداء|اهداء|الإهداء|نهاية|النهاية|prologue|epilogue)$/i.test(t)) return true;
+    var m = /^(?:[#\-–—]+\s*)?(?:ال)?(?:فصل|باب|جزء|سفر|chapter|part)\s+(.*)$/i.exec(t);
+    if (!m) return /^(?:[#\-–—]+\s*)?(?:ال)?(?:فصل|باب|جزء|سفر)$/i.test(t);
+    var rest = String(m[1] || '').replace(/[:\-–—]+$/, '').trim();
+    if (!rest) return t.length <= 12;
+    var words = rest.split(/\s+/).filter(Boolean);
+    return rest.length <= 40 && words.length <= 5;
+  }
   function splitChapters(text) {
-    var lines = text.split('\n'), heads = [];
-    var named = /^\s*(?:[#\-–—]*\s*)?((?:ال)?(?:فصل|باب|جزء|سفر|chapter|part)\s+[^\n]{0,60})$/i;
-    var alone = /^\s*(?:المقدمة|مقدمة|الخاتمة|خاتمة|إهداء|اهداء|الإهداء|نهاية|النهاية|prologue|epilogue)\s*$/i;
-    var pos = 0;
+    var lines = text.split('\n'), heads = [], seen = {}, pos = 0;
     lines.forEach(function (ln) {
-      var t = ln.trim(), isHead = false;
-      if (t.length > 0 && t.length <= 70 && (named.test(t) || alone.test(t))) isHead = true;
-      if (isHead) heads.push({ at: pos, title: t, len: ln.length + 1 });
+      var t = ln.trim();
+      if (t && isHeadLine(t)) {
+        var key = t.replace(/\s+/g, ' ').toLowerCase();
+        if (!seen[key]) { seen[key] = 1; heads.push({ at: pos, title: t, len: ln.length + 1 }); }
+      }
       pos += ln.length + 1;
     });
     if (heads.length < 2) {
-      var nums = [], p2 = 0;
+      var nums = [], p2 = 0, seenN = {};
       lines.forEach(function (ln) {
         var t = ln.trim();
-        if (/^(?:[-–—]\s*)?[0-9\u0660-\u0669]{1,4}(?:\s*[-–—])?$/.test(t)) nums.push({ at: p2, title: t, len: ln.length + 1 });
+        if (/^(?:[-–—]\s*)?[0-9\u0660-\u0669]{1,4}(?:\s*[-–—])?$/.test(t) && !seenN[t]) { seenN[t] = 1; nums.push({ at: p2, title: t, len: ln.length + 1 }); }
         p2 += ln.length + 1;
       });
       if (nums.length >= 3) heads = nums;
     }
     var parts = [];
     if (heads.length >= 2) {
+      var firstAt = heads[0].at;
+      if (firstAt > 0) {
+        var pre = text.slice(0, firstAt).trim();
+        if (pre) parts.push({ title: '', content: pre, locked: false, preamble: true });
+      }
       heads.forEach(function (h, k) {
         var from = h.at + h.len, to = (k + 1 < heads.length) ? heads[k + 1].at : text.length;
         var content = text.slice(from, to).trim();
@@ -10964,10 +10983,10 @@ document.addEventListener('click', function (e) {
   function importTxt(text) {
     var e = S.ed; text = String(text || '').replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').trim();
     if (!text) { impMsg('الملف فاضي — مفيش نص اتقرأ', true); return; }
-    var parts = splitChapters(text);
-    parts.forEach(function (p) { if (!p.title) p.title = 'الفصل ' + (e.chapters.length + 1); });
-    if (e.chapters.length === 1 && !e.chapters[0].content.trim()) e.chapters = [];
-    parts.forEach(function (p) { e.chapters.push(p); });
+    var parts = splitChapters(text), base = e.chapters.length;
+    parts.forEach(function (p, k) { if (!p.title) p.title = p.preamble ? 'بداية الملف' : 'الفصل ' + (base + k + 1); });
+    if (e.chapters.length === 1 && !e.chapters[0].content.trim()) { e.chapters = []; base = 0; parts.forEach(function (p, k) { if (!p.preamble && /^الفصل \d+$/.test(p.title)) p.title = 'الفصل ' + (k + 1); }); }
+    parts.forEach(function (p) { delete p.preamble; e.chapters.push(p); });
     e.open = Math.max(0, e.chapters.length - parts.length); markDirty(); renderEditor();
     flash('تم استيراد ' + parts.length + ' فصل');
   }
