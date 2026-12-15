@@ -10794,8 +10794,8 @@ document.addEventListener('click', function (e) {
               (e.lockMode === 'some' ? '<button type="button" class="rp-btn sm ' + (c.locked ? '' : 'sec') + '" data-act="chlock" data-i="' + i + '">' + ic(c.locked ? 'lock' : 'lock-open') + ' ' + (c.locked ? 'مقفول' : 'مفتوح') + '</button>' : '') +
               '<button type="button" class="rp-btn sm red" data-act="chdel" data-i="' + i + '">' + ic('trash') + '</button></div></div>' : '') + '</div>';
         }).join('') + '</div>' +
-        '<div class="rp-row" style="margin-top:12px"><button type="button" class="rp-btn sec" data-act="chadd">' + ic('plus') + ' فصل جديد</button><button type="button" class="rp-btn sec" data-act="chtxt">' + ic('file-import') + ' استيراد من ملف نصي</button></div><input id="rp-txt-file" type="file" accept=".txt,text/plain" style="display:none">' +
-        '<p class="rp-sub" style="margin-top:8px">الاستيراد: لو الملف فيه عناوين زي «الفصل الأول» بتتقسّم لفصول لوحدها.</p></div>';
+        '<div class="rp-row" style="margin-top:12px"><button type="button" class="rp-btn sec" data-act="chadd">' + ic('plus') + ' فصل جديد</button><button type="button" class="rp-btn sec" data-act="chtxt">' + ic('file-import') + ' استيراد من ملف</button></div><input id="rp-txt-file" type="file" accept=".txt,.docx,.pdf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none">' +
+        '<p class="rp-sub" style="margin-top:8px">يقبل Word (.docx) وPDF وملف نصي (.txt). لو الملف فيه عناوين زي «الفصل الأول» أو «الباب الأول» أو «مقدمة» بيتقسّم لفصول لوحدها، والنص بيتنقل زي ما هو من غير أي تعديل.</p><div id="rp-imp-msg" class="rp-sub" style="margin-top:6px"></div></div>';
     } else {
       var lm = e.lockMode;
       h += '<div class="rp-card"><h3>' + ic('lock') + ' القفل بباسورد</h3><p class="rp-sub">اختياري. القارئ لازم يكتب الباسورد علشان يفتح.</p><div class="rp-seg"><button type="button" data-act="lockmode" data-v="none" class="' + (lm === 'none' ? 'on' : '') + '">من غير قفل</button><button type="button" data-act="lockmode" data-v="all" class="' + (lm === 'all' ? 'on' : '') + '">كل الرواية</button><button type="button" data-act="lockmode" data-v="some" class="' + (lm === 'some' ? 'on' : '') + '">فصول معينة</button></div>' +
@@ -10842,15 +10842,147 @@ document.addEventListener('click', function (e) {
       S.ed.cover = url; markDirty(); renderEditor(); var m2 = $('rp-cv-msg'); if (m2) { m2.textContent = 'تم رفع الغلاف ✅'; m2.className = 'rp-sub rp-ok'; }
     }).catch(function (e) { if (msg) { msg.textContent = e.message; msg.style.color = '#dc2626'; } });
   }
+  /* ---------- استيراد من ملف: نص / Word / PDF ---------- */
+  function impMsg(t, bad) { var el = $('rp-imp-msg'); if (el) { el.textContent = t || ''; el.style.color = bad ? '#dc2626' : ''; } }
+  function impExt(name) { var m = /\.([a-z0-9]{1,5})$/i.exec(String(name || '')); return m ? m[1].toLowerCase() : ''; }
+  function loadScriptOnce(src, check) {
+    return new Promise(function (ok, no) {
+      if (check && check()) return ok();
+      var s = document.createElement('script'); s.src = src; s.async = true;
+      s.onload = function () { ok(); };
+      s.onerror = function () { no(new Error('تعذّر تحميل قارئ PDF — اتأكد من النت وجرّب تاني')); };
+      document.head.appendChild(s);
+    });
+  }
+  /* Word (.docx) = ملف zip؛ بنقرا word/document.xml ونفكّه بـ DecompressionStream من غير أي مكتبة */
+  async function impDocxText(file) {
+    var buf = await file.arrayBuffer(), u8 = new Uint8Array(buf), dv = new DataView(buf);
+    var eocd = -1;
+    for (var i = u8.length - 22; i >= 0 && i > u8.length - 66000; i--) { if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; } }
+    if (eocd < 0) throw new Error('الملف مش ملف Word صالح (.docx)');
+    var count = dv.getUint16(eocd + 10, true), p = dv.getUint32(eocd + 16, true), hit = null;
+    for (var k = 0; k < count; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      var nLen = dv.getUint16(p + 28, true), eLen = dv.getUint16(p + 30, true), cLen = dv.getUint16(p + 32, true);
+      var name = new TextDecoder('utf-8').decode(u8.subarray(p + 46, p + 46 + nLen));
+      if (name === 'word/document.xml') { hit = { m: dv.getUint16(p + 10, true), cs: dv.getUint32(p + 20, true), lho: dv.getUint32(p + 42, true) }; break; }
+      p += 46 + nLen + eLen + cLen;
+    }
+    if (!hit) throw new Error('الملف مش ملف Word صالح (.docx)');
+    var lN = dv.getUint16(hit.lho + 26, true), lE = dv.getUint16(hit.lho + 28, true);
+    var st = hit.lho + 30 + lN + lE, raw = u8.subarray(st, st + hit.cs), xml = '';
+    if (hit.m === 0) xml = new TextDecoder('utf-8').decode(raw);
+    else {
+      if (typeof DecompressionStream === 'undefined') throw new Error('المتصفح مش بيدعم فك ضغط ملفات Word — استورد الملف من المتصفح على الكمبيوتر');
+      var out = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+      xml = new TextDecoder('utf-8').decode(out);
+    }
+    var doc = new DOMParser().parseFromString(xml, 'application/xml');
+    var ps = doc.getElementsByTagName('w:p'), lines = [];
+    for (var a = 0; a < ps.length; a++) {
+      var ts = ps[a].getElementsByTagName('w:t'), line = '';
+      for (var b = 0; b < ts.length; b++) line += ts[b].textContent || '';
+      lines.push(line);
+    }
+    return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  /* PDF: pdf.js من CDN، وبنعيد بناء السطور من مواضع الكلمات (من اليمين للشمال) */
+  async function impPdfText(file) {
+    var SRC = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    await loadScriptOnce(SRC, function () { return !!window.pdfjsLib; });
+    var lib = window.pdfjsLib; if (!lib) throw new Error('تعذّر تحميل قارئ PDF');
+    try { lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; } catch (e) {}
+    var pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    var out = [], empty = [];
+    for (var n = 1; n <= pdf.numPages; n++) {
+      var page = await pdf.getPage(n), tc = await page.getTextContent();
+      var txt = pdfItemsToText(tc.items || []);
+      if (txt.replace(/\s/g, '').length < 20) empty.push(n);
+      out.push(txt);
+    }
+    if (empty.length === pdf.numPages) throw new Error('الملف ده صور مش نص (نسخة سكانر) — محتاج تحويل OCR الأول، مفيش نص اتقرأ من ' + pdf.numPages + ' صفحة');
+    return { text: out.join('\n\n'), empty: empty, pages: pdf.numPages };
+  }
+  function pdfItemsToText(items) {
+    var rows = [];
+    items.forEach(function (it) {
+      if (!it || !it.str) return;
+      var tr = it.transform || [1, 0, 0, 1, 0, 0], y = tr[5], x = tr[4];
+      var row = null;
+      for (var i = 0; i < rows.length; i++) { if (Math.abs(rows[i].y - y) <= 3) { row = rows[i]; break; } }
+      if (!row) { row = { y: y, items: [] }; rows.push(row); }
+      row.items.push({ x: x, w: it.width || 0, s: it.str });
+    });
+    rows.sort(function (a, b) { return b.y - a.y; });
+    var lines = [];
+    rows.forEach(function (r) {
+      r.items.sort(function (a, b) { return b.x - a.x; });
+      var line = '', px = null, pw = 0;
+      r.items.forEach(function (it) {
+        if (px !== null) { var gap = (px - pw) - (it.x + it.w); if (gap > 1.5) line += ' '; }
+        line += it.s; px = it.x; pw = it.w;
+      });
+      line = line.replace(/\s+/g, ' ').trim();
+      if (line) lines.push(line);
+    });
+    var t = lines.join('\n');
+    try { t = t.normalize('NFKC'); } catch (e) {}
+    return t;
+  }
+  /* تقسيم الفصول: عناوين عربية وإنجليزية + أرقام لوحدها لو مفيش عناوين */
+  function splitChapters(text) {
+    var lines = text.split('\n'), heads = [];
+    var named = /^\s*(?:[#\-–—]*\s*)?((?:ال)?(?:فصل|باب|جزء|سفر|chapter|part)\s+[^\n]{0,60})$/i;
+    var alone = /^\s*(?:المقدمة|مقدمة|الخاتمة|خاتمة|إهداء|اهداء|الإهداء|نهاية|النهاية|prologue|epilogue)\s*$/i;
+    var pos = 0;
+    lines.forEach(function (ln) {
+      var t = ln.trim(), isHead = false;
+      if (t.length > 0 && t.length <= 70 && (named.test(t) || alone.test(t))) isHead = true;
+      if (isHead) heads.push({ at: pos, title: t, len: ln.length + 1 });
+      pos += ln.length + 1;
+    });
+    if (heads.length < 2) {
+      var nums = [], p2 = 0;
+      lines.forEach(function (ln) {
+        var t = ln.trim();
+        if (/^(?:[-–—]\s*)?[0-9\u0660-\u0669]{1,4}(?:\s*[-–—])?$/.test(t)) nums.push({ at: p2, title: t, len: ln.length + 1 });
+        p2 += ln.length + 1;
+      });
+      if (nums.length >= 3) heads = nums;
+    }
+    var parts = [];
+    if (heads.length >= 2) {
+      heads.forEach(function (h, k) {
+        var from = h.at + h.len, to = (k + 1 < heads.length) ? heads[k + 1].at : text.length;
+        var content = text.slice(from, to).trim();
+        if (content) parts.push({ title: h.title, content: content, locked: false });
+      });
+    }
+    if (!parts.length) parts.push({ title: '', content: text, locked: false });
+    return parts;
+  }
   function importTxt(text) {
-    var e = S.ed; text = String(text).replace(/\r\n/g, '\n').trim(); if (!text) return;
-    var re = /^\s*((?:الفصل|فصل|chapter)\s+[^\n]{0,60})$/gim, parts = [], m, last = null, idx = [];
-    while ((m = re.exec(text))) idx.push({ i: m.index, t: m[1].trim(), end: m.index + m[0].length });
-    if (idx.length >= 2) { idx.forEach(function (h, k) { parts.push({ title: h.t, content: text.slice(h.end, k + 1 < idx.length ? idx[k + 1].i : undefined).trim(), locked: false }); }); }
-    else parts.push({ title: 'الفصل ' + (e.chapters.length + 1), content: text, locked: false });
+    var e = S.ed; text = String(text || '').replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').trim();
+    if (!text) { impMsg('الملف فاضي — مفيش نص اتقرأ', true); return; }
+    var parts = splitChapters(text);
+    parts.forEach(function (p) { if (!p.title) p.title = 'الفصل ' + (e.chapters.length + 1); });
     if (e.chapters.length === 1 && !e.chapters[0].content.trim()) e.chapters = [];
     parts.forEach(function (p) { e.chapters.push(p); });
-    e.open = Math.max(0, e.chapters.length - parts.length); markDirty(); renderEditor(); flash('تم استيراد ' + parts.length + ' فصل');
+    e.open = Math.max(0, e.chapters.length - parts.length); markDirty(); renderEditor();
+    flash('تم استيراد ' + parts.length + ' فصل');
+  }
+  async function importFile(file) {
+    if (!file) return;
+    var ext = impExt(file.name);
+    impMsg('جاري قراءة الملف…');
+    try {
+      if (ext === 'docx') { var t1 = await impDocxText(file); importTxt(t1); impMsg('اتقرأ من Word: ' + t1.length + ' حرف'); }
+      else if (ext === 'pdf') {
+        var r = await impPdfText(file); importTxt(r.text);
+        impMsg(r.empty.length ? ('اتقرأ ' + (r.pages - r.empty.length) + ' صفحة من ' + r.pages + ' — صفحات من غير نص (صور): ' + r.empty.join('، ')) : ('اتقرأ ' + r.pages + ' صفحة من PDF'), r.empty.length > 0);
+      }
+      else { var t2 = await file.text(); importTxt(t2); impMsg('اتقرأ من الملف النصي: ' + t2.length + ' حرف'); }
+    } catch (err) { impMsg((err && err.message) || 'تعذّر قراءة الملف', true); }
   }
 
   /* ---------- مراجعة الأدمن ---------- */
@@ -12022,7 +12154,7 @@ document.addEventListener('click', function (e) {
             .catch(function (x) { var m3 = $('rp-pay-up'); if (m3) { m3.textContent = x.message; m3.style.color = '#dc2626'; } });
           t.value = ''; return;
         }
-        if (t.id === 'rp-txt-file' && t.files[0]) { t.files[0].text().then(importTxt); t.value = ''; return; }
+        if (t.id === 'rp-txt-file' && t.files[0]) { var f0 = t.files[0]; t.value = ''; importFile(f0); return; }
         if (t.id !== 'rp-restore-file' || !t.files[0]) return;
         var f = t.files[0];
         if (!confirm('هترجّع البيانات من الملف ده. الروايات والحسابات الموجودة بنفس الرقم هتتبدّل. تكمل؟')) { t.value = ''; return; }
