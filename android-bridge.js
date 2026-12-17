@@ -7,13 +7,26 @@
   window.__appBridgeInited = true;
 
   /* تبويب «المصحف والأذكار» وحدة مستقلة (quran.js) — تتحمّل في الموقع وفي التطبيق */
-  (function loadQuran() {
+  function loadQuran() {
     if (window.rpQuran || document.getElementById('rpq-lib')) return;
     var qs = document.createElement('script');
     qs.id = 'rpq-lib';
     qs.src = 'quran.js?v=9';
     qs.async = true;
     (document.head || document.documentElement).appendChild(qs);
+  }
+  window.rpQuranLoad = loadQuran;
+  /* مش بنحمّل المصحف مع فتح التطبيق: بنستنى التطبيق يخلص تحميل وبعدين وقت فاضي */
+  (function deferQuran() {
+    var started = false;
+    function go() { if (started) return; started = true; loadQuran(); }
+    function idle() {
+      if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 4000 });
+      else setTimeout(go, 2500);
+    }
+    if (document.readyState === 'complete') idle();
+    else window.addEventListener('load', idle, { once: true });
+    setTimeout(go, 6000); /* شبكة بطيئة أو load اتأخر: نحمّله بعد 6 ثواني بالكتير */
   })();
 
   var FORCED = /[?&]appmode=1\b/.test(location.search); // للتجربة في المتصفح: أضف ?appmode=1 للرابط
@@ -943,6 +956,7 @@
     }
     function openQuran() {
       raiseQuran();
+      try { if (window.rpQuranLoad) window.rpQuranLoad(); } catch (e) {}
       if (window.rpQuran) { window.rpQuran.open(); raiseQuran(); return; }
       var t0 = Date.now();
       (function tryOpen() {
