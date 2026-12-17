@@ -877,6 +877,7 @@ html.is-native-app #rpq-x{display:none}
       '<div class="rpq-rec" id="rpq-rlist"><div class="rpq-load"><span class="rpq-spin"></span> جاري التحميل…</div></div>' +
       '<div class="rpq-src">القوائم والبث من <a href="https://mp3quran.net" target="_blank" rel="noopener">mp3quran.net</a> مباشرة إلى جهازك، من غير أي تحميل على السيرفر.</div>');
     var box = root.querySelector('#rpq-rlist'), q = root.querySelector('#rpq-rq');
+    if (!metaMem) getBundle().then(function (b) { metaMem = b.s; }, function () {});
     function paintList() {
       var t = normQ(q.value);
       if (recTab === 'q') {
