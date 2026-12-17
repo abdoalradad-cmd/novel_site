@@ -16645,7 +16645,20 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
     root.querySelector('#rpg-x').addEventListener('click', close);
     root.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-rpg-go]');
-      if (b) { close(); var act = b.getAttribute('data-rpg-go'); if (act === 'wallet') { try { location.hash = '#wallet'; } catch (x) {} var el = document.querySelector('[data-act="tab"][data-t="wallet"]'); if (el) el.click(); } }
+      if (b) {
+        var act = b.getAttribute('data-rpg-go');
+        if (act !== 'wallet') return;
+        close();
+        /* نفس مسار تابة «حسابي» → «محفظتي»، من غير أي تغيير في عنوان الصفحة */
+        var w = document.querySelector('[data-act="tab"][data-t="wallet"]');
+        if (w) { w.click(); return; }
+        var acc = document.querySelector('[data-act="tab"][data-t="about"]');
+        if (acc) {
+          acc.click();
+          var w2 = document.querySelector('[data-act="tab"][data-t="wallet"]');
+          if (w2) w2.click();
+        }
+      }
     });
   }
 
