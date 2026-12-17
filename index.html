@@ -12626,7 +12626,23 @@ document.addEventListener('click', function (e) {
   function renderProfile() {
     var a = PF.data, b = $('rp-pf-body'); if (!a || !b) return;
     $('rp-pf-title').textContent = a.name;
-    var list = authorNovels(a), totalReads = list.reduce(function (s, n) { return s + readsOf(n); }, 0);
+    var list = authorNovels(a);
+    /* عدد روايات الكاتب من رد السيرفر العام (مش من قايمة الموقع) — مبيتعلقش بحساب ولا بتحميل الصفحة */
+    var apiN = (a.novels && a.novels.length) ? a.novels.length : 0;
+    var pending = (!list.length && apiN > 0);      /* السيرفر قال عنده روايات والقايمة المحلية لسه مجتش */
+    var novelCount = pending ? apiN : list.length;
+    var totalReads = pending ? null : list.reduce(function (s, n) { return s + readsOf(n); }, 0);
+    if (pending) {
+      if (!PF._t) {
+        var _tr = 0;
+        PF._t = setInterval(function () {
+          _tr++;
+          var pg = document.getElementById('rp-prof-page');
+          if (_tr > 30 || !pg || !pg.classList.contains('open') || PF.id == null) { clearInterval(PF._t); PF._t = null; return; }
+          if (authorNovels(PF.data || {}).length) { clearInterval(PF._t); PF._t = null; renderProfile(); }
+        }, 400);
+      }
+    } else if (PF._t) { clearInterval(PF._t); PF._t = null; }
     var logged = !!(R.token && R.token() && R.me && R.me());
     var SC = (typeof siteConfig !== 'undefined' && siteConfig) || {}, L = a.links || {}, bio = a.bio || (a.isAdmin ? (SC.authorBio || '') : '');
     var lk = { facebook: L.facebook || (a.isAdmin ? SC.facebookUrl : ''), wattpad: L.wattpad || (a.isAdmin ? SC.wattpadUrl : ''), youtube: L.youtube || (a.isAdmin ? SC.youtubeUrl : '') };
@@ -12643,11 +12659,11 @@ document.addEventListener('click', function (e) {
       '<div class="rp-pf-name">' + esc(a.name) + (a.isAdmin ? ' <i class="fa-solid fa-circle-check rp-ver" title="الصفحة الرسمية"></i>' : '') + '</div>' +
       '<span class="rp-pf-tag">' + (a.isAdmin ? '👑 الصفحة الرسمية' : '✍️ كاتب') + '</span>' +
       (bio ? '<p class="rp-pf-bio">' + esc(bio).replace(/\n/g, '<br>') + '</p>' : '') + socials +
-      '<div class="rp-pf-st"><div><b>' + list.length + '</b><span>رواية</span></div><div><b id="rp-pf-fc">' + fnum(a.followers) + '</b><span>متابع</span></div><div><b>' + fnum(totalReads) + '</b><span>قراءة</span></div>' + '<button type="button" class="rp-pf-stb" data-rpg-open="1" aria-label="النقاط الذهبية"><b id="rp-pf-pts">' + (Math.round((+(a.wallet != null ? a.wallet : a.points) || 0) * 100) / 100) + '</b><span>النقاط الذهبية</span></button>' + '</div>' +
+      '<div class="rp-pf-st"><div><b>' + novelCount + '</b><span>رواية</span></div><div><b id="rp-pf-fc">' + fnum(a.followers) + '</b><span>متابع</span></div><div><b>' + (totalReads == null ? '—' : fnum(totalReads)) + '</b><span>قراءة</span></div>' + '<button type="button" class="rp-pf-stb" data-rpg-open="1" aria-label="النقاط الذهبية"><b id="rp-pf-pts">' + (Math.round((+(a.wallet != null ? a.wallet : a.points) || 0) * 100) / 100) + '</b><span>النقاط الذهبية</span></button>' + '</div>' +
       btn + (note ? '<div class="rp-pf-note">' + note + '</div>' : '') +
       '<div class="rp-pf-note" style="margin-top:12px"><i class="fa-regular fa-calendar"></i> على RadPad منذ ' + esc(fdate(a.joinedAt)) + ' <button type="button" class="rp-rall" data-rp-share="1" style="margin-right:10px"><i class="fa-solid fa-share-nodes"></i> مشاركة</button></div></div></div>' +
-      '<div class="rp-pf-sec"><i class="fa-solid fa-book" style="color:var(--brand-primary,#065f46)"></i> روايات ' + esc(a.name) + ' (' + list.length + ')</div>' +
-      (list.length ? '<div class="rp-pf-grid">' + list.map(function (n) { return card(n, { reads: readsOf(n) > 0 }); }).join('') + '</div>' : '<div style="text-align:center;padding:30px 10px;color:#64748b">لسه ما نزلتش روايات منشورة</div>');
+      '<div class="rp-pf-sec"><i class="fa-solid fa-book" style="color:var(--brand-primary,#065f46)"></i> روايات ' + esc(a.name) + ' (' + novelCount + ')</div>' +
+      (pending ? '<div style="text-align:center;padding:30px 10px;color:#64748b">بيتم تحميل الروايات…</div>' : (list.length ? '<div class="rp-pf-grid">' + list.map(function (n) { return card(n, { reads: readsOf(n) > 0 }); }).join('') + '</div>' : '<div style="text-align:center;padding:30px 10px;color:#64748b">لسه ما نزلتش روايات منشورة</div>'));
   }
   function doFollow(btnEl) {
     var a = PF.data; if (!a || a.isAdmin) return;
@@ -15283,7 +15299,7 @@ window.addEventListener('load', () => {
   document.addEventListener('copy', function (e) { if (!off() && e.target && e.target.closest && e.target.closest('#reader-paper,#chapter-content,.chapter-content')) e.preventDefault(); });
 })();
 </script>
-<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);var ra=false;try{ra=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());}catch(e){}document.documentElement.classList.toggle("rp-in-app",ra);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=41"></script><script id="rp-admin-copy-chapter">
+<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);var ra=false;try{ra=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());}catch(e){}document.documentElement.classList.toggle("rp-in-app",ra);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=42"></script><script id="rp-admin-copy-chapter">
 /* أدمن بس: دوسة مطولة على أي فصل في فهرس الفصول = نسخ نص الفصل كله */
 (function () {
   function isAdm() { try { if (window.__alradadAdmin === true) return true; var r = window.__rp; return !!(r && r.me && r.me() && r.me().role === 'admin'); } catch (e) { return false; } }
