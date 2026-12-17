@@ -12590,6 +12590,24 @@ document.addEventListener('click', function (e) {
     R.api('/api/authors/' + (String(key) === 'admin' ? 'admin' : encodeURIComponent(key))).then(function (d) { if (PF.id !== key) return; PF.data = d.author; if (d.author.isAdmin) ADMIN_ID = d.author.id; renderProfile(); })
       .catch(function (e) { if (baked) return; b.innerHTML = '<div style="text-align:center;padding:60px 10px;color:#dc2626">' + esc(e.message || 'تعذّر تحميل الصفحة') + '</div>'; });
   };
+  /* ?author= في اللينك: يفتح البروفايل بعينه بعد تحميل الصفحة، ولو الصفحة أعادت الرسم يفتحه تاني */
+  (function () {
+    var au = null;
+    try { au = new URL(location.href).searchParams.get('author'); } catch (e) {}
+    if (!au) return;
+    var tries = 0, steady = 0;
+    var t = setInterval(function () {
+      tries++;
+      if (tries > 40 || steady >= 3) { clearInterval(t); return; }
+      try {
+        var pg = document.getElementById('rp-prof-page');
+        if (pg && pg.classList.contains('open')) { steady++; return; }
+        steady = 0;
+        if (window.rpOpenProfile) window.rpOpenProfile(au);
+      } catch (e) {}
+    }, 500);
+  })();
+
   function authorNovels(a) {
     var vis = visible();
     if (a.isAdmin) return vis.filter(function (n) { return authorKey(n) === 'admin' || String(authorKey(n)) === String(a.id); });
