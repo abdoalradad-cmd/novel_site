@@ -750,17 +750,18 @@ html.is-native-app #rpq-x{display:none}
   }
 
   var PT = ['ivory', 'paper', 'white', 'sky', 'night'];
+  var PTCLS = { ivory: 'iv', paper: 'pp', white: 'wh', sky: 'sk', night: 'nt' };
   function ptNow() { var v = lsGet(LS.pt); return PT.indexOf(v) >= 0 ? v : 'ivory'; }
   function setPt(v) {
     lsSet(LS.pt, v);
     if (root) root.setAttribute('data-pt', v);
     var sw = root && root.querySelectorAll('.rpq-pal button');
-    if (sw) for (var i = 0; i < sw.length; i++) sw[i].className = sw[i].getAttribute('data-pt') === v ? 'on ' + v : v;
+    if (sw) for (var i = 0; i < sw.length; i++) { var k = sw[i].getAttribute('data-pt'); sw[i].className = (k === v ? 'on ' : '') + (PTCLS[k] || 'iv'); }
   }
   function palRow() {
     var curp = ptNow();
     return '<div class="rpq-pal">' + PT.map(function (v) {
-      return '<button type="button" class="' + (v === curp ? 'on ' : '') + v + '" data-act="pt" data-pt="' + v + '" aria-label="لون الصفحة"></button>';
+      return '<button type="button" class="' + (v === curp ? 'on ' : '') + (PTCLS[v] || 'iv') + '" data-act="pt" data-pt="' + v + '" aria-label="لون الصفحة"></button>';
     }).join('') + '</div>';
   }
 
