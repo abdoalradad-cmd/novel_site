@@ -846,7 +846,12 @@ html.is-native-app #rpq-x{display:none}
   }
   function playUrl(u, label) {
     try {
-      if (!AU) { AU = new Audio(); AU.preload = 'none'; }
+      if (!AU) {
+        AU = new Audio(); AU.preload = 'none'; AU.setAttribute('playsinline', '');
+        AU.style.display = 'none';
+        try { root.appendChild(AU); } catch (e) {}
+        AU.addEventListener('error', function () { toast('الملف مش متاح دلوقتي'); });
+      }
       AU.pause(); AU.src = u; AU.load();
       var p = AU.play();
       if (p && p.catch) p.catch(function () { toast('المشغّل ما قدرش يبدأ — جرّب تاني'); });
@@ -1273,7 +1278,7 @@ html.is-native-app #rpq-x{display:none}
       if (rc && rc.moshaf && rc.moshaf[mi]) {
         var srv = rc.moshaf[mi].server;
         var url = srv + ('00' + sn).slice(-3) + '.mp3';
-        var nm = (metaMem && metaMem[sn - 1]) ? metaMem[sn - 1].name : '';
+        var nm = (metaMem && metaMem[sn - 1]) ? metaMem[sn - 1].name : ('رقم ' + ar(sn));
         playUrl(url, rc.name + ' · سورة ' + nm);
         closeSheet();
       }
