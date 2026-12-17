@@ -16658,7 +16658,7 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
         var act = b.getAttribute('data-rpg-go');
         if (act !== 'wallet') return;
         close();
-        try { closeP('rp-prof-page'); } catch (e) {}
+        try { if (window.rpCloseProfile) window.rpCloseProfile(); } catch (e) {}
         /* نفس مسار التطبيق: حسابي → القائمة → محفظتي، من غير أي تغيير في عنوان الصفحة */
         var w = document.querySelector('[data-act="tab"][data-t="wallet"]');
         if (w) { w.click(); return; }
