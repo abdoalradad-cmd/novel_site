@@ -239,6 +239,27 @@ html.is-native-app #rpq-x{display:none}
 #rpq[data-pt="night"] .rpq-reader .rpq-sh h2,#rpq[data-pt="night"] .rpq-reader .rpq-sh .m,
 #rpq[data-pt="night"] .rpq-reader .rpq-ayahs,#rpq[data-pt="night"] .rpq-reader .rpq-basm{color:#e8f2ec}
 #rpq[data-pt="night"] .rpq-reader .rpq-an{color:#dcb168}
+/* السبحة */
+.rpq-tas{display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 0 4px}
+.rpq-tas .ph{font-family:'RPQ Amiri','Noto Naskh Arabic',serif;font-size:1.5rem;font-weight:700;color:rgb(var(--rpq-a));text-align:center;line-height:1.7}
+.rpq-tas .big{width:min(72vw,270px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;background:var(--rpq-bg);color:rgb(var(--rpq-a));
+  box-shadow:12px 12px 26px var(--rpq-d),-12px -12px 26px var(--rpq-l)}
+.rpq-tas .big:active{box-shadow:inset 8px 8px 18px var(--rpq-d),inset -8px -8px 18px var(--rpq-l)}
+.rpq-tas .big b{font-size:3rem;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.rpq-tas .big small{font-size:.72rem;font-weight:800;color:var(--rpq-s)}
+.rpq-tas .goals{display:flex;gap:8px}
+.rpq-tas .goals button{border:0;cursor:pointer;padding:8px 14px;border-radius:12px;font-family:inherit;font-size:.76rem;font-weight:800;
+  background:var(--rpq-bg);color:var(--rpq-s);box-shadow:4px 4px 10px var(--rpq-d),-4px -4px 10px var(--rpq-l)}
+.rpq-tas .goals button.on{background:rgb(var(--rpq-a));color:#fff;box-shadow:none}
+.rpq-tas .stat{display:flex;gap:18px;font-size:.72rem;font-weight:800;color:var(--rpq-s)}
+.rpq-tas .stat b{display:block;font-size:1.05rem;color:rgb(var(--rpq-a))}
+/* تبويبات السور/الأجزاء */
+.rpq-tabs{display:flex;gap:8px;margin:0 0 10px}
+.rpq-tabs button{flex:1;border:0;cursor:pointer;padding:10px;border-radius:14px;font-family:inherit;font-size:.8rem;font-weight:800;
+  background:var(--rpq-bg);color:var(--rpq-s);box-shadow:4px 4px 10px var(--rpq-d),-4px -4px 10px var(--rpq-l)}
+.rpq-tabs button.on{background:rgb(var(--rpq-a));color:#fff;box-shadow:none}
+
 
 `;
 
@@ -304,6 +325,7 @@ html.is-native-app #rpq-x{display:none}
     else if (name === 'adhkar') screenAdhkar();
     else if (name === 'cat') screenCat(arg);
     else if (name === 'prayer') screenPrayer();
+    else if (name === 'tasbih') screenTasbih();
   }
 
   function back() {
@@ -605,6 +627,9 @@ html.is-native-app #rpq-x{display:none}
       cont +
       '<div class="rpq-h"><i class="fa-solid fa-hands-praying"></i>الأذكار<em>من حصن المسلم</em></div>' +
       '<div class="rpq-grid" id="rpq-quick"><div class="rpq-load"><span class="rpq-spin"></span> جاري التحميل…</div></div>' +
+      '<div class="rpq-h"><i class="fa-solid fa-hands"></i>أدوات<em>ذكر وعدّ</em></div>' +
+      '<div class="rpq-grid"><button class="rpq-tile" data-act="tasbih"><span class="ic"><i class="fa-solid fa-circle-dot"></i></span>' +
+        '<b>السبحة</b><small>عدّاد تسبيح بهدف يومي</small></button></div>' +
       '<div class="rpq-src">' +
         '<b>مصادر المحتوى:</b> نص المصحف من مشروع <a href="https://github.com/rn0x/Quran-Data" target="_blank" rel="noopener">Quran-Data</a> (رخصة MIT)، والأذكار من <a href="https://github.com/YousefAsalya/Islamic-Pro-azkar-API" target="_blank" rel="noopener">Islamic Pro Azkar API</a> (رخصة MIT) عن كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني. الخط: Amiri Quran (رخصة OFL). ' +
       '</div>'
@@ -673,13 +698,47 @@ html.is-native-app #rpq-x{display:none}
     });
   }
 
+  /* ============================ الأجزاء ============================ */
+  /* بدايات الأجزاء الثلاثين (سورة، آية) — من بيانات api.alquran.cloud/v1/meta */
+  var JUZ = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+
+  /* ============================ السبحة ============================ */
+  var TAS_PH = ['سُبْحَانَ اللَّهِ', 'الْحَمْدُ لِلَّهِ', 'اللَّهُ أَكْبَرُ', 'لَا إِلَهَ إِلَّا اللَّهُ', 'أَسْتَغْفِرُ اللَّهَ'];
+  function tasState() {
+    var t = lsGet('rpq_tas1');
+    if (!t || t.d !== todayKey()) t = { d: todayKey(), n: 0, tot: 0, p: 0, g: 33 };
+    return t;
+  }
+  function tasSave(t) { lsSet('rpq_tas1', t); }
+
+  function screenTasbih() {
+    setHead('السبحة', 'عدّاد التسبيح اليومي', true, '<button class="rpq-ico" data-act="tasreset" aria-label="تصفير"><i class="fa-solid fa-rotate-left"></i></button>');
+    var t = tasState();
+    paint('<div class="rpq-tas">' +
+      '<div class="ph" id="rpq-tph">' + TAS_PH[t.p] + '</div>' +
+      '<button class="big" data-act="tas"><b id="rpq-tn">' + ar(t.n) + '</b><small>من ' + ar(t.g) + '</small></button>' +
+      '<div class="goals">' + [33, 99, 100].map(function (g) {
+        return '<button data-act="tasgoal" data-g="' + g + '" class="' + (t.g === g ? 'on' : '') + '">' + ar(g) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="stat"><span><b id="rpq-ttot">' + ar(t.tot) + '</b>النهارده</span><span><b>' + ar(t.tot + t.n) + '</b>المجموع</span></div>' +
+      '<div class="rpq-row" style="width:100%;margin-top:4px"><button class="rpq-b flat" data-act="tasph"><i class="fa-solid fa-repeat"></i>غيّر الذكر</button>' +
+      '<button class="rpq-b flat" data-act="tasreset"><i class="fa-solid fa-rotate-left"></i>ابدأ من جديد</button></div>' +
+      '</div><div class="rpq-src">العدّاد محفوظ على جهازك وبيتصفّر مع يوم جديد. الهدف بيتغيّر من الأزرار فوق.</div>');
+  }
+
   /* ============================ قائمة السور ============================ */
   var lastQ = '';
+  var surahTab = 's';
   function screenSurahs() {
     setHead('المصحف كامل', '١١٤ سورة', true, '');
-    paint('<div class="rpq-search"><div class="box"><i class="fa-solid fa-magnifying-glass"></i>' +
+    paint('<div class="rpq-tabs"><button data-act="stab" data-t="s" class="' + (surahTab === 's' ? 'on' : '') + '">السور</button>' +
+      '<button data-act="stab" data-t="j" class="' + (surahTab === 'j' ? 'on' : '') + '">الأجزاء</button></div>' +
+      '<div id="rpq-sbody"></div>');
+    if (surahTab === 'j') { paintJuz(); return; }
+    var b = root.querySelector('#rpq-sbody');
+    b.innerHTML = '<div class="rpq-search"><div class="box"><i class="fa-solid fa-magnifying-glass"></i>' +
       '<input id="rpq-q" type="search" placeholder="ابحث باسم السورة أو رقمها…" value="' + esc(lastQ) + '" autocomplete="off"></div></div>' +
-      '<div class="rpq-rows" id="rpq-list"><div class="rpq-load"><span class="rpq-spin"></span> جاري التحميل…</div></div>');
+      '<div class="rpq-rows" id="rpq-list"><div class="rpq-load"><span class="rpq-spin"></span> جاري التحميل…</div></div>';
     var q = root.querySelector('#rpq-q'), list = root.querySelector('#rpq-list');
     var timer = null;
     q.addEventListener('input', function () {
@@ -717,6 +776,18 @@ html.is-native-app #rpq-x{display:none}
       for (var i = 0; i + L <= hay.length; i++) if (edit1(hay.substr(i, L), needle)) return true;
     }
     return false;
+  }
+
+  function paintJuz() {
+    var box = root.querySelector('#rpq-sbody');
+    if (!box) return;
+    box.innerHTML = '<div class="rpq-rows">' + JUZ.map(function (r, i) {
+      return '<button class="rpq-row" data-act="open" data-n="' + r[0] + '" data-a="' + r[1] + '">' +
+        '<span class="rpq-num"><span>' + ar(i + 1) + '</span></span>' +
+        '<span class="rpq-rt"><b>الجزء ' + ar(i + 1) + '</b><small>يبدأ من سورة ' + esc((metaMem && metaMem[r[0] - 1] ? metaMem[r[0] - 1].name : '')) + ' · الآية ' + ar(r[1]) + '</small></span>' +
+        '<i class="fa-solid fa-chevron-left"></i></button>';
+    }).join('') + '</div><div class="rpq-src">بدايات الأجزاء من بيانات api.alquran.cloud. اختيار الجزء بيفتح سورته من أول آية فيه.</div>';
+    if (!metaMem) getBundle().then(function (b) { metaMem = b.s; if (cur && cur.name === 'surahs' && surahTab === 'j') paintJuz(); }, function () {});
   }
 
   function paintSurahs(list, q, meta) {
@@ -910,6 +981,25 @@ html.is-native-app #rpq-x{display:none}
     } else if (act === 'mode') {
       cur.arg = { i: cur.arg.i, mode: a.getAttribute('data-m') };
       render('cat', cur.arg);
+    } else if (act === 'stab') {
+      surahTab = a.getAttribute('data-t') || 's';
+      render('surahs', cur && cur.arg);
+    } else if (act === 'tas') {
+      var t = tasState();
+      t.n++; t.tot++;
+      if (t.n >= t.g) { t.n = 0; buzz(30); toast('تم الورد — تقبّل الله'); } else buzz(8);
+      tasSave(t);
+      var tn = root.querySelector('#rpq-tn'), tt = root.querySelector('#rpq-ttot');
+      if (tn) tn.textContent = ar(t.n);
+      if (tt) tt.textContent = ar(t.tot);
+      var tot2 = root.querySelectorAll('.rpq-tas .stat b');
+      if (tot2 && tot2[1]) tot2[1].textContent = ar(t.tot + t.n);
+    } else if (act === 'tasgoal') {
+      var t2 = tasState(); t2.g = +a.getAttribute('data-g') || 33; t2.n = 0; tasSave(t2); render('tasbih');
+    } else if (act === 'tasph') {
+      var t3 = tasState(); t3.p = (t3.p + 1) % TAS_PH.length; tasSave(t3); render('tasbih');
+    } else if (act === 'tasreset') {
+      var t4 = tasState(); t4.n = 0; tasSave(t4); render('tasbih');
     } else if (act === 'prayer') {
       go('prayer');
     } else if (act === 'pt') {
@@ -917,7 +1007,7 @@ html.is-native-app #rpq-x{display:none}
     } else if (act === 'list') {
       go('surahs');
     } else if (act === 'open') {
-      go('read', { n: +a.getAttribute('data-n') });
+      go('read', { n: +a.getAttribute('data-n'), a: +(a.getAttribute('data-a') || 0) });
     } else if (act === 's-') {
       if (cur.arg.n > 1) go('read', { n: cur.arg.n - 1 }, false);
     } else if (act === 's+') {
