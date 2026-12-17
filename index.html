@@ -12589,42 +12589,6 @@ document.addEventListener('click', function (e) {
     R.api('/api/authors/' + (String(key) === 'admin' ? 'admin' : encodeURIComponent(key))).then(function (d) { if (PF.id !== key) return; PF.data = d.author; if (d.author.isAdmin) ADMIN_ID = d.author.id; renderProfile(); })
       .catch(function (e) { if (baked) return; b.innerHTML = '<div style="text-align:center;padding:60px 10px;color:#dc2626">' + esc(e.message || 'تعذّر تحميل الصفحة') + '</div>'; });
   };
-  /* على بروفايلك انت: الرقم المعروض هو رصيد النقاط الذهبية الحقيقي من /api/me/points */
-  function syncOwnGold(id) {
-    try {
-      var me = (R.me && R.me()) || null;
-      if (!me || String(me.id) !== String(id) || !R.token || !R.token()) return;
-      R.api('/api/me/points').then(function (w) {
-        var el = $('rp-pf-pts');
-        if (el && w && w.wallet != null) el.textContent = String(Math.round(+w.wallet * 100) / 100);
-      }).catch(function () {});
-    } catch (e) {}
-  }
-
-  try {
-    var _au = new URL(location.href).searchParams.get('author');
-    if (_au) {
-      var _at = 0;
-      (function _ao() {
-        if (window.rpOpenProfile) {
-          try { window.rpOpenProfile(_au); } catch (e) {}
-          /* البروفايل بيفتح قبل ما الروايات توصل من السيرفر — نعيد الرسم بعد التحميل عشان العدد يبان صح */
-          [2500, 6000, 10000].forEach(function (ms) {
-            setTimeout(function () {
-              try {
-                var pg = document.getElementById('rp-prof-page');
-                if (!pg || !pg.classList.contains('open')) return;
-                if (PF && String(PF.id) === String(_au)) window.rpOpenProfile(_au);
-              } catch (e) {}
-            }, ms);
-          });
-          return;
-        }
-        if (++_at < 60) setTimeout(_ao, 250);
-      })();
-    }
-  } catch (e) {}
-
   function authorNovels(a) {
     var vis = visible();
     if (a.isAdmin) return vis.filter(function (n) { return authorKey(n) === 'admin' || String(authorKey(n)) === String(a.id); });
@@ -12651,7 +12615,7 @@ document.addEventListener('click', function (e) {
       '<div class="rp-pf-name">' + esc(a.name) + (a.isAdmin ? ' <i class="fa-solid fa-circle-check rp-ver" title="الصفحة الرسمية"></i>' : '') + '</div>' +
       '<span class="rp-pf-tag">' + (a.isAdmin ? '👑 الصفحة الرسمية' : '✍️ كاتب') + '</span>' +
       (bio ? '<p class="rp-pf-bio">' + esc(bio).replace(/\n/g, '<br>') + '</p>' : '') + socials +
-      '<div class="rp-pf-st"><div><b>' + list.length + '</b><span>رواية</span></div><div><b id="rp-pf-fc">' + fnum(a.followers) + '</b><span>متابع</span></div><div><b>' + fnum(totalReads) + '</b><span>قراءة</span></div>' + '<button type="button" class="rp-pf-stb" data-rpg-open="1" aria-label="النقاط الذهبية"><b id="rp-pf-pts">' + (Math.round((+a.points || 0) * 10) / 10) + '</b><span>النقاط الذهبية</span></button>' + '</div>' +
+      '<div class="rp-pf-st"><div><b>' + list.length + '</b><span>رواية</span></div><div><b id="rp-pf-fc">' + fnum(a.followers) + '</b><span>متابع</span></div><div><b>' + fnum(totalReads) + '</b><span>قراءة</span></div>' + '<button type="button" class="rp-pf-stb" data-rpg-open="1" aria-label="النقاط الذهبية"><b id="rp-pf-pts">' + (Math.round((+(a.wallet != null ? a.wallet : a.points) || 0) * 100) / 100) + '</b><span>النقاط الذهبية</span></button>' + '</div>' +
       btn + (note ? '<div class="rp-pf-note">' + note + '</div>' : '') +
       '<div class="rp-pf-note" style="margin-top:12px"><i class="fa-regular fa-calendar"></i> على RadPad منذ ' + esc(fdate(a.joinedAt)) + ' <button type="button" class="rp-rall" data-rp-share="1" style="margin-right:10px"><i class="fa-solid fa-share-nodes"></i> مشاركة</button></div></div></div>' +
       '<div class="rp-pf-sec"><i class="fa-solid fa-book" style="color:var(--brand-primary,#065f46)"></i> روايات ' + esc(a.name) + ' (' + list.length + ')</div>' +
@@ -16726,7 +16690,8 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
       GOLD.signed = true;
       GOLD.balance = +w.wallet || 0;
       var ea = w.earn || {};
-      if (ea.per != null) { GOLD.vote = ea.per; GOLD.comment = ea.per; }
+      if (ea.vote != null) GOLD.vote = +ea.vote; else if (ea.per != null) GOLD.vote = +ea.per;
+      if (ea.comment != null) GOLD.comment = +ea.comment; else if (ea.per != null) GOLD.comment = +ea.per;
       if (ea.max != null) GOLD.cap = ea.max;
       if (w.streak && w.streak.pts != null) GOLD.streak = w.streak.pts;
       if (w.streak && w.streak.days != null) GOLD.days = +w.streak.days;
