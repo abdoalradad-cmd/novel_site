@@ -12609,11 +12609,11 @@ document.addEventListener('click', function (e) {
         if (window.rpOpenProfile) {
           try { window.rpOpenProfile(_au); } catch (e) {}
           /* البروفايل بيفتح قبل ما الروايات توصل من السيرفر — نعيد الرسم بعد التحميل عشان العدد يبان صح */
-          [3000, 7000].forEach(function (ms) {
+          [2500, 6000, 10000].forEach(function (ms) {
             setTimeout(function () {
               try {
                 var pg = document.getElementById('rp-prof-page');
-                if (!pg || !pg.classList.contains('on')) return;
+                if (!pg || !pg.classList.contains('open')) return;
                 if (PF && String(PF.id) === String(_au)) window.rpOpenProfile(_au);
               } catch (e) {}
             }, ms);
