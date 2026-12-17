@@ -12568,7 +12568,7 @@ document.addEventListener('click', function (e) {
       '<div class="rp-pf-name">' + esc(a.name) + (a.isAdmin ? ' <i class="fa-solid fa-circle-check rp-ver" title="الصفحة الرسمية"></i>' : '') + '</div>' +
       '<span class="rp-pf-tag">' + (a.isAdmin ? '👑 الصفحة الرسمية' : '✍️ كاتب') + '</span>' +
       (bio ? '<p class="rp-pf-bio">' + esc(bio).replace(/\n/g, '<br>') + '</p>' : '') + socials +
-      '<div class="rp-pf-st"><div><b>' + list.length + '</b><span>رواية</span></div><div><b id="rp-pf-fc">' + fnum(a.followers) + '</b><span>متابع</span></div><div><b>' + fnum(totalReads) + '</b><span>قراءة</span></div>' + '<div><b>' + (Math.round((+a.points || 0) * 10) / 10) + '</b><span>⭐ نقطة</span></div>' + '</div>' +
+      '<div class="rp-pf-st"><div><b>' + list.length + '</b><span>رواية</span></div><div><b id="rp-pf-fc">' + fnum(a.followers) + '</b><span>متابع</span></div><div><b>' + fnum(totalReads) + '</b><span>قراءة</span></div>' + '<button type="button" class="rp-pf-stb" data-rpg-open="1" aria-label="النقاط الذهبية"><b>' + (Math.round((+a.points || 0) * 10) / 10) + '</b><span>النقاط الذهبية</span></button>' + '</div>' +
       btn + (note ? '<div class="rp-pf-note">' + note + '</div>' : '') +
       '<div class="rp-pf-note" style="margin-top:12px"><i class="fa-regular fa-calendar"></i> على RadPad منذ ' + esc(fdate(a.joinedAt)) + ' <button type="button" class="rp-rall" data-rp-share="1" style="margin-right:10px"><i class="fa-solid fa-share-nodes"></i> مشاركة</button></div></div></div>' +
       '<div class="rp-pf-sec"><i class="fa-solid fa-book" style="color:var(--brand-primary,#065f46)"></i> روايات ' + esc(a.name) + ' (' + list.length + ')</div>' +
@@ -16470,4 +16470,206 @@ window.addEventListener('load', () => {
 })();
 
 </script>
+
+<style id="rpg-css">
+#rpg{position:fixed;inset:0;z-index:9500;display:none;flex-direction:column;direction:rtl;
+  background:var(--g-bg,#f3f6f4);color:var(--g-t,#0f172a);font-family:Cairo,system-ui,sans-serif}
+#rpg.on{display:flex}
+#rpg *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.rpg-top{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;
+  border-bottom:1px solid rgba(127,127,127,.16);background:var(--g-bg,#f3f6f4);position:sticky;top:0;z-index:2}
+.rpg-top .t{flex:1;min-width:0}
+.rpg-top b{display:block;font-size:1.02rem;font-weight:900}
+.rpg-top span{display:block;font-size:.68rem;color:var(--g-s,#6b7f74);font-weight:700}
+.rpg-ico{flex:0 0 auto;width:38px;height:38px;border-radius:13px;border:0;cursor:pointer;background:var(--g-bg,#f3f6f4);
+  color:var(--g-t,#0f172a);box-shadow:4px 4px 10px var(--g-d,#d5ded8),-4px -4px 10px var(--g-l,#ffffff)}
+.rpg-body{flex:1;overflow:auto;padding:14px 14px calc(26px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+.rpg-hero{position:relative;overflow:hidden;border-radius:24px;padding:18px 18px 16px;color:#fff;
+  background:linear-gradient(145deg,#6d4a0d 0%,#a97a22 42%,#e0b45c 100%);box-shadow:0 14px 30px rgba(169,122,34,.30)}
+.rpg-hero .glow{position:absolute;width:220px;height:220px;border-radius:50%;left:-70px;top:-90px;
+  background:radial-gradient(circle,rgba(255,255,255,.42),rgba(255,255,255,0) 70%)}
+.rpg-hero .coin{position:absolute;right:-26px;bottom:-34px;font-size:7.4rem;color:rgba(255,255,255,.14)}
+.rpg-hk{position:relative;display:flex;align-items:center;gap:7px;font-size:.72rem;font-weight:800;opacity:.95}
+.rpg-bal{position:relative;font-size:2.35rem;font-weight:900;line-height:1.1;margin-top:4px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.rpg-bal small{font-size:.9rem;font-weight:800;opacity:.9}
+.rpg-eq{position:relative;font-size:.78rem;font-weight:800;opacity:.95;margin-top:2px}
+.rpg-hb{position:relative;display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.rpg-hb button{border:0;cursor:pointer;font-family:inherit;font-weight:900;font-size:.78rem;padding:10px 15px;border-radius:13px;
+  background:rgba(255,255,255,.92);color:#6d4a0d}
+.rpg-hb .pill{font-size:.68rem;font-weight:800;padding:7px 11px;border-radius:11px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28)}
+.rpg-h{display:flex;align-items:center;gap:8px;margin:22px 4px 10px;font-size:.86rem;font-weight:900;color:var(--g-t,#0f172a)}
+.rpg-h i{color:#b8862f}
+.rpg-h em{margin-inline-start:auto;font-style:normal;font-size:.66rem;font-weight:800;color:var(--g-s,#6b7f74)}
+.rpg-card{background:var(--g-bg,#f3f6f4);border-radius:20px;padding:6px 4px;
+  box-shadow:7px 7px 18px var(--g-d,#d5ded8),-7px -7px 18px var(--g-l,#ffffff)}
+html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6px 16px rgba(0,0,0,.5),-6px -6px 16px rgba(255,255,255,.03)}
+.rpg-row{display:flex;align-items:center;gap:11px;padding:12px 12px;border-radius:15px}
+.rpg-row+.rpg-row{border-top:1px solid rgba(127,127,127,.12)}
+.rpg-row .ic{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:rgba(184,134,47,.12);color:#a97a22;font-size:.92rem}
+.rpg-row .tx{flex:1;min-width:0}
+.rpg-row .tx b{display:block;font-size:.86rem;font-weight:900}
+.rpg-row .tx small{display:block;font-size:.66rem;color:var(--g-s,#6b7f74);font-weight:700;margin-top:1px}
+.rpg-pts{flex:0 0 auto;font-size:.8rem;font-weight:900;color:#a97a22;background:rgba(184,134,47,.12);
+  border-radius:11px;padding:6px 10px;font-variant-numeric:tabular-nums}
+.rpg-cmp{display:flex;gap:10px}
+.rpg-cmp>div{flex:1;background:var(--g-bg,#f3f6f4);border-radius:20px;padding:14px 12px;text-align:center;
+  box-shadow:7px 7px 18px var(--g-d,#d5ded8),-7px -7px 18px var(--g-l,#ffffff)}
+.rpg-cmp .badge{display:inline-flex;align-items:center;gap:6px;font-size:.7rem;font-weight:900;padding:6px 11px;border-radius:11px;
+  background:rgba(127,127,127,.12);color:var(--g-s,#6b7f74)}
+.rpg-cmp .pr .badge{background:linear-gradient(145deg,#a97a22,#e0b45c);color:#fff}
+.rpg-cmp .v{font-size:1.7rem;font-weight:900;margin:10px 0 2px;color:var(--g-t,#0f172a)}
+.rpg-cmp .pr .v{color:#a97a22}
+.rpg-cmp small{font-size:.66rem;color:var(--g-s,#6b7f74);font-weight:700;line-height:1.6;display:block}
+.rpg-steps{display:flex;flex-direction:column;gap:10px}
+.rpg-step{display:flex;align-items:flex-start;gap:11px;background:var(--g-bg,#f3f6f4);border-radius:18px;padding:13px;
+  box-shadow:7px 7px 18px var(--g-d,#d5ded8),-7px -7px 18px var(--g-l,#ffffff)}
+.rpg-step .n{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:.76rem;font-weight:900;background:linear-gradient(145deg,#a97a22,#e0b45c);color:#fff}
+.rpg-step b{display:block;font-size:.84rem;font-weight:900;margin-bottom:2px}
+.rpg-step span{font-size:.7rem;color:var(--g-s,#6b7f74);font-weight:700;line-height:1.7}
+.rpg-faq{border-radius:18px;background:var(--g-bg,#f3f6f4);box-shadow:7px 7px 18px var(--g-d,#d5ded8),-7px -7px 18px var(--g-l,#ffffff)}
+.rpg-faq details{padding:12px 14px}
+.rpg-faq details+details{border-top:1px solid rgba(127,127,127,.12)}
+.rpg-faq summary{cursor:pointer;font-size:.8rem;font-weight:900;list-style:none;display:flex;align-items:center;gap:8px}
+.rpg-faq summary::-webkit-details-marker{display:none}
+.rpg-faq summary i{color:#a97a22;font-size:.7rem}
+.rpg-faq p{font-size:.72rem;color:var(--g-s,#6b7f74);font-weight:700;line-height:1.8;margin:8px 0 0}
+.rpg-note{font-size:.64rem;color:var(--g-s,#6b7f74);font-weight:700;text-align:center;margin:16px 6px 0;line-height:1.8}
+.rpg-skel{height:96px;border-radius:20px;background:rgba(127,127,127,.12);margin-bottom:10px}
+</style>
+<script id="rpg-js">
+(function () {
+  'use strict';
+  if (window.rpGold) return;
+  /* الأرقام كلها في مكان واحد — أي تعديل من الإدارة يتغير هنا وبس */
+  var GOLD = {
+    perEgp: 10,        /* كل كام نقطة = 1 جنيه */
+    vote: 0.1,         /* تقييم فصل */
+    comment: 0.1,      /* تعليق تشجيعي */
+    streak: 2,         /* سلسلة 7 أيام */
+    cap: 3,            /* أقصى مرة في اليوم للتقييم والتعليق مع بعض */
+    mult: 2,           /* مضاعف Premium */
+    balance: 0,
+    egp: 0,
+    signed: null
+  };
+  var root = null, body = null, loaded = false;
+
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function nf(n) { try { return Number(n || 0).toLocaleString('ar-EG'); } catch (e) { return ar(n); } }
+  function tok() { try { return localStorage.getItem('rp_token') || ''; } catch (e) { return ''; } }
+  function apiBase() { try { return (window.__rp && window.__rp.base && window.__rp.base()) || ''; } catch (e) { return ''; } }
+
+  function build() {
+    if (root) return;
+    root = document.createElement('div');
+    root.id = 'rpg';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-label', 'النقاط الذهبية');
+    root.innerHTML = '<div class="rpg-top"><button class="rpg-ico" id="rpg-x" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>' +
+      '<div class="t"><b>النقاط الذهبية</b><span>اعرف نقطك وبتتكسب إزاي</span></div></div>' +
+      '<div class="rpg-body" id="rpg-body"></div>';
+    document.body.appendChild(root);
+    body = root.querySelector('#rpg-body');
+    root.querySelector('#rpg-x').addEventListener('click', close);
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-rpg-go]');
+      if (b) { close(); var act = b.getAttribute('data-rpg-go'); if (act === 'wallet') { try { location.hash = '#wallet'; } catch (x) {} var el = document.querySelector('[data-act="tab"][data-t="wallet"]'); if (el) el.click(); } }
+    });
+  }
+
+  function render() {
+    if (!body) return;
+    var signed = GOLD.signed;
+    var hero = '<div class="rpg-hero"><div class="glow"></div><i class="fa-solid fa-star coin"></i>' +
+      '<div class="rpg-hk"><i class="fa-solid fa-coins"></i> رصيدك من النقاط الذهبية</div>' +
+      (signed === false
+        ? '<div class="rpg-bal">— <small>نقطة</small></div><div class="rpg-eq">سجّل دخولك عشان تشوف رصيدك وتجمعه</div>'
+        : '<div class="rpg-bal">' + nf(GOLD.balance) + ' <small>نقطة</small></div>' +
+          '<div class="rpg-eq">' + (GOLD.perEgp ? 'تساوي ' + nf(Math.floor(GOLD.balance / GOLD.perEgp)) + ' جنيه في محفظتك' : 'قيمتها بتتحول لجنيه في محفظتك') + '</div>') +
+      '<div class="rpg-hb">' + (signed === false ? '' : '<button data-rpg-go="wallet"><i class="fa-solid fa-wallet"></i> محفظتي</button>') +
+      '<span class="pill">كل ' + ar(GOLD.perEgp) + ' نقطة = ١ جنيه</span></div></div>';
+
+    var earn = '<div class="rpg-h"><i class="fa-solid fa-hand-holding-dollar"></i> إزاي تكسب نقط<em>بتتضاف لحظة ما تعملها</em></div>' +
+      '<div class="rpg-card">' +
+      row('fa-star-half-stroke', 'تقييم فصل', 'بعد ما تخلص الفصل وتحط تقييمك', GOLD.vote) +
+      row('fa-comment-dots', 'تعليق تشجيعي حقيقي', 'تعليق مفيد للكاتب مش مجرد كلمة', GOLD.comment) +
+      row('fa-fire', 'سلسلة حضور ٧ أيام', 'تدخل كل يوم ٧ أيام ورا بعض', GOLD.streak) +
+      row('fa-clock', 'الحد اليومي', 'أقصى ' + ar(GOLD.cap) + ' مرة في اليوم للتقييم والتعليق مع بعض', null) +
+      '</div>';
+
+    var cmp = '<div class="rpg-h"><i class="fa-solid fa-crown"></i> عادي مقابل Premium<em>الفرق في النقط</em></div>' +
+      '<div class="rpg-cmp">' +
+      '<div><span class="badge"><i class="fa-solid fa-user"></i> عادي</span><div class="v">×١</div><small>النقط بالحساب العادي</small></div>' +
+      '<div class="pr"><span class="badge"><i class="fa-solid fa-crown"></i> Premium</span><div class="v">×' + ar(GOLD.mult) + '</div><small>ضعف النقط في كل حاجة</small></div>' +
+      '</div>';
+
+    var exch = '<div class="rpg-h"><i class="fa-solid fa-arrow-right-arrow-left"></i> النقط بتتحول لإيه<em>خطوة بخطوة</em></div>' +
+      '<div class="rpg-steps">' +
+      '<div class="rpg-step"><span class="n">١</span><div><b>اجمع نقطك</b><span>كل تقييم وتعليق وحضور بيزوّد رصيدك، والنقط بتظهر في محفظتك على طول.</span></div></div>' +
+      '<div class="rpg-step"><span class="n">٢</span><div><b>بتتحول لجنيه</b><span>كل ' + ar(GOLD.perEgp) + ' نقطة = ١ جنيه، والحساب بيتحدّث لوحده مع كل نقطة جديدة.</span></div></div>' +
+      '<div class="rpg-step"><span class="n">٣</span><div><b>اسحب من محفظتي</b><span>اطلب السحب على انستا باي أو محفظة الموبايل، وتابع الطلب من نفس الصفحة.</span></div></div>' +
+      '</div>';
+
+    var faq = '<div class="rpg-h"><i class="fa-solid fa-circle-question"></i> أسئلة سريعة</div>' +
+      '<div class="rpg-faq">' +
+      '<details><summary><i class="fa-solid fa-chevron-left"></i> ليه رصيدي صفر؟</summary><p>لو لسه بادئ، أول تقييم أو تعليق حقيقي هو اللي هيبدأ يزوّد رصيدك. النقط مش بتتراكم من مجرد فتح الصفحة.</p></details>' +
+      '<details><summary><i class="fa-solid fa-chevron-left"></i> النقط بتتحسب إمتى؟</summary><p>لحظة التقييم أو التعليق، وبتظهر في محفظتك فورًا. لو وصلت للحد اليومي، استنى اليوم اللي بعده.</p></details>' +
+      '<details><summary><i class="fa-solid fa-chevron-left"></i> إيه اللي مش بياخد نقط؟</summary><p>التعليقات القصيرة أو المكررة مش بتاخد نقط، والتقييم محسوب مرة واحدة لكل فصل.</p></details>' +
+      '</div>';
+
+    body.innerHTML = hero + earn + cmp + exch + faq +
+      '<div class="rpg-note">الأرقام دي بتتظبط من إدارة RadPad، وأي تحديث بيظهر هنا على طول.<br>النقط ملهاش تاريخ انتهاء وبتفضل في محفظتك.</div>';
+  }
+  function row(ic, t, s, p) {
+    return '<div class="rpg-row"><span class="ic"><i class="fa-solid ' + ic + '"></i></span>' +
+      '<span class="tx"><b>' + esc(t) + '</b><small>' + esc(s) + '</small></span>' +
+      (p == null ? '' : '<span class="rpg-pts">' + (p < 1 ? '٠٫١' : ar(p)) + ' نقطة</span>') + '</div>';
+  }
+
+  function load() {
+    if (loaded) return;
+    loaded = true;
+    var t = tok();
+    if (!t) { GOLD.signed = false; render(); return; }
+    var h = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t };
+    var b = apiBase();
+    fetch(b + '/api/me/points', { headers: h }).then(function (r) { return r.json(); }).then(function (w) {
+      GOLD.signed = true;
+      GOLD.balance = +w.wallet || 0;
+      var ea = w.earn || {};
+      if (ea.per != null) { GOLD.vote = ea.per; GOLD.comment = ea.per; }
+      if (ea.max != null) GOLD.cap = ea.max;
+      if (w.streak && w.streak.pts != null) GOLD.streak = w.streak.pts;
+      if (w.mult) GOLD.mult = w.mult;
+      render();
+    }).catch(function () { GOLD.signed = true; render(); });
+    fetch(b + '/api/points', { headers: h }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.rate) { GOLD.perEgp = +d.rate; if (d.points != null) GOLD.balance = +d.points; render(); }
+    }).catch(function () {});
+  }
+
+  function open() {
+    build();
+    root.classList.add('on');
+    try { document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden'; } catch (e) {}
+    render();
+    load();
+  }
+  function close() {
+    if (!root) return;
+    root.classList.remove('on');
+    try { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; } catch (e) {}
+  }
+
+  window.rpGold = { open: open, close: close };
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-rpg-open]');
+    if (t) { e.preventDefault(); e.stopPropagation(); open(); }
+  }, true);
+})();
+</script>
+
 </body></html>
