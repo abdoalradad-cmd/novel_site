@@ -16660,16 +16660,16 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
         close();
         try { if (window.rpCloseProfile) window.rpCloseProfile(); } catch (e) {}
         /* نفس مسار التطبيق: حسابي → القائمة → محفظتي، من غير أي تغيير في عنوان الصفحة */
-        var w = document.querySelector('[data-act="tab"][data-t="wallet"]');
+        var sel = '[data-act="tab"][data-t="wallet"]';
+        var w = document.querySelector(sel);
         if (w) { w.click(); return; }
-        var acc = document.querySelector('[data-act="tab"][data-t="about"]');
-        if (!acc) return;
-        acc.click();
-        w = document.querySelector('[data-act="tab"][data-t="wallet"]');
+        var mn = document.querySelector('[data-act="menu"]');
+        if (mn) { mn.click(); w = document.querySelector(sel); }
         if (!w) {
-          var mn = document.querySelector('[data-act="menu"]');
+          try { if (window.rpOpenAccount) window.rpOpenAccount(); } catch (e) {}
+          mn = document.querySelector('[data-act="menu"]');
           if (mn) mn.click();
-          w = document.querySelector('[data-act="tab"][data-t="wallet"]');
+          w = document.querySelector(sel);
         }
         if (w) w.click();
       }
