@@ -12531,6 +12531,53 @@ document.addEventListener('click', function (e) {
     var id = Object.keys(P).filter(function (k) { return P[k] === out; })[0];
     return { id: +id || id, name: out.name, avatar: out.avatar || '', bio: out.bio || '', links: out.links || {}, isAdmin: !!out.isAdmin, joinedAt: out.joinedAt || 0, followers: out.followers || 0, following: false, self: false, novels: [] };
   }
+  /* رابط البروفايل: نفس عنوان الموقع (جيت هاب) + ?author= عشان يفتح البروفايل بعينه، وبعدين نختصره */
+  function shareProfileUrl(id) { return 'https://abdoalradad-cmd.github.io/novel_site/?author=' + encodeURIComponent(String(id == null ? '' : id)); }
+  function shortUrl(url, cb) {
+    var tries = [
+      function () {
+        return fetch('https://cleanuri.com/api/v1/shorten', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'url=' + encodeURIComponent(url) })
+          .then(function (r) { return r.json(); }).then(function (j) { return j && j.result_url; });
+      },
+      function () {
+        return fetch('https://is.gd/create.php?format=json&url=' + encodeURIComponent(url))
+          .then(function (r) { return r.json(); }).then(function (j) { return j && j.shorturl; });
+      },
+      function () {
+        return fetch('https://v.gd/create.php?format=json&url=' + encodeURIComponent(url))
+          .then(function (r) { return r.json(); }).then(function (j) { return j && j.shorturl; });
+      },
+      function () {
+        return fetch('https://tinyurl.com/api-create.php?url=' + encodeURIComponent(url))
+          .then(function (r) { return r.text(); }).then(function (t) { t = (t || '').trim(); return /^https?:\/\//i.test(t) ? t : ''; });
+      }
+    ];
+    var i = 0;
+    (function next() {
+      if (i >= tries.length) { cb(''); return; }
+      var to = setTimeout(function () { i++; next(); }, 4000);
+      tries[i]().then(function (u) { clearTimeout(to); if (u) { cb(u); } else { i++; next(); } })
+        .catch(function () { clearTimeout(to); i++; next(); });
+    })();
+  }
+  function shareOut(txt, url) {
+    function copyIt(s) {
+      try { navigator.clipboard.writeText(s).then(function () { flash('تم نسخ الرابط'); }, function () { flash(s); }); }
+      catch (e) { flash(s); }
+    }
+    function done(u) {
+      try { if (navigator.share) { navigator.share({ title: txt, text: txt, url: u }).catch(function () { copyIt(txt + ' — ' + u); }); return; } } catch (e) {}
+      copyIt(txt + ' — ' + u);
+    }
+    var fin = false;
+    var guard = setTimeout(function () { if (!fin) { fin = true; done(url); } }, 9000);
+    shortUrl(url, function (short) {
+      if (fin) return;
+      fin = true; clearTimeout(guard);
+      done(short || url);
+    });
+  }
+
   window.rpOpenProfile = function (key) {
     if (key === undefined || key === null) return;
     PF = { id: key, data: null }; openP('rp-prof-page');
@@ -12542,6 +12589,29 @@ document.addEventListener('click', function (e) {
     R.api('/api/authors/' + (String(key) === 'admin' ? 'admin' : encodeURIComponent(key))).then(function (d) { if (PF.id !== key) return; PF.data = d.author; if (d.author.isAdmin) ADMIN_ID = d.author.id; renderProfile(); })
       .catch(function (e) { if (baked) return; b.innerHTML = '<div style="text-align:center;padding:60px 10px;color:#dc2626">' + esc(e.message || 'تعذّر تحميل الصفحة') + '</div>'; });
   };
+  /* على بروفايلك انت: الرقم المعروض هو رصيد النقاط الذهبية الحقيقي من /api/me/points */
+  function syncOwnGold(id) {
+    try {
+      var me = (R.me && R.me()) || null;
+      if (!me || String(me.id) !== String(id) || !R.token || !R.token()) return;
+      R.api('/api/me/points').then(function (w) {
+        var el = $('rp-pf-pts');
+        if (el && w && w.wallet != null) el.textContent = String(Math.round(+w.wallet * 100) / 100);
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  try {
+    var _au = new URL(location.href).searchParams.get('author');
+    if (_au) {
+      var _at = 0;
+      (function _ao() {
+        if (window.rpOpenProfile) { try { window.rpOpenProfile(_au); } catch (e) {} return; }
+        if (++_at < 60) setTimeout(_ao, 250);
+      })();
+    }
+  } catch (e) {}
+
   function authorNovels(a) {
     var vis = visible();
     if (a.isAdmin) return vis.filter(function (n) { return authorKey(n) === 'admin' || String(authorKey(n)) === String(a.id); });
@@ -12568,7 +12638,7 @@ document.addEventListener('click', function (e) {
       '<div class="rp-pf-name">' + esc(a.name) + (a.isAdmin ? ' <i class="fa-solid fa-circle-check rp-ver" title="الصفحة الرسمية"></i>' : '') + '</div>' +
       '<span class="rp-pf-tag">' + (a.isAdmin ? '👑 الصفحة الرسمية' : '✍️ كاتب') + '</span>' +
       (bio ? '<p class="rp-pf-bio">' + esc(bio).replace(/\n/g, '<br>') + '</p>' : '') + socials +
-      '<div class="rp-pf-st"><div><b>' + list.length + '</b><span>رواية</span></div><div><b id="rp-pf-fc">' + fnum(a.followers) + '</b><span>متابع</span></div><div><b>' + fnum(totalReads) + '</b><span>قراءة</span></div>' + '<button type="button" class="rp-pf-stb" data-rpg-open="1" aria-label="النقاط الذهبية"><b>' + (Math.round((+a.points || 0) * 10) / 10) + '</b><span>النقاط الذهبية</span></button>' + '</div>' +
+      '<div class="rp-pf-st"><div><b>' + list.length + '</b><span>رواية</span></div><div><b id="rp-pf-fc">' + fnum(a.followers) + '</b><span>متابع</span></div><div><b>' + fnum(totalReads) + '</b><span>قراءة</span></div>' + '<button type="button" class="rp-pf-stb" data-rpg-open="1" aria-label="النقاط الذهبية"><b id="rp-pf-pts">' + (Math.round((+a.points || 0) * 10) / 10) + '</b><span>النقاط الذهبية</span></button>' + '</div>' +
       btn + (note ? '<div class="rp-pf-note">' + note + '</div>' : '') +
       '<div class="rp-pf-note" style="margin-top:12px"><i class="fa-regular fa-calendar"></i> على RadPad منذ ' + esc(fdate(a.joinedAt)) + ' <button type="button" class="rp-rall" data-rp-share="1" style="margin-right:10px"><i class="fa-solid fa-share-nodes"></i> مشاركة</button></div></div></div>' +
       '<div class="rp-pf-sec"><i class="fa-solid fa-book" style="color:var(--brand-primary,#065f46)"></i> روايات ' + esc(a.name) + ' (' + list.length + ')</div>' +
@@ -12603,8 +12673,7 @@ document.addEventListener('click', function (e) {
     else if (t.hasAttribute('data-rp-edit')) { closeP('rp-prof-page'); if (window.rpOpenAccount) window.rpOpenAccount(); }
     else if (t.hasAttribute('data-rp-share')) {
       var a = PF.data || {}, txt = 'صفحة ' + (a.name || 'الكاتب') + ' على RadPad';
-      try { if (navigator.share) { navigator.share({ title: txt, text: txt, url: location.href.split('#')[0] }); return; } } catch (e) {}
-      try { navigator.clipboard.writeText(txt + ' — ' + location.href.split('#')[0]); flash('تم نسخ الرابط'); } catch (e) { flash(txt); }
+      shareOut(txt, shareProfileUrl(PF.id));
     }
   });
   document.addEventListener('input', function (ev) { if (ev.target && ev.target.id === 'rp-all-q') { ALL.q = ev.target.value; renderAll(); } });
@@ -16550,7 +16619,10 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
     streak: 2,         /* سلسلة 7 أيام */
     cap: 3,            /* أقصى مرة في اليوم للتقييم والتعليق مع بعض */
     mult: 2,           /* مضاعف Premium */
+    days: 7,           /* أيام السلسلة */
+    min: 50,           /* أقل مبلغ للسحب بالجنيه */
     balance: 0,
+    walletEgp: null,   /* الجنيه المحسوب من السيرفر */
     egp: 0,
     signed: null
   };
@@ -16559,6 +16631,7 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function nf(n) { try { return Number(n || 0).toLocaleString('ar-EG'); } catch (e) { return ar(n); } }
+  function dec(n) { var v = Math.round(Number(n || 0) * 100) / 100; return String(v).replace('.', '٫').replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function tok() { try { return localStorage.getItem('rp_token') || ''; } catch (e) { return ''; } }
   function apiBase() { try { return (window.__rp && window.__rp.base && window.__rp.base()) || ''; } catch (e) { return ''; } }
 
@@ -16588,7 +16661,7 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
       (signed === false
         ? '<div class="rpg-bal">— <small>نقطة</small></div><div class="rpg-eq">سجّل دخولك عشان تشوف رصيدك وتجمعه</div>'
         : '<div class="rpg-bal">' + nf(GOLD.balance) + ' <small>نقطة</small></div>' +
-          '<div class="rpg-eq">' + (GOLD.perEgp ? 'تساوي ' + nf(Math.floor(GOLD.balance / GOLD.perEgp)) + ' جنيه في محفظتك' : 'قيمتها بتتحول لجنيه في محفظتك') + '</div>') +
+          '<div class="rpg-eq">' + (GOLD.walletEgp != null ? 'تساوي ' + nf(GOLD.walletEgp) + ' جنيه في محفظتك' : (GOLD.perEgp ? 'تساوي ' + nf(Math.floor(GOLD.balance / GOLD.perEgp)) + ' جنيه في محفظتك' : 'قيمتها بتتحول لجنيه في محفظتك')) + '</div>') +
       '<div class="rpg-hb">' + (signed === false ? '' : '<button data-rpg-go="wallet"><i class="fa-solid fa-wallet"></i> محفظتي</button>') +
       '<span class="pill">كل ' + ar(GOLD.perEgp) + ' نقطة = ١ جنيه</span></div></div>';
 
@@ -16596,7 +16669,7 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
       '<div class="rpg-card">' +
       row('fa-star-half-stroke', 'تقييم فصل', 'بعد ما تخلص الفصل وتحط تقييمك', GOLD.vote) +
       row('fa-comment-dots', 'تعليق تشجيعي حقيقي', 'تعليق مفيد للكاتب مش مجرد كلمة', GOLD.comment) +
-      row('fa-fire', 'سلسلة حضور ٧ أيام', 'تدخل كل يوم ٧ أيام ورا بعض', GOLD.streak) +
+      row('fa-fire', 'سلسلة حضور ' + ar(GOLD.days) + ' أيام', 'تدخل كل يوم ' + ar(GOLD.days) + ' أيام ورا بعض', GOLD.streak) +
       row('fa-clock', 'الحد اليومي', 'أقصى ' + ar(GOLD.cap) + ' مرة في اليوم للتقييم والتعليق مع بعض', null) +
       '</div>';
 
@@ -16610,7 +16683,7 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
       '<div class="rpg-steps">' +
       '<div class="rpg-step"><span class="n">١</span><div><b>اجمع نقطك</b><span>كل تقييم وتعليق وحضور بيزوّد رصيدك، والنقط بتظهر في محفظتك على طول.</span></div></div>' +
       '<div class="rpg-step"><span class="n">٢</span><div><b>بتتحول لجنيه</b><span>كل ' + ar(GOLD.perEgp) + ' نقطة = ١ جنيه، والحساب بيتحدّث لوحده مع كل نقطة جديدة.</span></div></div>' +
-      '<div class="rpg-step"><span class="n">٣</span><div><b>اسحب من محفظتي</b><span>اطلب السحب على انستا باي أو محفظة الموبايل، وتابع الطلب من نفس الصفحة.</span></div></div>' +
+      '<div class="rpg-step"><span class="n">٣</span><div><b>اسحب من محفظتي</b><span>اطلب السحب على انستا باي أو محفظة الموبايل، وأقل مبلغ للسحب ' + ar(GOLD.min) + ' جنيه، وتابع الطلب من نفس الصفحة.</span></div></div>' +
       '</div>';
 
     var faq = '<div class="rpg-h"><i class="fa-solid fa-circle-question"></i> أسئلة سريعة</div>' +
@@ -16626,7 +16699,7 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
   function row(ic, t, s, p) {
     return '<div class="rpg-row"><span class="ic"><i class="fa-solid ' + ic + '"></i></span>' +
       '<span class="tx"><b>' + esc(t) + '</b><small>' + esc(s) + '</small></span>' +
-      (p == null ? '' : '<span class="rpg-pts">' + (p < 1 ? '٠٫١' : ar(p)) + ' نقطة</span>') + '</div>';
+      (p == null ? '' : '<span class="rpg-pts">' + dec(p) + ' نقطة</span>') + '</div>';
   }
 
   function load() {
@@ -16643,11 +16716,17 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
       if (ea.per != null) { GOLD.vote = ea.per; GOLD.comment = ea.per; }
       if (ea.max != null) GOLD.cap = ea.max;
       if (w.streak && w.streak.pts != null) GOLD.streak = w.streak.pts;
+      if (w.streak && w.streak.days != null) GOLD.days = +w.streak.days;
       if (w.mult) GOLD.mult = w.mult;
       render();
     }).catch(function () { GOLD.signed = true; render(); });
-    fetch(b + '/api/points', { headers: h }).then(function (r) { return r.json(); }).then(function (d) {
-      if (d && d.rate) { GOLD.perEgp = +d.rate; if (d.points != null) GOLD.balance = +d.points; render(); }
+    fetch(b + '/api/me/wallet', { headers: h }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d) return;
+      if (d.rate) GOLD.perEgp = +d.rate;
+      if (d.min != null) GOLD.min = +d.min;
+      if (d.egp != null) GOLD.walletEgp = +d.egp;
+      if (d.points != null) GOLD.balance = +d.points;
+      render();
     }).catch(function () {});
   }
 
