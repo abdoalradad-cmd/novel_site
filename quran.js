@@ -981,6 +981,8 @@ html.is-native-app #rpq-x{display:none}
     } else if (act === 'mode') {
       cur.arg = { i: cur.arg.i, mode: a.getAttribute('data-m') };
       render('cat', cur.arg);
+    } else if (act === 'tasbih') {
+      go('tasbih');
     } else if (act === 'stab') {
       surahTab = a.getAttribute('data-t') || 's';
       render('surahs', cur && cur.arg);
