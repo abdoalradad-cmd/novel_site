@@ -1376,6 +1376,16 @@ html.is-native-app #rpq-x{display:none}
   }
 
   /* ============================ التشغيل ============================ */
+  var _hbtnTries = 0;
+  function injectHeaderButtonLater() {
+    if (document.getElementById('rpq-hbtn')) return;
+    if (++_hbtnTries > 12) return;
+    if (document.getElementById('rpq-hbtn')) return;
+    var idle = window.requestIdleCallback ? window.requestIdleCallback(function () { injectHeaderButton(); }, { timeout: 3000 }) : null;
+    if (!idle) setTimeout(function () { injectHeaderButton(); }, 2500);
+    setTimeout(injectHeaderButtonLater, 4000);
+  }
+
   function injectHeaderButton() {
     if (document.documentElement.classList.contains('is-native-app')) return;
     if (document.getElementById('rpq-hbtn')) return;
@@ -1409,14 +1419,12 @@ html.is-native-app #rpq-x{display:none}
   }
 
   function boot() {
-    build();
-    injectHeaderButton();
-    setTimeout(injectHeaderButton, 1200);
-    setTimeout(injectHeaderButton, 3000);
+    /* مفيش أي بناء أو حقن CSS عند فتح التطبيق — القسم بيتبني أول ما يتفتح بس */
+    injectHeaderButtonLater();
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && root && root.classList.contains('on')) { e.preventDefault(); back(); }
     });
-    deepLink();
+    if (/(?:^|[#&])rpq=/.test(location.hash || '')) { try { deepLink(); } catch (e) {} }
 
   }
 
