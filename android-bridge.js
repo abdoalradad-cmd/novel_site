@@ -11,7 +11,7 @@
     if (window.rpQuran || document.getElementById('rpq-lib')) return;
     var qs = document.createElement('script');
     qs.id = 'rpq-lib';
-    qs.src = 'quran.js?v=7';
+    qs.src = 'quran.js?v=8';
     qs.async = true;
     (document.head || document.documentElement).appendChild(qs);
   })();
