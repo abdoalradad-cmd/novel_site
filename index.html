@@ -16717,7 +16717,7 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
       if (ea.max != null) GOLD.cap = ea.max;
       if (w.streak && w.streak.pts != null) GOLD.streak = w.streak.pts;
       if (w.streak && w.streak.days != null) GOLD.days = +w.streak.days;
-      if (w.mult) GOLD.mult = w.mult;
+      if (w.mult && +w.mult > 1) GOLD.mult = +w.mult;
       render();
     }).catch(function () { GOLD.signed = true; render(); });
     fetch(b + '/api/me/wallet', { headers: h }).then(function (r) { return r.json(); }).then(function (d) {
