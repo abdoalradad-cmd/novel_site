@@ -12534,33 +12534,39 @@ document.addEventListener('click', function (e) {
   }
   /* رابط البروفايل: نفس عنوان الموقع (جيت هاب) + ?author= عشان يفتح البروفايل بعينه، وبعدين نختصره */
   function shareProfileUrl(id) { return 'https://abdoalradad-cmd.github.io/novel_site/?author=' + encodeURIComponent(String(id == null ? '' : id)); }
-  function shortUrl(url, cb) {
-    var tries = [
-      function () {
-        return fetch('https://cleanuri.com/api/v1/shorten', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'url=' + encodeURIComponent(url) })
-          .then(function (r) { return r.json(); }).then(function (j) { return j && j.result_url; });
-      },
-      function () {
-        return fetch('https://is.gd/create.php?format=json&url=' + encodeURIComponent(url))
-          .then(function (r) { return r.json(); }).then(function (j) { return j && j.shorturl; });
-      },
-      function () {
-        return fetch('https://v.gd/create.php?format=json&url=' + encodeURIComponent(url))
-          .then(function (r) { return r.json(); }).then(function (j) { return j && j.shorturl; });
-      },
-      function () {
-        return fetch('https://tinyurl.com/api-create.php?url=' + encodeURIComponent(url))
-          .then(function (r) { return r.text(); }).then(function (t) { t = (t || '').trim(); return /^https?:\/\//i.test(t) ? t : ''; });
-      }
-    ];
-    var i = 0;
-    (function next() {
-      if (i >= tries.length) { cb(''); return; }
-      var to = setTimeout(function () { i++; next(); }, 4000);
-      tries[i]().then(function (u) { clearTimeout(to); if (u) { cb(u); } else { i++; next(); } })
-        .catch(function () { clearTimeout(to); i++; next(); });
-    })();
+  var SHORT_KEY = 'rp_short_v1';
+  function shortCache() { try { return JSON.parse(localStorage.getItem(SHORT_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function shortGet(url) { var c = shortCache(), v = c[url]; return (v && v.u && Date.now() - v.t < 2592000000) ? v.u : ''; }
+  function shortPut(url, short) { try { var c = shortCache(); c[url] = { u: short, t: Date.now() }; localStorage.setItem(SHORT_KEY, JSON.stringify(c)); } catch (e) {} }
+  function shortAlias(url) {
+    var a = '';
+    try { a = new URL(url).searchParams.get('author') || ''; } catch (e) {}
+    a = String(a).replace(/[^a-zA-Z0-9]/g, '');
+    if (a.length < 3) return '';
+    return 'radpad' + a;
   }
+  function isgd(url, alias) {
+    return fetch('https://is.gd/create.php?format=json&url=' + encodeURIComponent(url) + (alias ? '&shorturl=' + encodeURIComponent(alias) : ''))
+      .then(function (r) { return r.json(); })
+      .then(function (j) { return (j && j.shorturl) ? j.shorturl : ''; });
+  }
+  function shortUrl(url, cb) {
+    var hit = shortGet(url);
+    if (hit) { cb(hit); return; }
+    var fin = false;
+    var to = setTimeout(function () { if (!fin) { fin = true; cb(''); } }, 5000);
+    var al = shortAlias(url);
+    (al ? isgd(url, al).then(function (u) { return u || isgd(url, ''); }) : isgd(url, ''))
+      .then(function (u) { if (fin) return; fin = true; clearTimeout(to); if (u) shortPut(url, u); cb(u || ''); })
+      .catch(function () { if (fin) return; fin = true; clearTimeout(to); cb(''); });
+  }
+  function prefetchShort(url) {
+    if (!url || shortGet(url)) return;
+    var al = shortAlias(url);
+    (al ? isgd(url, al).then(function (u) { return u || isgd(url, ''); }) : isgd(url, ''))
+      .then(function (u) { if (u) shortPut(url, u); }).catch(function () {});
+  }
+
   function shareOut(txt, url) {
     function copyIt(s) {
       try { navigator.clipboard.writeText(s).then(function () { flash('تم نسخ الرابط'); }, function () { flash(s); }); }
@@ -12571,7 +12577,7 @@ document.addEventListener('click', function (e) {
       copyIt(txt + ' — ' + u);
     }
     var fin = false;
-    var guard = setTimeout(function () { if (!fin) { fin = true; done(url); } }, 9000);
+    var guard = setTimeout(function () { if (!fin) { fin = true; done(url); } }, 6000);
     shortUrl(url, function (short) {
       if (fin) return;
       fin = true; clearTimeout(guard);
@@ -12582,6 +12588,7 @@ document.addEventListener('click', function (e) {
   window.rpOpenProfile = function (key) {
     if (key === undefined || key === null) return;
     PF = { id: key, data: null }; openP('rp-prof-page');
+    setTimeout(function () { try { prefetchShort(shareProfileUrl(key)); } catch (e) {} }, 400);
     var b = $('rp-pf-body'); b.innerHTML = '<div style="text-align:center;padding:60px 10px;color:#64748b">جاري التحميل…</div>'; $('rp-pf-title').textContent = 'الكاتب';
     if (!base()) { b.innerHTML = '<div style="text-align:center;padding:60px 10px;color:#64748b">الصفحات الشخصية مش متاحة دلوقتي</div>'; return; }
     /* نسخة البروفايل المصدّرة مع الموقع على GitHub: بتظهر فورًا وتفضل شغالة لو السيرفر بطيء أو واقع */
@@ -16649,15 +16656,19 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
         var act = b.getAttribute('data-rpg-go');
         if (act !== 'wallet') return;
         close();
-        /* نفس مسار تابة «حسابي» → «محفظتي»، من غير أي تغيير في عنوان الصفحة */
+        /* نفس مسار التطبيق: حسابي → القائمة → محفظتي، من غير أي تغيير في عنوان الصفحة */
         var w = document.querySelector('[data-act="tab"][data-t="wallet"]');
         if (w) { w.click(); return; }
         var acc = document.querySelector('[data-act="tab"][data-t="about"]');
-        if (acc) {
-          acc.click();
-          var w2 = document.querySelector('[data-act="tab"][data-t="wallet"]');
-          if (w2) w2.click();
+        if (!acc) return;
+        acc.click();
+        w = document.querySelector('[data-act="tab"][data-t="wallet"]');
+        if (!w) {
+          var mn = document.querySelector('[data-act="menu"]');
+          if (mn) mn.click();
+          w = document.querySelector('[data-act="tab"][data-t="wallet"]');
         }
+        if (w) w.click();
       }
     });
   }
