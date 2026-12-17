@@ -16618,14 +16618,14 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
   if (window.rpGold) return;
   /* الأرقام كلها في مكان واحد — أي تعديل من الإدارة يتغير هنا وبس */
   var GOLD = {
-    perEgp: 10,        /* كل كام نقطة = 1 جنيه */
+    perEgp: null,      /* كل كام نقطة = 1 جنيه (من السيرفر) */
     vote: 0.1,         /* تقييم فصل */
     comment: 0.1,      /* تعليق تشجيعي */
     streak: 2,         /* سلسلة 7 أيام */
     cap: 3,            /* أقصى مرة في اليوم للتقييم والتعليق مع بعض */
     mult: 2,           /* مضاعف Premium */
     days: 7,           /* أيام السلسلة */
-    min: 50,           /* أقل مبلغ للسحب بالجنيه */
+    min: null,         /* أقل مبلغ للسحب بالجنيه (من السيرفر) */
     balance: 0,
     walletEgp: null,   /* الجنيه المحسوب من السيرفر */
     egp: 0,
@@ -16686,7 +16686,7 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
         : '<div class="rpg-bal">' + nf(GOLD.balance) + ' <small>نقطة</small></div>' +
           '<div class="rpg-eq">' + (GOLD.walletEgp != null ? 'تساوي ' + nf(GOLD.walletEgp) + ' جنيه في محفظتك' : (GOLD.perEgp ? 'تساوي ' + nf(Math.floor(GOLD.balance / GOLD.perEgp)) + ' جنيه في محفظتك' : 'قيمتها بتتحول لجنيه في محفظتك')) + '</div>') +
       '<div class="rpg-hb">' + (signed === false ? '' : '<button data-rpg-go="wallet"><i class="fa-solid fa-wallet"></i> محفظتي</button>') +
-      '<span class="pill">كل ' + ar(GOLD.perEgp) + ' نقطة = ١ جنيه</span></div></div>';
+      '<span class="pill">' + (GOLD.perEgp ? 'كل ' + ar(GOLD.perEgp) + ' نقطة = ١ جنيه' : 'سعر النقطة من إدارة RadPad') + '</span></div></div>';
 
     var earn = '<div class="rpg-h"><i class="fa-solid fa-hand-holding-dollar"></i> إزاي تكسب نقط<em>بتتضاف لحظة ما تعملها</em></div>' +
       '<div class="rpg-card">' +
@@ -16705,8 +16705,8 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
     var exch = '<div class="rpg-h"><i class="fa-solid fa-arrow-right-arrow-left"></i> النقط بتتحول لإيه<em>خطوة بخطوة</em></div>' +
       '<div class="rpg-steps">' +
       '<div class="rpg-step"><span class="n">١</span><div><b>اجمع نقطك</b><span>كل تقييم وتعليق وحضور بيزوّد رصيدك، والنقط بتظهر في محفظتك على طول.</span></div></div>' +
-      '<div class="rpg-step"><span class="n">٢</span><div><b>بتتحول لجنيه</b><span>كل ' + ar(GOLD.perEgp) + ' نقطة = ١ جنيه، والحساب بيتحدّث لوحده مع كل نقطة جديدة.</span></div></div>' +
-      '<div class="rpg-step"><span class="n">٣</span><div><b>اسحب من محفظتي</b><span>اطلب السحب على انستا باي أو محفظة الموبايل، وأقل مبلغ للسحب ' + ar(GOLD.min) + ' جنيه، وتابع الطلب من نفس الصفحة.</span></div></div>' +
+      '<div class="rpg-step"><span class="n">٢</span><div><b>بتتحول لجنيه</b><span>' + (GOLD.perEgp ? 'كل ' + ar(GOLD.perEgp) + ' نقطة = ١ جنيه' : 'كل نقطة ليها سعر بالجنيه') + '، والحساب بيتحدّث لوحده مع كل نقطة جديدة.</span></div></div>' +
+      '<div class="rpg-step"><span class="n">٣</span><div><b>اسحب من محفظتي</b><span>اطلب السحب على انستا باي أو محفظة الموبايل' + (GOLD.min ? '، وأقل مبلغ للسحب ' + ar(GOLD.min) + ' جنيه' : '') + '، وتابع الطلب من نفس الصفحة.</span></div></div>' +
       '</div>';
 
     var faq = '<div class="rpg-h"><i class="fa-solid fa-circle-question"></i> أسئلة سريعة</div>' +
@@ -16731,10 +16731,19 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
     var t = tok();
     if (!t) { GOLD.signed = false; render(); return; }
     var h = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t };
-    var b = apiBase();
-    fetch(b + '/api/me/points', { headers: h }).then(function (r) { return r.json(); }).then(function (w) {
+    var b = apiBase(), cb = '?t=' + Date.now();
+    /* الرصيد والسعر والجنيه من نفس الرد — مفيش احتمال رقم من رد والجنيه من رد تاني */
+    fetch(b + '/api/me/wallet' + cb, { headers: h, cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d) return;
       GOLD.signed = true;
-      GOLD.balance = +w.wallet || 0;
+      if (d.points != null) GOLD.balance = +d.points;
+      if (d.egp != null) GOLD.walletEgp = +d.egp;
+      if (d.rate) GOLD.perEgp = +d.rate;
+      if (d.min != null) GOLD.min = +d.min;
+      render();
+    }).catch(function () { GOLD.signed = true; render(); });
+    fetch(b + '/api/me/points' + cb, { headers: h, cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (w) {
+      if (!w) return;
       var ea = w.earn || {};
       if (ea.vote != null) GOLD.vote = +ea.vote; else if (ea.per != null) GOLD.vote = +ea.per;
       if (ea.comment != null) GOLD.comment = +ea.comment; else if (ea.per != null) GOLD.comment = +ea.per;
@@ -16742,14 +16751,6 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
       if (w.streak && w.streak.pts != null) GOLD.streak = w.streak.pts;
       if (w.streak && w.streak.days != null) GOLD.days = +w.streak.days;
       if (w.mult && +w.mult > 1) GOLD.mult = +w.mult;
-      render();
-    }).catch(function () { GOLD.signed = true; render(); });
-    fetch(b + '/api/me/wallet', { headers: h }).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d) return;
-      if (d.rate) GOLD.perEgp = +d.rate;
-      if (d.min != null) GOLD.min = +d.min;
-      if (d.egp != null) GOLD.walletEgp = +d.egp;
-      if (d.points != null) GOLD.balance = +d.points;
       render();
     }).catch(function () {});
   }
