@@ -259,6 +259,50 @@ html.is-native-app #rpq-x{display:none}
 .rpq-tabs button{flex:1;border:0;cursor:pointer;padding:10px;border-radius:14px;font-family:inherit;font-size:.8rem;font-weight:800;
   background:var(--rpq-bg);color:var(--rpq-s);box-shadow:4px 4px 10px var(--rpq-d),-4px -4px 10px var(--rpq-l)}
 .rpq-tabs button.on{background:rgb(var(--rpq-a));color:#fff;box-shadow:none}
+/* القبلة */
+.rpq-qb{display:flex;flex-direction:column;align-items:center;gap:14px;padding:4px 0}
+.rpq-qb .dial{position:relative;width:min(78vw,300px);aspect-ratio:1;border-radius:50%;background:var(--rpq-bg);
+  box-shadow:12px 12px 28px var(--rpq-d),-12px -12px 28px var(--rpq-l);display:flex;align-items:center;justify-content:center}
+.rpq-qb .dial .needle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform .4s}
+.rpq-qb .dial .needle i{font-size:2.6rem;color:rgb(var(--rpq-a));transform:translateY(-72px)}
+.rpq-qb .dial .deg{font-size:2rem;font-weight:900;color:rgb(var(--rpq-a));font-variant-numeric:tabular-nums}
+.rpq-qb .dial .ka{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:.66rem;font-weight:800;color:var(--rpq-s)}
+.rpq-qb .info{display:flex;gap:10px;width:100%}
+.rpq-qb .info div{flex:1;text-align:center;padding:11px;border-radius:16px;background:var(--rpq-bg);
+  box-shadow:5px 5px 12px var(--rpq-d),-5px -5px 12px var(--rpq-l)}
+.rpq-qb .info b{display:block;font-size:1.02rem;color:rgb(var(--rpq-a));font-variant-numeric:tabular-nums}
+.rpq-qb .info span{font-size:.66rem;font-weight:800;color:var(--rpq-s)}
+/* أسماء الله */
+.rpq-names{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.rpq-names button{border:0;cursor:pointer;padding:12px 6px;border-radius:16px;background:var(--rpq-bg);color:var(--rpq-t);
+  font-family:inherit;font-size:.9rem;font-weight:800;box-shadow:5px 5px 12px var(--rpq-d),-5px -5px 12px var(--rpq-l)}
+.rpq-names button span{display:block;font-size:.6rem;color:var(--rpq-s);margin-top:2px}
+/* القراء والإذاعات */
+.rpq-rec{display:flex;flex-direction:column;gap:8px}
+.rpq-rec .rw{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;background:var(--rpq-bg);
+  box-shadow:4px 4px 10px var(--rpq-d),-4px -4px 10px var(--rpq-l);border:0;cursor:pointer;font-family:inherit;text-align:start;color:var(--rpq-t)}
+.rpq-rec .rw b{font-size:.86rem;font-weight:800}
+.rpq-rec .rw small{display:block;font-size:.62rem;color:var(--rpq-s);font-weight:700}
+.rpq-rec .rw .pl{margin-inline-start:auto;width:32px;height:32px;border-radius:50%;background:rgb(var(--rpq-a));color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:.72rem}
+/* شريط التشغيل */
+.rpq-au{position:sticky;bottom:0;margin-top:10px;display:none;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;
+  background:linear-gradient(145deg,#0f6b4a,#0b5238);color:#fff;box-shadow:0 -4px 14px rgba(0,0,0,.12)}
+.rpq-au.on{display:flex}
+.rpq-au b{font-size:.78rem;font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rpq-au button{border:0;cursor:pointer;background:rgba(255,255,255,.16);color:#fff;border-radius:11px;padding:8px 12px;font-family:inherit;font-weight:800;font-size:.72rem}
+/* شيت الآية/التفسير */
+.rpq-sheet{position:absolute;inset:0;z-index:9;display:none;align-items:flex-end;background:rgba(6,20,14,.42)}
+.rpq-sheet.on{display:flex}
+.rpq-sheet .in{width:100%;max-height:78%;overflow:auto;background:var(--rpq-bg);border-radius:22px 22px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.rpq-sheet .gr{width:44px;height:4px;border-radius:3px;background:var(--rpq-d);margin:0 auto 10px}
+.rpq-sheet h3{font-size:.95rem;font-weight:900;margin:0 0 8px;color:rgb(var(--rpq-a))}
+.rpq-sheet .tf{font-size:.92rem;line-height:1.9;color:var(--rpq-t);white-space:pre-wrap}
+.rpq-sheet .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.rpq-sheet .btns button{flex:1 1 44%;border:0;cursor:pointer;padding:11px;border-radius:13px;font-family:inherit;font-weight:800;font-size:.78rem;
+  background:var(--rpq-bg);color:rgb(var(--rpq-a));box-shadow:4px 4px 10px var(--rpq-d),-4px -4px 10px var(--rpq-l)}
+.rpq-sheet select{width:100%;padding:10px;border-radius:12px;border:1px solid var(--rpq-line);font-family:inherit;background:var(--rpq-bg);color:var(--rpq-t)}
+
 
 
 `;
@@ -326,6 +370,9 @@ html.is-native-app #rpq-x{display:none}
     else if (name === 'cat') screenCat(arg);
     else if (name === 'prayer') screenPrayer();
     else if (name === 'tasbih') screenTasbih();
+    else if (name === 'qibla') screenQibla();
+    else if (name === 'asma') screenAsma();
+    else if (name === 'reciters') screenReciters();
   }
 
   function back() {
@@ -625,11 +672,20 @@ html.is-native-app #rpq-x{display:none}
         '<div class="rpq-dl" id="rpq-dlbox" hidden><div class="rpq-bar"><i id="rpq-dlbar"></i></div><div class="rpq-dl-note" id="rpq-dlmsg"></div></div>' +
       '</div>' +
       cont +
-      '<div class="rpq-h"><i class="fa-solid fa-hands-praying"></i>الأذكار<em>من حصن المسلم</em></div>' +
+      '<div class="rpq-h"><i class="fa-solid fa-hands-praying"></i>الأذكار<em>' + (function () {
+        var c = counts(), n = 0; for (var k in c.c) if (c.c.hasOwnProperty(k) && c.c[k] > 0) n++;
+        return n ? 'ورد اليوم: ' + ar(n) + ' ذكر' : 'من حصن المسلم';
+      })() + '</em></div>' +
       '<div class="rpq-grid" id="rpq-quick"><div class="rpq-load"><span class="rpq-spin"></span> جاري التحميل…</div></div>' +
       '<div class="rpq-h"><i class="fa-solid fa-hands"></i>أدوات<em>ذكر وعدّ</em></div>' +
       '<div class="rpq-grid"><button class="rpq-tile" data-act="tasbih"><span class="ic"><i class="fa-solid fa-circle-dot"></i></span>' +
-        '<b>السبحة</b><small>عدّاد تسبيح بهدف يومي</small></button></div>' +
+        '<b>السبحة</b><small>عدّاد تسبيح بهدف يومي</small></button>' +
+        '<button class="rpq-tile" data-act="qibla"><span class="ic"><i class="fa-solid fa-compass"></i></span>' +
+        '<b>اتجاه القبلة</b><small>بوصلة ومسافة مكة</small></button>' +
+        '<button class="rpq-tile" data-act="asma"><span class="ic"><i class="fa-solid fa-star-and-crescent"></i></span>' +
+        '<b>أسماء الله</b><small>' + ar(99) + ' اسمًا ومعانيها</small></button>' +
+        '<button class="rpq-tile" data-act="reciters"><span class="ic"><i class="fa-solid fa-headphones"></i></span>' +
+        '<b>القراء والإذاعات</b><small>استمع من المصدر مباشرة</small></button></div>' +
       '<div class="rpq-src">' +
         '<b>مصادر المحتوى:</b> نص المصحف من مشروع <a href="https://github.com/rn0x/Quran-Data" target="_blank" rel="noopener">Quran-Data</a> (رخصة MIT)، والأذكار من <a href="https://github.com/YousefAsalya/Islamic-Pro-azkar-API" target="_blank" rel="noopener">Islamic Pro Azkar API</a> (رخصة MIT) عن كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني. الخط: Amiri Quran (رخصة OFL). ' +
       '</div>'
@@ -724,6 +780,192 @@ html.is-native-app #rpq-x{display:none}
       '<div class="rpq-row" style="width:100%;margin-top:4px"><button class="rpq-b flat" data-act="tasph"><i class="fa-solid fa-repeat"></i>غيّر الذكر</button>' +
       '<button class="rpq-b flat" data-act="tasreset"><i class="fa-solid fa-rotate-left"></i>ابدأ من جديد</button></div>' +
       '</div><div class="rpq-src">العدّاد محفوظ على جهازك وبيتصفّر مع يوم جديد. الهدف بيتغيّر من الأزرار فوق.</div>');
+  }
+
+  /* ============================ القبلة ============================ */
+  var KAABA = { lat: 21.4225, lon: 39.8262 };
+  function qBearing(la1, lo1) {
+    var r = Math.PI / 180, dL = (KAABA.lon - lo1) * r;
+    var y = Math.sin(dL) * Math.cos(KAABA.lat * r);
+    var x = Math.cos(la1 * r) * Math.sin(KAABA.lat * r) - Math.sin(la1 * r) * Math.cos(KAABA.lat * r) * Math.cos(dL);
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+  function qDist(la1, lo1) {
+    var r = Math.PI / 180, dLa = (KAABA.lat - la1) * r, dLo = (KAABA.lon - lo1) * r;
+    var h = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(la1 * r) * Math.cos(KAABA.lat * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
+  }
+  function screenQibla() {
+    setHead('اتجاه القبلة', '', true, '');
+    paint('<div class="rpq-load"><span class="rpq-spin"></span> جاري تحديد موقعك…</div>');
+    geo().then(function (g) {
+      var b = qBearing(g.lat, g.lon), d = qDist(g.lat, g.lon);
+      paint('<div class="rpq-qb">' +
+        '<div class="dial"><span class="ka">الشمال</span><div class="needle" id="rpq-ndl"><i class="fa-solid fa-location-arrow"></i></div>' +
+          '<div class="deg">' + ar(Math.round(b)) + '°</div></div>' +
+        '<div class="info"><div><b>' + ar(Math.round(b)) + '°</b><span>من الشمال</span></div>' +
+          '<div><b>' + ar(Math.round(d)) + ' كم</b><span>المسافة إلى مكة</span></div></div>' +
+        '<div class="rpq-src" style="width:100%">حط الموبايل أفقيًا على إيدك وسيبه يظبط نفسه، وبعدها لف لحد ما السهم يبقى فوق. ' +
+        'الموقع المستخدم: ' + esc(g.city || (g.lat.toFixed(2) + '، ' + g.lon.toFixed(2))) + '.</div>' +
+        '</div>');
+      var nd = root.querySelector('#rpq-ndl');
+      if (nd) nd.style.transform = 'rotate(' + b + 'deg)';
+      function onOri(e) {
+        var head = (e.webkitCompassHeading != null) ? e.webkitCompassHeading : (e.alpha != null ? (360 - e.alpha) : null);
+        if (head == null) return;
+        var nd2 = root.querySelector('#rpq-ndl');
+        if (nd2) nd2.style.transform = 'rotate(' + (b - head) + 'deg)';
+      }
+      try { window.addEventListener('deviceorientationabsolute', onOri, true); window.addEventListener('deviceorientation', onOri, true); } catch (e) {}
+    });
+  }
+
+  /* ============================ أسماء الله الحسنى ============================ */
+  var ASMA = [["الأوَّلُ", "الذي ليس قبله شيء، فكل ما سواه حادث مخلوق بعده"], ["الآخِرُ", "الذي ليس بعده شيء، الباقي بعد فناء خلقه"], ["الظَّاهِرُ", "الذي ليس فوقه شيء، العالي فوق خلقه بقهره وعلوه"], ["الباطِنُ", "الذي ليس دونه شيء، المحتجب عن الأبصار العالم بخفايا الأمور"], ["العَلِيُّ", "الرفيع فوق خلقه بقدرته وقهره وعلو ذاته"], ["الأعْلَى", "الذي علا على كل شيء بذاته وصفاته فلا أعلى منه"], ["الْمُتَعَالِ", "المتنزه عن كل سوء ونقص ومماثلة للمخلوقات"], ["العَظِيمُ", "الذي كملت عظمته في ذاته وصفاته وأفعاله"], ["المَجِيدُ", "الواسع في المجد والعظمة والإحسان إلى خلقه"], ["الْكَبِيرُ", "الأكبر من كل شيء ذاتا وقدرا وقهرا"], ["السَّمِيعُ", "الذي وسع سمعه كل شيء يسمع السر والنجوى"], ["البَصِيرُ", "الذي يرى كل شيء وإن دق وصغر"], ["العَلِيمُ", "المحيط علمه بكل شيء ظاهر وباطن"], ["الخَبِيرُ", "العالم ببواطن الأمور ودقائقها وخفاياها"], ["الحَمِيدُ", "المستحق للحمد والثناء في كل حال"], ["العَزيزُ", "الغالب الذي لا يقهر ولا يغلب"], ["القَدِيرُ", "الكامل القدرة الذي لا يعجزه شيء"], ["القَادِرُ", "المتصف بالقدرة التامة على كل شيء"], ["المُقتَدِرُ", "الكامل القدرة الذي لا يمتنع عليه شيء"], ["القوِيُّ", "الكامل القوة الذي لا يعجزه شيء"], ["المَتِينُ", "شديد القوة الذي لا يلحقه تعب ولا نصب"], ["الغَنِيُّ", "المستغني عن كل ما سواه المفتقر إليه كل شيء"], ["الحَكِيمُ", "الذي يضع الأمور مواضعها بحكمته البالغة"], ["الْحَلِيمُ", "الذي لا يعجل بالعقوبة ويمهل العصاة للتوبة"], ["العَفُوُّ", "الذي يمحو السيئات ويتجاوز عن المعاصي"], ["الغَفُورُ", "الذي يستر الذنوب ويغفرها مهما عظمت"], ["الغَفَّارُ", "الذي يغفر الذنوب مرارا وتكرارا لمن تاب"], ["التَّوَّابُ", "الذي يقبل التوبة من عباده ويعفو عنهم"], ["الرَّقيبُ", "المطلع على كل شيء الحافظ له"], ["الشَّهيدُ", "الحاضر الذي لا يغيب عنه شيء"], ["الحَفِيظُ", "الحافظ لكل شيء من كل سوء"], ["اللَّطِيفُ", "الرفيق بعباده المحسن إليهم في خفاء ولطف"], ["القَرِيبُ", "الذي قرب من عباده بعلمه وإجابته لدعائهم"], ["المُجِيبُ", "الذي يجيب دعاء من دعاه ويعطي من سأله"], ["الوَدُودُ", "المحب لعباده الصالحين المحبوب لهم"], ["الشَّاكِرُ", "الذي يجازي على العمل القليل بالأجر الكثير"], ["الشَّكُورُ", "الذي يضاعف الثواب ويشكر القليل من العمل"], ["السَّيِّدُ", "الذي كمل في سؤدده وشرفه وملكه"], ["الصَّمَدُ", "الذي تقصده الخلائق في حوائجها لكماله"], ["القَاهِرُ", "الغالب لكل شيء بقدرته"], ["القَهَّارُ", "الذي قهر كل شيء وخضع له كل موجود"], ["الجَبَّارُ", "الذي يجبر الكسير ويغني الفقير ويقهر الجبابرة"], ["الحَسِيبُ", "الكافي عباده المحاسب لهم على أعمالهم"], ["الْهَادِي", "الذي يهدي من يشاء إلى الحق والصراط المستقيم"], ["الحَكَمُ", "الذي يحكم بين عباده بعدله ولا معقب لحكمه"], ["القُدُّوسُ", "المنزه عن كل نقص وعيب"], ["السَّلامُ", "السالم من كل عيب المسلم عباده من كل ظلم"], ["البَرُّ", "المحسن إلى خلقه ببره ولطفه"], ["الوَهَّابُ", "كثير العطاء بلا عوض ولا سؤال"], ["الرَّحْمَنُ", "الذي وسعت رحمته كل شيء"], ["الرَّحِيمُ", "المنعم على عباده المؤمنين برحمته الخاصة"], ["الكَرِيمُ", "كثير الخير والعطاء الذي لا ينفد"], ["الأكْرَمُ", "الذي لا كريم يساويه في كرمه وفضله"], ["الرَّءُوفُ", "شديد الرحمة بعباده"], ["الفَتَّاحُ", "الذي يفتح أبواب الرحمة والرزق لعباده"], ["الرَّزَّاقُ", "المتكفل بأرزاق العباد جميعا"], ["الرَّازِقُ", "الذي يرزق من يشاء ويقدر الأرزاق بحكمته"], ["الحَيُّ", "الذي له الحياة الكاملة الدائمة التي لا تزول"], ["الْقَيُّومُ", "القائم بنفسه المقيم لغيره الغني عن كل شيء"], ["نُورُ السَّمَوَاتِ وَالأَرْضِ", "الذي نور السماوات والأرض وهدى أهلها"], ["الرَّبُّ", "المالك المتصرف المربي خلقه بالنعم"], ["اللَّهُ", "المألوه المعبود وحده المستحق للعبادة"], ["المَلِكُ", "الذي له الملك كله يتصرف فيه كيف يشاء"], ["المَلِيكُ", "المالك العظيم الملك الواسع التصرف"], ["مَالِكُ المُلْكِ", "الذي يؤتي الملك من يشاء وينزعه ممن يشاء"], ["الوَاحِدُ", "المتفرد بالألوهية والربوبية والأسماء والصفات"], ["الأحَدُ", "المتفرد في ذاته وصفاته لا نظير له"], ["المُتَكَبِّرُ", "المتعالي عن كل نقص المتفرد بالعظمة والكبرياء"], ["الْخَالِقُ", "الذي أوجد المخلوقات من العدم بقدرته"], ["البَارِئُ", "الذي برأ الخلق وميز بعضهم من بعض"], ["المُصَوِّرُ", "الذي صور المخلوقات كيف شاء بحكمته"], ["الْخَلاَّقُ", "كثير الخلق والإبداع"], ["المُؤْمِنُ", "الذي صدق رسله بالآيات وأمن عباده من الظلم"], ["المُهيمِنُ", "الرقيب الحافظ الشاهد على كل شيء"], ["المُحيطُ", "الذي أحاط بكل شيء علما وقدرة وقهرا"], ["المُقيتُ", "المقتدر الموصل لكل مخلوق ما يقوته"], ["الوَكيلُ", "المتولي أمور عباده الكافيهم ما أهمهم"], ["ذو الجَلالِ والإكْرَامِ", "المستحق للتعظيم والإكرام وحده"], ["جَامِعُ النَّاسِ لِيَومٍ لا رَيْبَ فِيهِ", "الذي يجمع الخلائق ليوم القيامة للحساب"], ["بَدِيعُ السَّمَوَاتِ وَالأرْضِ", "المبدع للسماوات والأرض على غير مثال سابق"], ["الكَافي", "الذي كفى عباده ما أهمهم من أمور دينهم ودنياهم"], ["الواسِعُ", "الذي وسع كل شيء رحمة وعلما وغنى"], ["الحَقُّ", "الثابت الوجود الذي لا شك فيه"], ["الجَميلُ", "الذي له الجمال المطلق في ذاته وصفاته وأفعاله"], ["الرَّفيقُ", "اللطيف بعباده الرفيق بهم في شرعه وقدره"], ["الحَييُّ", "الذي يستحيي من عبده إذا رفع يديه أن يردهما صفرا"], ["السِّتِّيرُ", "الذي يستر على عباده ذنوبهم وعيوبهم"], ["الإلهُ", "المعبود وحده الذي تألهه القلوب حبا وتعظيما"], ["القابضُ", "الذي يقبض الرزق والأرواح بحكمته وعدله"], ["الباسِطُ", "الذي يبسط الرزق لمن يشاء بفضله وكرمه"], ["المُعطي", "الذي يعطي من يشاء ويمنع من يشاء بحكمته"], ["المُقَدِّمُ", "الذي يقدم من يشاء بفضله ويؤخر من يشاء بعدله"], ["المُؤَخِّرُ", "الذي يؤخر من يشاء بحكمته وعدله"], ["المُبينُ", "الذي أبان لعباده الحق من الباطل"], ["المنَّانُ", "الذي يمن على عباده بالنعم العظيمة"], ["الوليُّ", "الناصر لعباده المؤمنين المتولي أمورهم"], ["المَوْلَى", "السيد الناصر المعين لعباده"], ["النَّصِيرُ", "الذي ينصر من يشاء ولا غالب لمن نصره"], ["الشَّافِي", "الذي يشفي القلوب من الشبهات والأبدان من الأمراض"]];
+  function screenAsma() {
+    setHead('أسماء الله الحسنى', ar(ASMA.length) + ' اسمًا', true, '');
+    paint('<div class="rpq-names">' + ASMA.map(function (x, i) {
+      return '<button data-act="nm" data-i="' + i + '">' + esc(x[0]) + '<span>' + ar(i + 1) + '</span></button>';
+    }).join('') + '</div><div class="rpq-src">الأسماء ومعانيها من مشروع <a href="https://github.com/rn0x/Names_Of_Allah_Json" target="_blank" rel="noopener">Names Of Allah Json</a> (مفتوح المصدر).</div>');
+  }
+
+  /* ============================ القراء والإذاعات ============================ */
+  var AU = null, recTab = 'q', recCache = null, radCache = null;
+  function audioBar(label) {
+    var bar = root.querySelector('#rpq-au');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'rpq-au';
+      bar.id = 'rpq-au';
+      bar.innerHTML = '<i class="fa-solid fa-volume-high"></i><b id="rpq-aulbl"></b><button data-act="austop">إيقاف</button>';
+      root.appendChild(bar);
+    }
+    var l = root.querySelector('#rpq-aulbl');
+    if (l) l.textContent = label || '';
+    bar.className = 'rpq-au on';
+  }
+  function playUrl(u, label) {
+    try {
+      if (!AU) { AU = new Audio(); AU.preload = 'none'; }
+      AU.pause(); AU.src = u; AU.load();
+      var p = AU.play();
+      if (p && p.catch) p.catch(function () { toast('المشغّل ما قدرش يبدأ — جرّب تاني'); });
+      audioBar(label);
+    } catch (e) { toast('المشغّل مش متاح'); }
+  }
+  function stopAudio() {
+    try { if (AU) { AU.pause(); AU.src = ''; } } catch (e) {}
+    var bar = root.querySelector('#rpq-au');
+    if (bar) bar.className = 'rpq-au';
+  }
+  function getJson(url, key) {
+    var c = lsGet(key);
+    if (c && c.t && (Date.now() - c.t) < 86400000 && c.d) return Promise.resolve(c.d);
+    return fetch(url).then(function (r) { return r.json(); }).then(function (j) { lsSet(key, { t: Date.now(), d: j }); return j; });
+  }
+  function screenReciters() {
+    setHead('القراء والإذاعات', 'استمع لكتاب الله', true, '');
+    paint('<div class="rpq-tabs"><button data-act="rtab" data-t="q" class="' + (recTab === 'q' ? 'on' : '') + '">القراء</button>' +
+      '<button data-act="rtab" data-t="r" class="' + (recTab === 'r' ? 'on' : '') + '">الإذاعات</button></div>' +
+      '<div class="rpq-search"><div class="box"><i class="fa-solid fa-magnifying-glass"></i>' +
+      '<input id="rpq-rq" type="search" placeholder="ابحث باسم القارئ…" autocomplete="off"></div></div>' +
+      '<div class="rpq-rec" id="rpq-rlist"><div class="rpq-load"><span class="rpq-spin"></span> جاري التحميل…</div></div>' +
+      '<div class="rpq-src">القوائم والبث من <a href="https://mp3quran.net" target="_blank" rel="noopener">mp3quran.net</a> مباشرة إلى جهازك، من غير أي تحميل على السيرفر.</div>');
+    var box = root.querySelector('#rpq-rlist'), q = root.querySelector('#rpq-rq');
+    function paintList() {
+      var t = normQ(q.value);
+      if (recTab === 'q') {
+        if (!recCache) { box.innerHTML = '<div class="rpq-load"><span class="rpq-spin"></span> جاري التحميل…</div>'; return; }
+        var rows = recCache.filter(function (x) { return !t || normQ(x.name).indexOf(t) !== -1; });
+        box.innerHTML = rows.slice(0, 300).map(function (x) {
+          return '<button class="rw" data-act="rec" data-i="' + x.id + '"><span><b>' + esc(x.name) + '</b><small>' +
+            esc((x.moshaf && x.moshaf[0] ? x.moshaf[0].name : '')) + '</small></span><span class="pl"><i class="fa-solid fa-play"></i></span></button>';
+        }).join('') || '<div class="rpq-empty">مفيش قارئ بالاسم ده</div>';
+      } else {
+        if (!radCache) { box.innerHTML = '<div class="rpq-load"><span class="rpq-spin"></span> جاري التحميل…</div>'; return; }
+        var rr = radCache.filter(function (x) { return !t || normQ(x.name).indexOf(t) !== -1; });
+        box.innerHTML = rr.slice(0, 300).map(function (x) {
+          return '<button class="rw" data-act="radio" data-i="' + x.id + '"><span><b>' + esc(x.name) + '</b><small>بث مباشر</small></span>' +
+            '<span class="pl"><i class="fa-solid fa-tower-broadcast"></i></span></button>';
+        }).join('') || '<div class="rpq-empty">مفيش إذاعة بالاسم ده</div>';
+      }
+    }
+    q.addEventListener('input', paintList);
+    if (recTab === 'q') {
+      getJson('https://www.mp3quran.net/api/v3/reciters?language=ar', 'rpq_rec1').then(function (j) { recCache = j.reciters || []; paintList(); },
+        function () { box.innerHTML = '<div class="rpq-empty">محتاج اتصال بالإنترنت لتحميل قائمة القراء</div>'; });
+    } else {
+      getJson('https://www.mp3quran.net/api/v3/radios?language=ar', 'rpq_rad1').then(function (j) { radCache = j.radios || []; paintList(); },
+        function () { box.innerHTML = '<div class="rpq-empty">محتاج اتصال بالإنترنت لتحميل الإذاعات</div>'; });
+    }
+  }
+
+  /* شيت القارئ: اختيار السورة */
+  function recSheet(id) {
+    var r = null;
+    (recCache || []).forEach(function (x) { if (+x.id === +id) r = x; });
+    if (!r) return;
+    var mos = r.moshaf || [];
+    var srv = mos[0] ? mos[0].server : '';
+    var opts = '';
+    for (var i = 1; i <= 114; i++) opts += '<option value="' + i + '">' + ar(i) + ' · ' + esc((metaMem && metaMem[i - 1] ? metaMem[i - 1].name : '')) + '</option>';
+    sheet('<h3>' + esc(r.name) + '</h3>' +
+      (mos.length > 1 ? '<select id="rpq-msh">' + mos.map(function (m, k) { return '<option value="' + k + '">' + esc(m.name) + '</option>'; }).join('') + '</select>' : '') +
+      '<select id="rpq-sur" style="margin-top:8px">' + opts + '</select>' +
+      '<div class="btns"><button data-act="recplay" data-i="' + r.id + '"><i class="fa-solid fa-play"></i> تشغيل</button></div>' +
+      '<div class="rpq-src">الصوت بيتحمّل مباشرة من سيرفر mp3quran على جهازك.</div>');
+  }
+  function sheet(html) {
+    var sh = root.querySelector('#rpq-sh');
+    if (!sh) {
+      sh = document.createElement('div');
+      sh.className = 'rpq-sheet';
+      sh.id = 'rpq-sh';
+      sh.innerHTML = '<div class="in" id="rpq-shin"></div>';
+      sh.addEventListener('click', function (e) { if (e.target === sh) sh.className = 'rpq-sheet'; });
+      root.appendChild(sh);
+    }
+    root.querySelector('#rpq-shin').innerHTML = '<div class="gr"></div>' + html;
+    sh.className = 'rpq-sheet on';
+  }
+  function closeSheet() { var sh = root.querySelector('#rpq-sh'); if (sh) sh.className = 'rpq-sheet'; }
+
+  /* تفسير آية أونلاين */
+  var TF = { ed: 'ar.muyassar', s: 1, a: 1 };
+  function ayahSheet(s, a) {
+    TF.s = s; TF.a = a;
+    sheet('<h3>سورة ' + esc((metaMem && metaMem[s - 1] ? metaMem[s - 1].name : '')) + ' · الآية ' + ar(a) + '</h3>' +
+      '<div class="btns"><button data-act="aycopy" data-s="' + s + '" data-a="' + a + '"><i class="fa-solid fa-copy"></i> نسخ</button>' +
+      '<button data-act="ayshare" data-s="' + s + '" data-a="' + a + '"><i class="fa-solid fa-share-nodes"></i> مشاركة</button>' +
+      '<button data-act="aybm" data-s="' + s + '" data-a="' + a + '"><i class="fa-solid fa-bookmark"></i> حفظ علامة</button>' +
+      '<button data-act="aytf" data-s="' + s + '" data-a="' + a + '"><i class="fa-solid fa-book-open"></i> التفسير</button></div>' +
+      '<div id="rpq-tfbox"></div>');
+  }
+  function loadTafsir(s, a) {
+    var box = root.querySelector('#rpq-tfbox');
+    if (!box) return;
+    var eds = [['ar.muyassar', 'الميسر'], ['ar.jalalayn', 'الجلالين']];
+    box.innerHTML = '<div class="btns">' + eds.map(function (e) {
+      return '<button data-act="tfed" data-e="' + e[0] + '" data-s="' + s + '" data-a="' + a + '">' + e[1] + '</button>';
+    }).join('') + '</div><div class="rpq-load" id="rpq-tfl"><span class="rpq-spin"></span> جاري تحميل التفسير…</div>';
+    var key = 'rpq_tf1_' + TF.ed + '_' + s + '_' + a;
+    var c = lsGet(key);
+    if (c && c.t) { showTafsir(c.t); return; }
+    fetch('https://api.alquran.cloud/v1/ayah/' + s + ':' + a + '/' + TF.ed).then(function (r) { return r.json(); }).then(function (j) {
+      var t = (j.data && j.data.text) || '';
+      if (!t) { var l = root.querySelector('#rpq-tfl'); if (l) l.innerHTML = 'مفيش تفسير متاح للآية دي'; return; }
+      lsSet(key, { t: t, ts: Date.now() });
+      showTafsir(t);
+    }).catch(function () { var l = root.querySelector('#rpq-tfl'); if (l) l.innerHTML = 'محتاج اتصال بالإنترنت لتحميل التفسير'; });
+  }
+  function showTafsir(t) {
+    var box = root.querySelector('#rpq-tfbox');
+    if (!box) return;
+    var eds = [['ar.muyassar', 'الميسر'], ['ar.jalalayn', 'الجلالين']];
+    box.innerHTML = '<div class="btns">' + eds.map(function (e) {
+      return '<button data-act="tfed" data-e="' + e[0] + '" data-s="' + TF.s + '" data-a="' + TF.a + '">' + e[1] + '</button>';
+    }).join('') + '</div><div class="tf" style="margin-top:10px">' + esc(t) + '</div>' +
+      '<div class="rpq-src">التفسير من api.alquran.cloud (نسخة أونلاين، بتتحفظ على جهازك بعد أول مرة).</div>';
   }
 
   /* ============================ قائمة السور ============================ */
@@ -850,7 +1092,7 @@ html.is-native-app #rpq-x{display:none}
       setHead(info ? 'سورة ' + info.name : 'المصحف', info ? info.place + ' · ' + ar(info.count) + ' آية' : '', true, acts);
       var showBasm = n !== 1 && n !== 9;
       var ay = verses.map(function (t, k) {
-        return '<span class="rpq-a" data-a="' + (k + 1) + '">' + esc(t) + '<b class="rpq-an">' + ar(k + 1) + '</b></span> ';
+        return '<span class="rpq-a" data-act="ayah" data-a="' + (k + 1) + '">' + esc(t) + '<b class="rpq-an">' + ar(k + 1) + '</b></span> ';
       }).join('');
       paint(
         palRow() +
@@ -959,6 +1201,33 @@ html.is-native-app #rpq-x{display:none}
   }
 
   /* ============================ التفاعل ============================ */
+  function ayahText(s, a) {
+    var v = null;
+    try { var b = memB || lsGet(LS.meta) || null; } catch (e) {}
+    var arr = (memB && memB.v) ? memB.v[s - 1] : null;
+    if (!arr) { try { var raw = lsGet('rpq_bundle'); if (raw && raw.v) arr = raw.v[s - 1]; } catch (e) {} }
+    if (!arr) return '';
+    var t = arr[a - 1] || '';
+    var nm = (metaMem && metaMem[s - 1]) ? metaMem[s - 1].name : '';
+    return t + ' ﴿' + ar(a) + '﴾ — سورة ' + nm;
+  }
+  function copyAyah(s, a) {
+    var t = ayahText(s, a);
+    if (!t) { toast('افتح السورة الأول'); return; }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast('اتنقلت'); }, function () { toast('مش قادر أنسخ'); });
+      else { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('اتنقلت'); }
+    } catch (e) { toast('مش قادر أنسخ'); }
+  }
+  function shareAyah(s, a) {
+    var t = ayahText(s, a);
+    if (!t) { toast('افتح السورة الأول'); return; }
+    try {
+      if (navigator.share) { navigator.share({ text: t }).catch(function () {}); return; }
+    } catch (e) {}
+    copyAyah(s, a);
+  }
+
   function onClick(e) {
     var a = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!a || !root.contains(a)) return;
@@ -981,6 +1250,59 @@ html.is-native-app #rpq-x{display:none}
     } else if (act === 'mode') {
       cur.arg = { i: cur.arg.i, mode: a.getAttribute('data-m') };
       render('cat', cur.arg);
+    } else if (act === 'qibla') {
+      go('qibla');
+    } else if (act === 'asma') {
+      go('asma');
+    } else if (act === 'reciters') {
+      go('reciters');
+    } else if (act === 'rtab') {
+      recTab = a.getAttribute('data-t') || 'q';
+      render('reciters');
+    } else if (act === 'rec') {
+      recSheet(a.getAttribute('data-i'));
+    } else if (act === 'radio') {
+      var rr = null;
+      (radCache || []).forEach(function (x) { if (+x.id === +a.getAttribute('data-i')) rr = x; });
+      if (rr) playUrl(rr.url, 'إذاعة · ' + rr.name);
+    } else if (act === 'recplay') {
+      var rc = null, rid = +a.getAttribute('data-i');
+      (recCache || []).forEach(function (x) { if (+x.id === rid) rc = x; });
+      var mi = root.querySelector('#rpq-msh') ? +root.querySelector('#rpq-msh').value : 0;
+      var sn = root.querySelector('#rpq-sur') ? +root.querySelector('#rpq-sur').value : 1;
+      if (rc && rc.moshaf && rc.moshaf[mi]) {
+        var srv = rc.moshaf[mi].server;
+        var url = srv + ('00' + sn).slice(-3) + '.mp3';
+        var nm = (metaMem && metaMem[sn - 1]) ? metaMem[sn - 1].name : '';
+        playUrl(url, rc.name + ' · سورة ' + nm);
+        closeSheet();
+      }
+    } else if (act === 'austop') {
+      stopAudio();
+    } else if (act === 'ayah') {
+      ayahSheet(cur && cur.arg ? cur.arg.n : 1, +a.getAttribute('data-a'));
+    } else if (act === 'aycopy') {
+      var sc = cur && cur.arg ? cur.arg.n : 1, ac = +a.getAttribute('data-a');
+      copyAyah(sc, ac);
+    } else if (act === 'ayshare') {
+      shareAyah(cur && cur.arg ? cur.arg.n : 1, +a.getAttribute('data-a'));
+    } else if (act === 'aybm') {
+      var sb = cur && cur.arg ? cur.arg.n : 1, ab = +a.getAttribute('data-a');
+      var bms = lsGet('rpq_bm1') || [];
+      var key = sb + ':' + ab, has = bms.indexOf(key) >= 0;
+      if (has) bms = bms.filter(function (x) { return x !== key; }); else bms.push(key);
+      lsSet('rpq_bm1', bms);
+      toast(has ? 'اتشالت العلامة' : 'اتحفظت علامة');
+    } else if (act === 'aytf') {
+      loadTafsir(+a.getAttribute('data-s'), +a.getAttribute('data-a'));
+    } else if (act === 'tfed') {
+      TF.ed = a.getAttribute('data-e');
+      TF.s = +a.getAttribute('data-s'); TF.a = +a.getAttribute('data-a');
+      loadTafsir(TF.s, TF.a);
+    } else if (act === 'nm') {
+      var ni = +a.getAttribute('data-i'), nmo = ASMA[ni];
+      if (nmo) sheet('<h3>' + esc(nmo[0]) + '</h3><div class="tf">' + esc(nmo[1]) + '</div>' +
+        '<div class="rpq-src">الاسم ' + ar(ni + 1) + ' من ' + ar(99) + '.</div>');
     } else if (act === 'tasbih') {
       go('tasbih');
     } else if (act === 'stab') {
