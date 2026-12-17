@@ -909,6 +909,10 @@ html.is-native-app #rpq-x{display:none}
     } else if (act === 'mode') {
       cur.arg = { i: cur.arg.i, mode: a.getAttribute('data-m') };
       render('cat', cur.arg);
+    } else if (act === 'prayer') {
+      go('prayer');
+    } else if (act === 'pt') {
+      setPt(a.getAttribute('data-pt') || 'ivory');
     } else if (act === 'list') {
       go('surahs');
     } else if (act === 'open') {
