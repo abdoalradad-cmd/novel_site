@@ -5599,11 +5599,29 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
             navigateTo('novel-details');
         }
 
+        function rpApiBase() {
+          try { if (window.__rp && window.__rp.base) { var b = window.__rp.base(); if (b) return b; } } catch (e) {}
+          return 'https://radpad-api.abdelrahmanalradad.workers.dev';
+        }
         function chReadsMap(nid) { return (window.__rpCHREADS || {})[String(nid)] || null; }
         function chReadsOf(nid, idx) {
           var m = chReadsMap(nid);
           if (!m) return 0;
           var v = m[idx]; return (v == null ? 0 : v);
+        }
+        function loadChReads(nid, cb) {
+          nid = String(nid);
+          var store = window.__rpCHREADS = window.__rpCHREADS || {};
+          if (store[nid]) { if (cb) cb(store[nid]); return; }
+          if (store['_busy_' + nid]) return;
+          store['_busy_' + nid] = 1;
+          fetch(rpApiBase() + '/api/reads/chapters?k=' + encodeURIComponent(nid))
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              delete store['_busy_' + nid];
+              if (d && d.ch) { store[nid] = d.ch; if (cb) cb(d.ch); }
+            })
+            .catch(function () { delete store['_busy_' + nid]; });
         }
 
         function renderChaptersList(novel) {
