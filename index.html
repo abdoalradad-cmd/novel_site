@@ -5635,7 +5635,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
             listGrid.innerHTML = novel.chapters.map((ch, idx) => {
                 const isLocked = Boolean(ch.isLocked && ch.password && String(ch.password).trim() !== '');
                 const lockBadge = isLocked ? `
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 group-hover:bg-amber-400 group-hover:text-slate-950 text-[10px] font-extrabold mr-1.5">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 group-hover:bg-amber-400 group-hover:text-slate-950 text-[10px] font-extrabold mr-1.5 whitespace-nowrap shrink-0">
                         <i class="fa-solid fa-lock"></i> محمي بباسورد
                     </span>
                 ` : '';
@@ -5653,7 +5653,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
                                 <h4 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white group-hover:text-white transition-colors">
                                     ${ch.title}
                                 </h4>
-                                <div class="flex items-center flex-nowrap gap-2 mt-0.5">
+                                <div class="flex items-center flex-wrap gap-2 mt-0.5">
                                     <span class="text-xs text-slate-500 dark:text-slate-400 group-hover:text-emerald-200 whitespace-nowrap">
                                         <i class="fa-regular fa-clock ml-1"></i> وقت القراءة: ${ch.readTime || '5 دقائق'}
                                     </span>
