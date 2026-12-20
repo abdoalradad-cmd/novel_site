@@ -5653,13 +5653,13 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
                                 <h4 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white group-hover:text-white transition-colors">
                                     ${ch.title}
                                 </h4>
-                                <div class="flex items-center flex-wrap gap-2 mt-0.5">
+                                <div class="flex items-center gap-2 mt-0.5">
                                     <span class="text-xs text-slate-500 dark:text-slate-400 group-hover:text-emerald-200 whitespace-nowrap">
                                         <i class="fa-regular fa-clock ml-1"></i> وقت القراءة: ${ch.readTime || '5 دقائق'}
                                     </span>
-                                    ${chReadsMap(novel.id) ? `<span class="text-xs text-slate-500 dark:text-slate-400 group-hover:text-emerald-200 whitespace-nowrap shrink-0" title="عدد قراء الفصل"><i class="fa-regular fa-eye ml-1"></i> ${chReadsOf(novel.id, idx)} قراءة</span>` : ''}
-                                    ${lockBadge}
+                                    ${chReadsMap(novel.id) ? `<span class="text-xs text-slate-500 dark:text-slate-400 group-hover:text-emerald-200 whitespace-nowrap shrink-0" title="عدد قراء الفصل"><i class="fa-regular fa-eye ml-1"></i> ${chReadsOf(novel.id, idx)}</span>` : ''}
                                 </div>
+                                ${lockBadge ? '<div class="mt-1">' + lockBadge + '</div>' : ''}
                             </div>
                         </div>
                         <i class="fa-solid fa-arrow-left text-slate-400 group-hover:text-amber-300 group-hover:-translate-x-1 transition-all"></i>
