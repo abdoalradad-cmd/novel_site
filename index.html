@@ -5599,8 +5599,9 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
             navigateTo('novel-details');
         }
 
+        function chReadsMap(nid) { return (window.__rpCHREADS || {})[String(nid)] || null; }
         function chReadsOf(nid, idx) {
-          var m = CHREADS[String(nid)];
+          var m = chReadsMap(nid);
           if (!m) return 0;
           var v = m[idx]; return (v == null ? 0 : v);
         }
@@ -5611,7 +5612,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
                 listGrid.innerHTML = `<p class="col-span-full text-center text-sm text-slate-500 py-6">لا توجد فصول مضافة بعد لهذه الرواية.</p>`;
                 return;
             }
-            var _hadCh = !!CHREADS[String(novel.id)];
+            var _hadCh = !!chReadsMap(novel.id);
             if (!_hadCh) loadChReads(novel.id, function () { try { renderChaptersList(novel); } catch (e) {} });
             listGrid.innerHTML = novel.chapters.map((ch, idx) => {
                 const isLocked = Boolean(ch.isLocked && ch.password && String(ch.password).trim() !== '');
@@ -5638,7 +5639,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
                                     <span class="text-xs text-slate-500 dark:text-slate-400 group-hover:text-emerald-200 whitespace-nowrap">
                                         <i class="fa-regular fa-clock ml-1"></i> وقت القراءة: ${ch.readTime || '5 دقائق'}
                                     </span>
-                                    ${CHREADS[String(novel.id)] ? `<span class="text-xs text-slate-500 dark:text-slate-400 group-hover:text-emerald-200 whitespace-nowrap shrink-0" title="عدد قراء الفصل"><i class="fa-regular fa-eye ml-1"></i> ${chReadsOf(novel.id, idx)} قراءة</span>` : ''}
+                                    ${chReadsMap(novel.id) ? `<span class="text-xs text-slate-500 dark:text-slate-400 group-hover:text-emerald-200 whitespace-nowrap shrink-0" title="عدد قراء الفصل"><i class="fa-regular fa-eye ml-1"></i> ${chReadsOf(novel.id, idx)} قراءة</span>` : ''}
                                     ${lockBadge}
                                 </div>
                             </div>
@@ -12370,16 +12371,16 @@ document.addEventListener('click', function (e) {
   function syncViews() { try { novels.forEach(function (n) { if (!n.isUser) { var t = readsOf(n); n.views = String(t).replace(/\B(?=(\d{3})+(?!\d))/g, ','); } }); } catch (e) {} }
   window.__rpSyncViews = syncViews;
   /* قراءات كل فصل (زوار فريدين لكل فصل) — بتتحمّل مرة واحدة لكل رواية */
-  var CHREADS = {};
+  window.__rpCHREADS = window.__rpCHREADS || {};
   function loadChReads(nid, cb) {
     nid = String(nid);
-    if (CHREADS[nid]) { if (cb) cb(CHREADS[nid]); return; }
+    if (window.__rpCHREADS[nid]) { if (cb) cb(window.__rpCHREADS[nid]); return; }
     if (!base()) return;
     fetch(base() + '/api/reads/chapters?k=' + encodeURIComponent(nid)).then(function (r) { return r.json(); }).then(function (d) {
-      if (d && d.ch) { CHREADS[nid] = d.ch; if (cb) cb(d.ch); }
+      if (d && d.ch) { window.__rpCHREADS[nid] = d.ch; if (cb) cb(d.ch); }
     }).catch(function () {});
   }
-  window.__rpChReads = function (nid) { return CHREADS[String(nid)] || null; };
+  window.__rpChReads = function (nid) { return window.__rpCHREADS[String(nid)] || null; };
   try { var oPaint = window.paintViewsAndStarsOnCards; if (typeof oPaint === 'function') window.paintViewsAndStarsOnCards = function () { syncViews(); var r = oPaint.apply(this, arguments); try { schedule(); if ($('rp-all-page') && $('rp-all-page').classList.contains('open') && document.activeElement !== $('rp-all-q')) renderAll(); } catch (e) {} return r; }; } catch (e) {}
 
   /* ---------- كروت ---------- */
