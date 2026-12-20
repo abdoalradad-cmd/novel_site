@@ -5603,6 +5603,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
           try { if (window.__rp && window.__rp.base) { var b = window.__rp.base(); if (b) return b; } } catch (e) {}
           return 'https://radpad-api.abdelrahmanalradad.workers.dev';
         }
+        function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
         function chReadsMap(nid) { return (window.__rpCHREADS || {})[String(nid)] || null; }
         function chReadsOf(nid, idx) {
           var m = chReadsMap(nid);
@@ -5657,7 +5658,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
                                     <span class="text-xs text-slate-500 dark:text-slate-400 group-hover:text-emerald-200 whitespace-nowrap">
                                         <i class="fa-regular fa-clock ml-1"></i> وقت القراءة: ${ch.readTime || '5 دقائق'}
                                     </span>
-                                    ${chReadsMap(novel.id) ? `<span class="text-xs text-slate-500 dark:text-slate-400 group-hover:text-emerald-200 whitespace-nowrap shrink-0" title="عدد قراء الفصل"><i class="fa-regular fa-eye ml-1"></i> ${chReadsOf(novel.id, idx)}</span>` : ''}
+                                    ${chReadsMap(novel.id) ? `<span class="text-xs text-slate-500 dark:text-slate-400 group-hover:text-emerald-200 whitespace-nowrap shrink-0" title="عدد قراء الفصل"><i class="fa-regular fa-eye ml-1"></i> ${arNum(chReadsOf(novel.id, idx))}</span>` : ''}
                                 </div>
                                 ${lockBadge ? '<div class="mt-1">' + lockBadge + '</div>' : ''}
                             </div>
