@@ -68,7 +68,7 @@
     
     <!-- Tailwind CSS: prebuilt at build time (no runtime compiler) -->
     <!-- html2pdf.js: loaded after first paint or first tap, so it never competes with the page -->
-    <script>(function(){var done=false;function L(){if(done)return;done=true;var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";s.async=true;document.head.appendChild(s)}function later(){setTimeout(L,1500)}if(document.readyState==="complete")later();else window.addEventListener("load",later);document.addEventListener("pointerdown",L,{once:true,passive:true});})();</script>
+    <script>(function(){var done=false;function L(){if(done)return;done=true;var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";s.async=true;document.head.appendChild(s)}function later(){setTimeout(L,4000)}if(document.readyState==="complete")later();else window.addEventListener("load",later);document.addEventListener("pointerdown",L,{once:true,passive:true});})();</script>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
@@ -186,15 +186,13 @@
 <script id="rp-theme-boot">(function(){try{var v=localStorage.getItem('rp_theme');var d=v?v==='dark':(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <style id="rp-chreads-css">
 /* عدد قراء الفصل — شارة جنب رقم الفصل */
-.chr-rd{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:900;line-height:1;padding:4px 8px;border-radius:999px;
-  color:#fff;background:linear-gradient(135deg,#10b981,#059669);border:1px solid rgba(255,255,255,.34);
-  box-shadow:0 2px 7px rgba(5,150,105,.34);white-space:nowrap;letter-spacing:.2px;
-  transform-origin:50% 50%;animation:chrPop .44s cubic-bezier(.2,.9,.3,1.35) both}
-.chr-rd i{font-size:10px;opacity:.95}
-.chr-rd b{font-weight:900}
-.dark .chr-rd{color:#ecfdf5;background:linear-gradient(135deg,#10b981,#047857);
-  border-color:rgba(255,255,255,.26);box-shadow:0 0 12px rgba(16,185,129,.34)}
-.group:hover .chr-rd{background:#fff;color:#047857;border-color:rgba(255,255,255,.6);box-shadow:none}
+.chr-rd{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:800;line-height:1;padding:2px 5px;border-radius:8px;
+  color:#059669;background:rgba(16,185,129,.12);border:0;box-shadow:none;white-space:nowrap;letter-spacing:.1px;
+  transform-origin:50% 50%;animation:chrPop .40s cubic-bezier(.2,.9,.3,1.3) both}
+.chr-rd i{font-size:9px;opacity:.85}
+.chr-rd b{font-weight:800}
+.dark .chr-rd{color:#6ee7b7;background:rgba(16,185,129,.16)}
+.group:hover .chr-rd{color:#fff;background:rgba(255,255,255,.18)}
 @keyframes chrPop{0%{opacity:0;transform:scale(.55)}62%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.chr-rd{animation:none}}
 </style>
@@ -15355,7 +15353,7 @@ window.addEventListener('load', () => {
   document.addEventListener('copy', function (e) { if (!off() && e.target && e.target.closest && e.target.closest('#reader-paper,#chapter-content,.chapter-content')) e.preventDefault(); });
 })();
 </script>
-<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);var ra=false;try{ra=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());}catch(e){}document.documentElement.classList.toggle("rp-in-app",ra);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=42"></script><script id="rp-admin-copy-chapter">
+<script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);var ra=false;try{ra=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());}catch(e){}document.documentElement.classList.toggle("rp-in-app",ra);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script><script src="android-bridge.js?v=43"></script><script id="rp-admin-copy-chapter">
 /* أدمن بس: دوسة مطولة على أي فصل في فهرس الفصول = نسخ نص الفصل كله */
 (function () {
   function isAdm() { try { if (window.__alradadAdmin === true) return true; var r = window.__rp; return !!(r && r.me && r.me() && r.me().role === 'admin'); } catch (e) { return false; } }

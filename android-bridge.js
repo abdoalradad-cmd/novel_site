@@ -16,18 +16,7 @@
     (document.head || document.documentElement).appendChild(qs);
   }
   window.rpQuranLoad = loadQuran;
-  /* مش بنحمّل المصحف مع فتح التطبيق: بنستنى التطبيق يخلص تحميل وبعدين وقت فاضي */
-  (function deferQuran() {
-    var started = false;
-    function go() { if (started) return; started = true; loadQuran(); }
-    function idle() {
-      if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 4000 });
-      else setTimeout(go, 2500);
-    }
-    if (document.readyState === 'complete') idle();
-    else window.addEventListener('load', idle, { once: true });
-    setTimeout(go, 6000); /* شبكة بطيئة أو load اتأخر: نحمّله بعد 6 ثواني بالكتير */
-  })();
+  /* المصحف مش بيتحمّل مع فتح التطبيق خالص — بيتحمّل أول ما القسم يتفتح بس */
 
   var FORCED = /[?&]appmode=1\b/.test(location.search); // للتجربة في المتصفح: أضف ?appmode=1 للرابط
   function nativeNow() {
@@ -240,10 +229,26 @@
       setTimeout(function () {
         el.style.opacity = '0';
         setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 500);
-      }, Math.max(0, 1100 - (Date.now() - start)));
+      }, Math.max(0, 700 - (Date.now() - start)));
     }
+    /* بنخفيها أول ما المحتوى يبان فعلًا — مش بنستنى آخر صورة أو خط */
+    (function watchContent() {
+      var n = 0;
+      var t = setInterval(function () {
+        n++;
+        var ready = false;
+        try {
+          var rows = document.getElementById('rp-rows');
+          var grid = document.getElementById('novels-grid');
+          ready = !!document.querySelector('.rp-bk') ||
+                  !!(rows && rows.querySelector('.rp-rhead')) ||
+                  !!(grid && grid.children.length);
+        } catch (e) {}
+        if (ready || n > 26) { clearInterval(t); hide(); }
+      }, 140);
+    })();
     if (document.readyState === 'complete') hide(); else window.addEventListener('load', hide);
-    setTimeout(hide, 9000);
+    setTimeout(hide, 4500);
   })();
 
   /* ---------- العمل بدون إنترنت: Service Worker (الملف sw.js بجانب index.html) ---------- */
