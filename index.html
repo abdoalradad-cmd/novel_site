@@ -186,15 +186,15 @@
 <script id="rp-theme-boot">(function(){try{var v=localStorage.getItem('rp_theme');var d=v?v==='dark':(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();</script>
 <style id="rp-chreads-css">
 /* عدد قراء الفصل — شارة جنب رقم الفصل */
-.chr-rd{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:900;line-height:1;padding:4px 8px;border-radius:999px;
-  color:#065f46;background:linear-gradient(135deg,#d1fae5,#a7f3d0);border:1px solid rgba(16,185,129,.4);
-  box-shadow:0 1px 3px rgba(16,185,129,.22);white-space:nowrap;letter-spacing:.2px;
+.chr-rd{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:900;line-height:1;padding:4px 8px;border-radius:999px;
+  color:#fff;background:linear-gradient(135deg,#10b981,#059669);border:1px solid rgba(255,255,255,.34);
+  box-shadow:0 2px 7px rgba(5,150,105,.34);white-space:nowrap;letter-spacing:.2px;
   transform-origin:50% 50%;animation:chrPop .44s cubic-bezier(.2,.9,.3,1.35) both}
 .chr-rd i{font-size:10px;opacity:.95}
 .chr-rd b{font-weight:900}
-.dark .chr-rd{color:#6ee7b7;background:linear-gradient(135deg,rgba(16,185,129,.24),rgba(5,150,105,.12));
-  border-color:rgba(52,211,153,.38);box-shadow:0 0 10px rgba(16,185,129,.16)}
-.group:hover .chr-rd{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.34);box-shadow:none}
+.dark .chr-rd{color:#ecfdf5;background:linear-gradient(135deg,#10b981,#047857);
+  border-color:rgba(255,255,255,.26);box-shadow:0 0 12px rgba(16,185,129,.34)}
+.group:hover .chr-rd{background:#fff;color:#047857;border-color:rgba(255,255,255,.6);box-shadow:none}
 @keyframes chrPop{0%{opacity:0;transform:scale(.55)}62%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.chr-rd{animation:none}}
 </style>
