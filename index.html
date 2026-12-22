@@ -195,6 +195,10 @@
 .group:hover .chr-rd{color:#fff;background:rgba(255,255,255,.18)}
 @keyframes chrPop{0%{opacity:0;transform:scale(.55)}62%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.chr-rd{animation:none}}
+/* إقلاع أخف: المتصفح يتخطى رسم اللي بره الشاشة (مفيش تغيير في الشكل) */
+#chapters-list-grid > div{content-visibility:auto;contain-intrinsic-size:auto 96px}
+.rp-card,.rp-item{contain:layout style}
+#view-novel-details,#view-reader,footer{content-visibility:auto;contain-intrinsic-size:auto 700px}
 /* صندوق رقم الفصل: مفيش خلفية ولا ظل على الغلاف، الصندوق المستدير هو اللي شكله بادي */
 .rp-lockcell{background:transparent!important;box-shadow:none!important}
 </style>
