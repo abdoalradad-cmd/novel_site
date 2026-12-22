@@ -14278,9 +14278,49 @@ window.addEventListener('load', () => {
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script id="rp-fb-defer">
+/* Firebase SDK (327KB) بيتحمّل بعد أول رسم: ستاب بيسجّل النداءات وينفّذها على الـ SDK الحقيقي أول ما يوصل */
+(function () {
+  if (window.firebase && window.firebase.__rpReal) return;
+  var all = [];
+  function replay(rec, real) { var cur = real; for (var i = 0; i < rec.length; i++) { cur = cur[rec[i][0]].apply(cur, rec[i][1]); } return cur; }
+  function chain(rec) {
+    var node = { rec: rec, ext: false }; all.push(node);
+    return new Proxy(function () {}, {
+      get: function (t, k) {
+        if (typeof k === 'symbol' || k === 'length' || k === 'name' || k === 'prototype') return undefined;
+        return function () { node.ext = true; return chain(rec.concat([[k, [].slice.call(arguments)]])); };
+      }
+    });
+  }
+  window.firebase = {
+    apps: [],
+    initializeApp: function () { var a = [].slice.call(arguments); all.push({ rec: [['initializeApp', a]], ext: false }); return chain([['app']]); },
+    database: function () { return chain([['database']]); },
+    auth: function () { return chain([['auth']]); }
+  };
+  window.__rpFirebaseGo = function () {
+    var real = window.__rpFirebaseReal;
+    if (!real) return;
+    var q = all; all = [];
+    for (var i = 0; i < q.length; i++) { if (q[i].ext) continue; try { replay(q[i].rec, real); } catch (e) {} }
+  };
+})();
+</script>
+<script id="rp-fb-load">
+(function () {
+  var srcs = ['app', 'database', 'auth'].map(function (n) { return 'https://www.gstatic.com/firebasejs/9.23.0/firebase-' + n + '-compat.js'; });
+  function next(i) {
+    if (i >= srcs.length) { window.__rpFirebaseReal = window.firebase; try { window.__rpFirebaseGo(); } catch (e) {} return; }
+    var s = document.createElement('script'); s.src = srcs[i]; s.async = false;
+    s.onload = function () { next(i + 1); }; s.onerror = function () { next(i + 1); };
+    document.head.appendChild(s);
+  }
+  window.__rpFirebaseStart = function () { if (window.__rpFbStarted) return; window.__rpFbStarted = true; next(0); };
+  if (document.readyState === 'complete') requestAnimationFrame(window.__rpFirebaseStart);
+  else window.addEventListener('load', function () { requestAnimationFrame(window.__rpFirebaseStart); });
+})();
+</script>
 
 <script id="alradad-cloud-sync-script">
 (function() {
