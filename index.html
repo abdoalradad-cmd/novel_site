@@ -6437,7 +6437,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
             // الملف مقفول بالشراء: بنجيب الرابط من السيرفر بعد التحقق من الملكية
             if (novel.isPdfLocked && !novel.__pdfOk && !owns(novel) && novel.apiId) {
                 fetch(base() + '/api/novels/' + novel.apiId + '/pdf', { headers: uh(novel) }).then(function (r) {
-                    if (r.status === 403) { throw { locked: 1 }; }
+                    if (r.status === 403 || r.status === 401) { throw { locked: 1 }; }
                     if (!r.ok) throw new Error('x');
                     return r.json();
                 }).then(function (d) {
