@@ -9702,7 +9702,48 @@ document.addEventListener('click', function (e) {
   setInterval(checkin, 15000); setTimeout(checkin, 4000);
 })();
 </script>
-<script id="rp-account-module">
+<script id="rp-lazy-shim">
+/* الموديول الكبير بيتحمّل بعد أول رسم: ستابات بتحفظ النداء وتنفّذه أول ما يجهز (بتاعة __rp بترجّع Promise) */
+(function () {
+  var NAMES = ['__rp','__rpAcctBack','__rpAcctIsOpen','__rpBuyNovel','__rpDataFailed','__rpDeepLink','__rpDoneRef','__rpFeed','__rpFollowsIds','__rpFollowsLoading','__rpOpenMsgs','__rpOpenNews','__rpOpenPending','__rpOpenPremium','__rpOpenSales','__rpOpenWallet','__rpPendingRef','__rpSrvSite','generateDirectPdfFromChapters','isChapterLockedForReader','isNovelLockedForReader','openChapterReader','openContentPasswordModal','rpAcctBackBtn','rpAppLinkSave','rpChapterPlain','rpCloseAccount','rpDataErrUI','rpDataRetryNow','rpFreshNovels','rpNotifyPoke','rpOpenAccount','rpOpenFeedNovel','rpOpenNotifications','rpReloadUserNovels','rpVerPoke','rpVerSync','triggerPrintPdf','verifyChapterPassword','verifyNovelPassword','verifyPdfPassword'], RPKEYS = ['api','base','me','token','isPrem','esc','flash','cldUpload','cldReady','findNovel','lsGet','lsSet','topicSub','topicUnsub','loadFeed','syncTopics','loadUserNovels'];
+  var queue = [];
+  window.__rpLazyQueue = queue;
+  window.__rpLazyLoaded = false;
+  window.__rp = window.__rp || {};
+  /* الدوال المتزامنة بتتنفّذ هنا فوراً بنفس المنطق، لأن اللي بينادي عليها بيستنى قيمة مش Promise */
+  window.__rp.base = window.__rp.base || function () { try { return String((window.siteConfig || {}).apiUrl || '').trim().replace(/\/+$/, ''); } catch (e) { return ''; } };
+  window.__rp.token = window.__rp.token || function () { try { return localStorage.getItem('rp_token') || ''; } catch (e) { return ''; } };
+  window.__rp.me = window.__rp.me || function () { try { return JSON.parse(localStorage.getItem('rp_user') || 'null'); } catch (e) { return null; } };
+  window.__rp.esc = window.__rp.esc || function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
+  window.__rp.isPrem = window.__rp.isPrem || function () { var u = window.__rp.me(); return !!(u && (u.role === 'admin' || (u.premiumUntil || 0) > Date.now())); };
+  window.__rp.lsGet = window.__rp.lsGet || function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  window.__rp.lsSet = window.__rp.lsSet || function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+  ['api', 'cldUpload', 'cldReady', 'findNovel', 'flash', 'topicSub', 'topicUnsub', 'loadFeed', 'syncTopics', 'loadUserNovels'].forEach(function (k) {
+    if (typeof window.__rp[k] === 'function') return;
+    window.__rp[k] = function () {
+      var args = Array.prototype.slice.call(arguments);
+      return new Promise(function (res, rej) { queue.push(['__rp.' + k, args, res, rej]); });
+    };
+  });
+  NAMES.forEach(function (n) {
+    if (n in window) return;
+    try { window[n] = function () { queue.push([n, Array.prototype.slice.call(arguments)]); }; } catch (e) {}
+  });
+  window.__rpLazyInstall = function () {
+    var q = queue.slice(); queue.length = 0;
+    for (var i = 0; i < q.length; i++) {
+      var nm = q[i][0], args = q[i][1], res = q[i][2], rej = q[i][3];
+      try {
+        var fn = nm.indexOf('__rp.') === 0 ? window.__rp[nm.slice(5)] : window[nm];
+        if (typeof fn !== 'function') continue;
+        var r = fn.apply(nm.indexOf('__rp.') === 0 ? window.__rp : null, args);
+        if (res) { if (r && typeof r.then === 'function') r.then(res, rej); else res(r); }
+      } catch (e) { if (rej) rej(e); }
+    }
+  };
+})();
+</script>
+<script type="text/plain" id="rp-account-module">
 /* RadPad: حسابات المستخدمين + نشر الروايات (بمراجعة الأدمن) عن طريق سيرفر Cloudflare. رابط السيرفر من siteConfig.apiUrl */
 (function () {
   'use strict';
@@ -16894,5 +16935,25 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
 
 <script>/* stubs: النماذج القديمة بتقرأ الحقول دي — مخفية ومش ظاهرة للمستخدم */
 (function(){['form-novel-password','form-novel-pdf-password'].forEach(function(id){if(!document.getElementById(id)){var i=document.createElement('input');i.type='hidden';i.id=id;i.value='';document.body.appendChild(i);}});})();
+</script>
+<script id="rp-lazy-boot">
+(function () {
+  var done = false;
+  function load() {
+    if (done) return; done = true;
+    var t = document.getElementById('rp-account-module');
+    if (!t || !t.textContent) return;
+    var sc = document.createElement('script');
+    sc.textContent = t.textContent;
+    document.body.appendChild(sc);
+    window.__rpLazyLoaded = true;
+    try { window.__rpLazyInstall(); } catch (e) {}
+  }
+  window.__rpLazyLoad = load;
+  function soon() { if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 2500 }); else setTimeout(load, 400); }
+  if (document.readyState === 'complete') requestAnimationFrame(soon);
+  else window.addEventListener('load', function () { requestAnimationFrame(soon); });
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, load, { once: true, passive: true }); });
+})();
 </script>
 </body></html>
