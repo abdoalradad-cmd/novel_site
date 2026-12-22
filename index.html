@@ -4891,22 +4891,29 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
 
             if (isChapterLockedForReader(novelId, ch, chapterIdx)) {
                 /* القارئ الدافع: بنسأل السيرفر الأول (بيقبل المدفوع) وبعدها نظهر القفل لو رفض */
-                if (token() && (novel.apiId || novel.id)) {
-                    fetchChapter(novel, chapterIdx).then(function () {
-                        openChapterReader(novelId, chapterIdx, true);
-                    }).catch(function () {
-                        openContentPasswordModal({
-                            type: 'chapter',
-                            novelId: novel.id,
-                            chapterIdx: chapterIdx,
-                            codeMode: Boolean(novel.isUser && novel.password),
-                            expectedPassword: '', verify: (entered) => verifyChapterPassword(novel, ch, entered),
-                            badgeText: 'رواية مقفولة',
-                            titleText: ch.title,
-                            subtitleText: `من رواية «${novel.title}» — الرواية دي مقفولة، لو عايز تشتريها دوس هنا`,
-                            onSuccess: () => { unlockedChaptersSession[`${novel.id}_${chapterIdx}`] = true; openChapterReader(novel.id, chapterIdx, true); }
+                var _rpTok = ''; try { _rpTok = localStorage.getItem('rp_token') || ''; } catch (e) {}
+                var _rpBase = ''; try { _rpBase = (window.__rp && window.__rp.base) ? window.__rp.base() : ''; } catch (e) {}
+                var _rpNid = novel.apiId || novel.id;
+                if (_rpTok && _rpBase && _rpNid) {
+                    fetch(_rpBase + '/api/novels/' + _rpNid + '/chapters/' + chapterIdx, { headers: { 'Authorization': 'Bearer ' + _rpTok } })
+                        .then(function (r) { if (!r.ok) throw new Error('locked'); return r.json(); })
+                        .then(function (c) {
+                            try { novel.chapters[chapterIdx].content = (typeof esc === 'function' ? esc(c.content) : c.content) || ''; novel.chapters[chapterIdx].lazy = false; } catch (e) {}
+                            openChapterReader(novelId, chapterIdx, true);
+                        })
+                        .catch(function () {
+                            openContentPasswordModal({
+                                type: 'chapter',
+                                novelId: novel.id,
+                                chapterIdx: chapterIdx,
+                                codeMode: Boolean(novel.isUser && novel.password),
+                                expectedPassword: '', verify: (entered) => verifyChapterPassword(novel, ch, entered),
+                                badgeText: 'رواية مقفولة',
+                                titleText: ch.title,
+                                subtitleText: `من رواية «${novel.title}» — الرواية دي مقفولة، لو عايز تشتريها دوس هنا`,
+                                onSuccess: () => { unlockedChaptersSession[`${novel.id}_${chapterIdx}`] = true; openChapterReader(novel.id, chapterIdx, true); }
+                            });
                         });
-                    });
                     return;
                 }
                 openContentPasswordModal({
@@ -5731,15 +5738,6 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
             const chapter = novel.chapters[targetIdx];
 
             if (!bypassLock && isChapterLockedForReader(novelId, chapter, targetIdx)) {
-                /* لو القارئ دافع، السيرفر بيرجّع الفصل: بنسأله الأول قبل ما نعرض شاشة القفل */
-                if (token() && (novel.apiId || novel.id)) {
-                    fetchChapter(novel, targetIdx).then(function () {
-                        openChapterReader(novelId, targetIdx, true);
-                    }).catch(function () {
-                        requestChapterAccess(novelId, targetIdx);
-                    });
-                    return;
-                }
                 requestChapterAccess(novelId, targetIdx);
                 return;
             }
