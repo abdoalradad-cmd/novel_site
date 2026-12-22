@@ -2940,16 +2940,16 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
     <div id="content-password-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-4 hidden">
         <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-5 text-center">
             <div class="w-16 h-16 rounded-2xl theme-bg-gradient text-amber-300 flex items-center justify-center text-2xl mx-auto shadow-lg border border-white/15">
-                <i class="fa-solid fa-key"></i>
+                <i class="fa-solid fa-lock"></i>
             </div>
 
             <div class="space-y-1.5">
-                <span id="pwd-modal-badge" class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">فصل محمي بكلمة سر</span>
+                <span id="pwd-modal-badge" class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">رواية مقفولة</span>
                 <h3 id="pwd-modal-title" class="text-xl font-black text-slate-900 dark:text-white">الفصل الثالث</h3>
                 <p id="pwd-modal-subtitle" class="text-xs text-slate-500 dark:text-slate-400">من رواية «الترياق الفاسد: هباءً منثورا» — أدخل رمز الدخول لقراءة الفصل</p>
             </div>
 
-            <div class="space-y-3">
+            <div id="pwd-code-wrap" class="space-y-3 hidden">
                 <input type="password" id="content-password-input" onkeydown="if(event.key === 'Enter') verifyContentPassword()" placeholder="اكتب الباسورد / رمز الدخول هنا..." class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-emerald-600 px-4 py-3 text-center font-bold text-sm focus:outline-none transition-colors">
                 <p id="content-password-error" class="hidden text-xs font-bold text-red-600 dark:text-red-400">
                     <i class="fa-solid fa-circle-exclamation ml-1"></i> رمز الدخول غير صحيح، يرجى التأكد والمحاولة مجدداً
@@ -2967,11 +2967,11 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
             </div>
 
                         <!-- شراء الرواية (بيظهر لو الرواية ليها سعر) -->
-            <div id="pwd-buy-box" style="display:none" class="bg-amber-500/10 dark:bg-amber-950/40 border border-amber-500/40 rounded-2xl p-4 space-y-3 text-center">
+            <div id="pwd-buy-box" class="bg-amber-500/10 dark:bg-amber-950/40 border border-amber-500/40 rounded-2xl p-4 space-y-3 text-center">
                 <p id="pwd-buy-text" class="text-xs font-bold text-slate-800 dark:text-slate-100 leading-relaxed"></p>
                 <button id="pwd-buy-btn" type="button" class="w-full bg-gradient-to-l from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-900 font-black py-2.5 px-4 rounded-xl text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition-all">
-                    <i class="fa-solid fa-cart-shopping text-base"></i>
-                    <span>شراء الرواية</span>
+                    <i class="fa-solid fa-arrow-left text-base"></i>
+                    <span>دوس هنا</span>
                 </button>
             </div>
             <!-- WhatsApp Contact Box for Purchasing / Getting Password -->
@@ -4892,10 +4892,11 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
                 openContentPasswordModal({
                     type: 'novel',
                     novelId: novel.id,
+                    codeMode: Boolean(novel.isUser && novel.password),
                     expectedPassword: '', verify: (entered) => verifyNovelPassword(novel, entered),
-                    badgeText: 'رواية محمية بكلمة سر',
+                    badgeText: 'رواية مقفولة',
                     titleText: `رواية «${novel.title}»`,
-                    subtitleText: 'أدخل الباسورد الخاص بالرواية للدخول إلى صفحتها وفصولها',
+                    subtitleText: 'الرواية دي مقفولة، لو عايز تشتريها دوس هنا',
                     onSuccess: () => {
                         unlockedNovelsSession[novel.id] = true;
                         if (actionType === 'pdf') {
@@ -4924,10 +4925,11 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
                     type: 'chapter',
                     novelId: novel.id,
                     chapterIdx: chapterIdx,
+                    codeMode: Boolean(novel.isUser && novel.password),
                     expectedPassword: '', verify: (entered) => verifyChapterPassword(novel, ch, entered),
-                    badgeText: 'فصل محمي بكلمة سر',
+                    badgeText: 'رواية مقفولة',
                     titleText: ch.title,
-                    subtitleText: `من رواية «${novel.title}» — أدخل رمز الدخول لقراءة الفصل`,
+                    subtitleText: `من رواية «${novel.title}» — الرواية دي مقفولة، لو عايز تشتريها دوس هنا`,
                     onSuccess: () => {
                         unlockedChaptersSession[`${novel.id}_${chapterIdx}`] = true;
                         openChapterReader(novel.id, chapterIdx, true);
@@ -4942,16 +4944,23 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
             pendingPasswordAction = config;
             updateWhatsAppModalUI();
 
-            document.getElementById('pwd-modal-badge').textContent = config.badgeText || 'محتوى محمي برمز دخول';
-            document.getElementById('pwd-modal-title').textContent = config.titleText || 'أدخل رمز الدخول للمتابعة';
+            document.getElementById('pwd-modal-badge').textContent = config.badgeText || 'رواية مقفولة';
+            document.getElementById('pwd-modal-title').textContent = config.titleText || 'الرواية دي مقفولة';
             document.getElementById('pwd-modal-subtitle').textContent = config.subtitleText || '';
-            document.getElementById('content-password-input').value = '';
-            document.getElementById('content-password-error').classList.add('hidden');
+            const codeWrap = document.getElementById('pwd-code-wrap');
+            const buyBoxEl = document.getElementById('pwd-buy-box');
+            const codeMode = Boolean(config.codeMode);
+            if (codeWrap) codeWrap.classList.toggle('hidden', !codeMode);
+            if (buyBoxEl) buyBoxEl.style.display = codeMode ? 'none' : '';
+            const inp = document.getElementById('content-password-input');
+            if (inp) inp.value = '';
+            const errEl = document.getElementById('content-password-error');
+            if (errEl) errEl.classList.add('hidden');
 
             const modal = document.getElementById('content-password-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            setTimeout(() => document.getElementById('content-password-input').focus(), 100);
+            if (inp && codeMode) setTimeout(() => inp.focus(), 100);
         }
 
         function closeContentPasswordModal() {
@@ -5798,9 +5807,10 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
                 if (tch && tch.isLocked && typeof openContentPasswordModal === 'function') {
                     openContentPasswordModal({
                         type: 'chapter', novelId: novel.id, chapterIdx: targetIdx, expectedPassword: '',
+                        codeMode: Boolean(novel.isUser && novel.password),
                         verify: (entered) => verifyChapterPassword(novel, tch, entered),
-                        badgeText: 'فصل محمي بكلمة سر', titleText: tch.title,
-                        subtitleText: `من رواية «${novel.title}» — أدخل رمز الدخول لقراءة الفصل`,
+                        badgeText: 'رواية مقفولة', titleText: tch.title,
+                        subtitleText: `من رواية «${novel.title}» — الرواية دي مقفولة، لو عايز تشتريها دوس هنا`,
                         onSuccess: () => {
                             unlockedChaptersSession[`${novel.id}_${targetIdx}`] = true;
                             openChapterReader(novel.id, targetIdx, true);
@@ -10040,7 +10050,7 @@ document.addEventListener('click', function (e) {
           try {
             var ch = n && n.chapters && n.chapters[idx];
             if (ch && ch.isLocked && typeof openContentPasswordModal === 'function') {
-              openContentPasswordModal({ type: 'chapter', novelId: n.id, chapterIdx: idx, expectedPassword: '', verify: function (entered) { return verifyChapterPassword(n, ch, entered); }, badgeText: 'فصل محمي بكلمة سر', titleText: ch.title, subtitleText: 'من رواية «' + n.title + '» — أدخل رمز الدخول لقراءة الفصل', onSuccess: function () { try { unlockedChaptersSession[n.id + '_' + idx] = true; } catch (e) {} openChapterReader(n.id, idx, true); } });
+              openContentPasswordModal({ type: 'chapter', novelId: n.id, chapterIdx: idx, expectedPassword: '', codeMode: Boolean(n.isUser && n.password), verify: function (entered) { return verifyChapterPassword(n, ch, entered); }, badgeText: 'رواية مقفولة', titleText: ch.title, subtitleText: 'من رواية «' + n.title + '» — الرواية دي مقفولة، لو عايز تشتريها دوس هنا', onSuccess: function () { try { unlockedChaptersSession[n.id + '_' + idx] = true; } catch (e) {} openChapterReader(n.id, idx, true); } });
               return;
             }
             if (n && n.isLocked && typeof requestNovelAccess === 'function') { requestNovelAccess(n.id, 'chapter'); return; }
@@ -10131,11 +10141,19 @@ document.addEventListener('click', function (e) {
   }
   function buyBox(config) {
     var box = $('pwd-buy-box'); if (!box) return;
+    if (config && config.codeMode) { box.style.display = 'none'; return; }
     var n = config && findNovel(config.novelId), p = novelPrice(n);
-    if (!p) { box.style.display = 'none'; return; }
+    if (!n) { box.style.display = 'none'; return; }
+    if (!p) {
+        box.style.display = '';
+        $('pwd-buy-text').innerHTML = 'الرواية دي مقفولة دلوقتي ومش معروضة للشراء.<br>لو محتاج تفتحها كلّم صاحب الرواية.';
+        $('pwd-buy-btn').style.display = 'none';
+        return;
+    }
     var d = discPct(p);
     box.style.display = '';
-    $('pwd-buy-text').innerHTML = 'الرواية دي مقفولة وسعرها <b>' + esc(p.price) + ' جنيه</b>' + (d ? ' <s style="opacity:.6">' + esc(p.old) + '</s> <span style="color:#dc2626;font-weight:900">خصم ' + d + '%</span>' : '') + '<br>للشراء اضغط هنا';
+    $('pwd-buy-btn').style.display = '';
+    $('pwd-buy-text').innerHTML = 'الرواية دي مقفولة وسعرها <b>' + esc(p.price) + ' جنيه</b>' + (d ? ' <s style="opacity:.6">' + esc(p.old) + '</s> <span style="color:#dc2626;font-weight:900">خصم ' + d + '%</span>' : '') + '<br>لو عايز تشتريها دوس هنا';
     $('pwd-buy-btn').onclick = function () { try { closeContentPasswordModal(); } catch (e) {} window.__rpBuyNovel(n.id); };
   }
   var oOpenPw = window.openContentPasswordModal;
