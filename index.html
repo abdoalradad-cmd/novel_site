@@ -2301,7 +2301,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
                                     </span>
                                     
                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 group-hover:bg-amber-400 group-hover:text-slate-950 text-[10px] font-extrabold mr-1.5">
-                        <i class="fa-solid fa-lock"></i> محمي بباسورد
+                        <i class="fa-solid fa-lock"></i> مقفول
                     </span>
                 
                                 </div>
@@ -4120,20 +4120,16 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
                             </div>
                         </div>
 
-                        <!-- NEW FEATURE 4: Chapter Password Option -->
-                        <div class="bg-amber-500/5 dark:bg-amber-950/30 p-4 rounded-2xl border border-amber-500/30 space-y-3">
+                        <!-- قفل الفصل (بدون كلمة سر) -->
+                        <div class="bg-amber-500/5 dark:bg-amber-950/30 p-4 rounded-2xl border border-amber-500/30 space-y-2">
                             <label class="flex items-center gap-2.5 cursor-pointer">
-                                <input type="checkbox" id="form-chapter-locked" onchange="toggleChapterPasswordField()" class="w-4 h-4 accent-amber-500 rounded">
+                                <input type="checkbox" id="form-chapter-locked" class="w-4 h-4 accent-amber-500 rounded">
                                 <span class="text-xs sm:text-sm font-black text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-key"></i>
-                                    <span>إضافة باسورد (رمز دخول) لهذا الفصل؟</span>
+                                    <i class="fa-solid fa-lock"></i>
+                                    <span>اقفل الفصل (يتفتح بعد شراء الرواية)</span>
                                 </span>
                             </label>
-                            <div id="chapter-password-input-wrapper" class="space-y-1 hidden">
-                                <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300">اكتب باسورد الفصل:</label>
-                                <input type="text" id="form-chapter-password" placeholder="اكتب الباسورد الخاص بهذا الفصل..." class="w-full sm:w-72 rounded-xl bg-white dark:bg-slate-900 border border-amber-500/40 px-3.5 py-2 text-sm font-mono">
-                                <p class="text-[10px] text-slate-500">إذا لم تفعل هذا الخيار، سيفتح الفصل للقارئ بشكل مباشر مجاناً بدون طلب باسورد.</p>
-                            </div>
+                            <p class="text-[10px] text-slate-500">لو مش مفعّل، الفصل بيتفتح للقارئ مباشرة. مفيش باسورد خلاص: القفل معناه إن القارئ لازم يشتري الرواية الأول.</p>
                         </div>
 
                         <div>
@@ -4879,9 +4875,9 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
 
         function isChapterLockedForReader(novelId, chapter, idx) {
             if (!chapter) return false;
-            if (chapter.enc && !chapter.content && chapter.encBy === 'c') return true;
             const key = `${novelId}_${idx}`;
-            return Boolean(chapter.isLocked && chapter.password && String(chapter.password).trim() !== '' && !unlockedChaptersSession[key]);
+            if (unlockedChaptersSession[key]) return false;
+            return Boolean(chapter.isLocked || (chapter.enc && !chapter.content));
         }
 
         function requestNovelAccess(novelId, actionType = 'details') {
@@ -5684,7 +5680,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
             var _hadCh = !!chReadsMap(novel.id);
             if (!_hadCh) loadChReads(novel.id, function () { try { renderChaptersList(novel); } catch (e) {} });
             listGrid.innerHTML = novel.chapters.map((ch, idx) => {
-                const isLocked = Boolean(ch.isLocked && ch.password && String(ch.password).trim() !== '');
+                const isLocked = Boolean(ch.isLocked || (ch.enc && !ch.content));
                 const lockBadge = isLocked ? `
                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 group-hover:bg-amber-400 group-hover:text-slate-950 text-[10px] font-extrabold mr-1.5 whitespace-nowrap shrink-0">
                         <i class="fa-solid fa-lock"></i> محمي بباسورد
@@ -5765,7 +5761,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
             bodyContainer.innerHTML = paragraphs.map(p => `<p class="mb-6">${p}</p>`).join('');
 
             const optionsHtml = novel.chapters.map((ch, idx) => {
-                const lockSymbol = (ch.isLocked && ch.password) ? '🔒 ' : '';
+                const lockSymbol = (ch.isLocked || ch.enc) ? '🔒 ' : '';
                 return `
                     <option value="${idx}" ${idx === currentChapterIndex ? 'selected' : ''}>
                         ${lockSymbol}${ch.title}
@@ -6193,13 +6189,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
 
         // ==================== TAB 4: CHAPTERS CRUD MANAGEMENT ====================
         function toggleChapterPasswordField() {
-            const checked = document.getElementById('form-chapter-locked').checked;
-            const wrapper = document.getElementById('chapter-password-input-wrapper');
-            if (checked) {
-                wrapper.classList.remove('hidden');
-            } else {
-                wrapper.classList.add('hidden');
-            }
+            // القفل بقى بدون باسورد — مفيش خانة تتبدّل
         }
 
         function populateChaptersNovelSelect() {
@@ -6247,8 +6237,6 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
             document.getElementById('form-save-chapter').reset();
             document.getElementById('form-chapter-time').value = '6 دقائق';
             document.getElementById('form-chapter-locked').checked = false;
-            document.getElementById('form-chapter-password').value = '';
-            toggleChapterPasswordField();
         }
 
         function loadChapterIntoForm(idx) {
@@ -6264,9 +6252,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
             document.getElementById('form-chapter-title').value = ch.title;
             document.getElementById('form-chapter-time').value = ch.readTime || '6 دقائق';
             document.getElementById('form-chapter-content').value = ch.content;
-            document.getElementById('form-chapter-locked').checked = Boolean(ch.isLocked);
-            document.getElementById('form-chapter-password').value = ch.password || ''; if (window.__rpRelSet) window.__rpRelSet(ch.release);
-            toggleChapterPasswordField();
+            document.getElementById('form-chapter-locked').checked = Boolean(ch.isLocked || (ch.enc && !ch.content)); if (window.__rpRelSet) window.__rpRelSet(ch.release);
         }
 
         function handleSaveChapter(e) {
@@ -6280,13 +6266,24 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
             const readTime = document.getElementById('form-chapter-time').value.trim() || '5 دقائق';
             const content = document.getElementById('form-chapter-content').value.trim();
             const isLocked = document.getElementById('form-chapter-locked').checked;
-            const password = isLocked ? document.getElementById('form-chapter-password').value.trim() : '';
+            const password = '';
 
+            const existingCh = editIdx >= 0 ? novel.chapters[editIdx] : null;
+            if (existingCh && existingCh.enc && !existingCh.content && !content) {
+                // فصل مشفّر من قبل ومحتواه مش ظاهر: منلمسش نصه ولا تشفيره
+                novel.chapters[editIdx] = { ...existingCh, title, readTime, release: (window.__rpRelVal ? window.__rpRelVal() : 0), isLocked: Boolean(isLocked) };
+                showToast(`تم حفظ بيانات "${title}" — النص المشفّر زي ما هو`);
+                saveAllData();
+                renderAdminChaptersList();
+                applySiteConfiguration();
+                resetChapterFormToNew();
+                return;
+            }
             if (editIdx >= 0 && novel.chapters[editIdx]) {
                 novel.chapters[editIdx] = {
                     ...novel.chapters[editIdx],
                     title, readTime, content, release: (window.__rpRelVal ? window.__rpRelVal() : 0),
-                    isLocked: Boolean(isLocked && password),
+                    isLocked: Boolean(isLocked),
                     password
                 };
                 showToast(`تم حفظ تعديلات "${title}" بنجاح`);
@@ -6294,7 +6291,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
                 novel.chapters.push({
                     id: Date.now(),
                     title, readTime, content, release: (window.__rpRelVal ? window.__rpRelVal() : 0),
-                    isLocked: Boolean(isLocked && password),
+                    isLocked: Boolean(isLocked),
                     password
                 });
                 showToast(`تمت إضافة "${title}" إلى رواية ${novel.title}`);
@@ -6417,6 +6414,27 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
 
             if (!bypassLock && isNovelLockedForReader(novel)) {
                 requestNovelAccess(novel.id, 'pdf');
+                return;
+            }
+
+            // الملف مقفول بالشراء: بنجيب الرابط من السيرفر بعد التحقق من الملكية
+            if (novel.isPdfLocked && !novel.__pdfOk && !owns(novel) && novel.apiId) {
+                fetch(base() + '/api/novels/' + novel.apiId + '/pdf', { headers: uh(novel) }).then(function (r) {
+                    if (r.status === 403) { throw { locked: 1 }; }
+                    if (!r.ok) throw new Error('x');
+                    return r.json();
+                }).then(function (d) {
+                    if (d && d.url) { novel.pdfUrl = d.url; novel.__pdfOk = true; openPdfModal(novelId, true); }
+                    else flash('ملف الـ PDF مش متاح دلوقتي');
+                }).catch(function (e) {
+                    if (e && e.locked) {
+                        openContentPasswordModal({
+                            type: 'novel', novelId: novel.id,
+                            badgeText: 'الملف مقفول', titleText: novel.title,
+                            subtitleText: 'الرواية دي مقفولة، لو عايز تشتريها دوس هنا'
+                        });
+                    } else flash('تعذّر تحميل ملف الـ PDF، جرّب تاني');
+                });
                 return;
             }
 
@@ -6987,7 +7005,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
             const starSpan = card.querySelector('.text-amber-500');
             if (starSpan) {
                 const promoHtml = (novel.hasPromo && novel.promoUrl) ? `<span class="text-red-500 text-xs ml-1" title="تحتوي على فيديو تشويقي"><i class="fa-brands fa-youtube"></i></span>` : '';
-                const pdfLockIcon = (novel.isPdfLocked && novel.pdfPassword) ? `<span class="text-red-500 text-xs ml-1" title="تحميل الـ PDF محمي بباسورد"><i class="fa-solid fa-file-shield"></i></span>` : '';
+                const pdfLockIcon = (novel.isPdfLocked) ? `<span class="text-red-500 text-xs ml-1" title="تحميل الـ PDF مقفول"><i class="fa-solid fa-file-shield"></i></span>` : '';
                 starSpan.innerHTML = `${promoHtml}${pdfLockIcon}${renderStarsHtml(novel.rating || '5.0')}`;
             }
         });
@@ -10001,7 +10019,7 @@ document.addEventListener('click', function (e) {
   }
   function discPct(p) { return p && p.old > p.price ? Math.round((1 - p.price / p.old) * 100) : 0; }
   function uh(n) { var h = n.unlockTok ? { 'X-Unlock': n.unlockTok } : {}; if (token()) h.Authorization = 'Bearer ' + token(); return h; }
-  function lockExpired(n) { n.unlockTok = ''; try { delete unlockedNovelsSession[n.id]; } catch (e) {} flash('انتهت صلاحية فتح القفل، افتحه تاني بالباسورد'); }
+  function lockExpired(n) { n.unlockTok = ''; try { delete unlockedNovelsSession[n.id]; } catch (e) {} flash('الفصل ده مقفول، لازم تشتري الرواية الأول'); }
   function fetchChapter(n, idx) {
     return fetch(base() + '/api/novels/' + n.apiId + '/chapters/' + idx, { headers: uh(n) }).then(function (r) { if (r.status === 403) { lockExpired(n); throw new Error('x'); } if (!r.ok) throw new Error('x'); return r.json(); }).then(function (c) {
       n.chapters[idx].content = esc(c.content); n.chapters[idx].lazy = false;
