@@ -196,8 +196,7 @@
 @keyframes chrPop{0%{opacity:0;transform:scale(.55)}62%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.chr-rd{animation:none}}
 /* صندوق رقم الفصل: مفيش خلفية ولا ظل على الغلاف، الصندوق المستدير هو اللي شكله بادي */
-#chapters-list-grid .rp-lockcell.rp-lockcell,
-#chapters-list-grid > div > div:first-child > div:first-child{background:transparent!important;box-shadow:none!important;border-radius:16px!important}
+.rp-lockcell{background:transparent!important;box-shadow:none!important}
 </style>
 <style id="rp-black-theme-css">
 /* ===== الوضع الليلي: أسطح محايدة سوداء زي التطبيق، والأخضر للأكسنت بس ===== */
@@ -1138,7 +1137,7 @@ html.is-native-app.lib-open #app-lib,html.is-native-app.search-open #app-search{
 #chapters-list-grid>div,html.dark #chapters-list-grid>div{background:var(--g-bg)!important;border:0!important;box-shadow:7px 7px 15px var(--g-d),-7px -7px 15px var(--g-l)!important;border-radius:20px}
 #chapters-list-grid>div:hover{background:var(--g-bg)!important}
 #chapters-list-grid>div:active{box-shadow:inset 4px 4px 9px var(--g-d),inset -4px -4px 9px var(--g-l)!important}
-#chapters-list-grid>div>div:first-child>div:first-child{background:var(--g-bg)!important;box-shadow:inset 3px 3px 7px var(--g-d),inset -3px -3px 7px var(--g-l)!important}
+
 #chapters-list-grid h4,#chapters-list-grid>div:hover h4{color:var(--g-t)!important}
 /* ===== الشريط السفلي: زجاج سائل شفاف — فقاعة بتنزلق بين التابات + تقعير متحرك + اسم تحت كل أيقونة ===== */
 @property --tb-x{syntax:'<length>';inherits:true;initial-value:50px}
