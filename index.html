@@ -218,7 +218,11 @@
 .rp-burn .gl{position:absolute;inset:6px;border-radius:20px;box-shadow:inset 0 0 18px rgba(255,110,20,.35),0 0 22px rgba(255,80,0,.28);animation:rpGlow 2.2s ease-in-out infinite alternate}
 @keyframes rpMarq{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 @keyframes rpGlow{from{opacity:.72}to{opacity:1}}
-.rp-burnwrap.burning > .rp-row-z{position:relative;z-index:2;box-shadow:0 0 0 1px rgba(255,138,0,.28),0 6px 22px rgba(255,80,0,.18)}
+.rp-burnwrap.burning > .rp-row-z{position:relative;z-index:2;box-shadow:0 0 0 1px rgba(255,138,0,.34),0 6px 22px rgba(255,80,0,.22)}
+/* الوضع الفاتح: خلفية محروقة تحت اللهب عشان النار تبان واضحة */
+html:not(.dark) .rp-burn .e{background-color:rgba(46,16,0,.42)}
+html:not(.dark) .rp-burnwrap.burning > .rp-row-z{box-shadow:0 0 0 1px rgba(214,88,0,.45),0 6px 20px rgba(200,70,0,.22)}
+html:not(.dark) .rp-burn .gl{box-shadow:inset 0 0 16px rgba(255,120,20,.45),0 0 18px rgba(230,80,0,.30)}
 .rp-burnwrap.paused .rp-burn,.rp-burnwrap.paused .rp-burn .s{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.rp-burn,.rp-burn .s,.rp-burn .gl{animation:none}}
 </style>
