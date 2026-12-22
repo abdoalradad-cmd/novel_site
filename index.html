@@ -5713,7 +5713,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
 
             if (!bypassLock && isChapterLockedForReader(novelId, chapter, targetIdx)) {
                 /* لو القارئ دافع، السيرفر بيرجّع الفصل: بنسأله الأول قبل ما نعرض شاشة القفل */
-                if (token() && novel.apiId) {
+                if (token() && (novel.apiId || novel.id)) {
                     fetchChapter(novel, targetIdx).then(function () {
                         openChapterReader(novelId, targetIdx, true);
                     }).catch(function () {
@@ -10014,7 +10014,7 @@ document.addEventListener('click', function (e) {
   function uh(n) { var h = n.unlockTok ? { 'X-Unlock': n.unlockTok } : {}; if (token()) h.Authorization = 'Bearer ' + token(); return h; }
   function lockExpired(n) { n.unlockTok = ''; try { delete unlockedNovelsSession[n.id]; } catch (e) {} flash('الفصل ده مقفول، لازم تشتري الرواية الأول'); }
   function fetchChapter(n, idx) {
-    return fetch(base() + '/api/novels/' + n.apiId + '/chapters/' + idx, { headers: uh(n) }).then(function (r) { if (r.status === 403) { lockExpired(n); throw new Error('x'); } if (!r.ok) throw new Error('x'); return r.json(); }).then(function (c) {
+    return fetch(base() + '/api/novels/' + (n.apiId || n.id) + '/chapters/' + idx, { headers: uh(n) }).then(function (r) { if (r.status === 403) { lockExpired(n); throw new Error('x'); } if (!r.ok) throw new Error('x'); return r.json(); }).then(function (c) {
       n.chapters[idx].content = esc(c.content); n.chapters[idx].lazy = false;
     });
   }
