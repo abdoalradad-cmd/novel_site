@@ -5652,7 +5652,6 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
                 ` : '';
 
                 return `
-                    <div>
                     <div 
                         onclick="requestChapterAccess('${novel.id}', ${idx})" 
                         class="rp-row-z cursor-pointer group bg-slate-50 dark:bg-slate-800/70 hover:bg-emerald-900 dark:hover:bg-emerald-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-700/80 transition-all flex items-center justify-between shadow-sm hover:shadow-md"
@@ -5679,7 +5678,6 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
                             </div>
                         </div>
                         <i class="fa-solid fa-arrow-left text-slate-400 group-hover:text-amber-300 group-hover:-translate-x-1 transition-all"></i>
-                    </div>
                     </div>
                 `;
             }).join('');
