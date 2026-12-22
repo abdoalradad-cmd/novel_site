@@ -162,6 +162,27 @@ async function shellResponse(e, req) {
   const opts = exact ? {} : { ignoreSearch: true };
 
   if (isDoc) {
+    /* نسخة «القشرة من الكاش أولاً»: بنقدّم المحفوظ فورًا وبنجيب الجديد في الخلفية، ولو اتغيّر بنبلّغ الصفحة */
+    let cachedFirst = null;
+    try { cachedFirst = await cache.match(req, opts); } catch (err) {}
+    if (!cachedFirst && home) { try { cachedFirst = await cache.match(home, { ignoreSearch: true }); } catch (err) {} }
+    if (cachedFirst && await looksHtml(cachedFirst)) {
+      const oldText = await cachedFirst.clone().text();
+      e.waitUntil((async () => {
+        try {
+          const fresh = await withTimeout(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }), DOC_TIMEOUT);
+          if (fresh && fresh.ok && isHtml(fresh)) {
+            const newText = await fresh.clone().text();
+            try { await cache.put(req, fresh.clone()); if (home) await cache.put(home, fresh.clone()); } catch (err) {}
+            if (newText !== oldText) {
+              const list = await self.clients.matchAll({ type: 'window' });
+              list.forEach((cl) => { try { cl.postMessage({ type: 'rp-doc-updated' }); } catch (err) {} });
+            }
+          }
+        } catch (err) {}
+      })());
+      return noStore(cachedFirst, 'text/html; charset=utf-8');
+    }
     let net = null;
     try {
       net = await withTimeout(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }), DOC_TIMEOUT);
