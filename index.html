@@ -5712,6 +5712,15 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
             const chapter = novel.chapters[targetIdx];
 
             if (!bypassLock && isChapterLockedForReader(novelId, chapter, targetIdx)) {
+                /* لو القارئ دافع، السيرفر بيرجّع الفصل: بنسأله الأول قبل ما نعرض شاشة القفل */
+                if (token() && novel.apiId) {
+                    fetchChapter(novel, targetIdx).then(function () {
+                        openChapterReader(novelId, targetIdx, true);
+                    }).catch(function () {
+                        requestChapterAccess(novelId, targetIdx);
+                    });
+                    return;
+                }
                 requestChapterAccess(novelId, targetIdx);
                 return;
             }
