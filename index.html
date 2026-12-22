@@ -10844,6 +10844,12 @@ document.addEventListener('click', function (e) {
       '<input id="rp-po-val" class="rp-in" dir="ltr" style="margin-top:6px" placeholder="رقم المحفظة أو عنوان انستا باي" value="' + esc(po.value || '') + '" maxlength="60"><input id="rp-po-name" class="rp-in" style="margin-top:6px" placeholder="الاسم على الحساب" value="' + esc(po.name || '') + '" maxlength="60">' +
       '<button type="button" class="rp-btn sm sec" style="margin-top:8px" data-act="savepo">' + ic('floppy-disk') + ' حفظ حساب التحويل</button></div>';
   }
+  function grantsHtml() {
+    var gs = S.grants || [];
+    if (!gs.length) return '<p class="rp-sub" style="margin:0">مفيش إذونات لسه.</p>';
+    return gs.map(function (g) { return '<div class="rp-item" style="margin-top:6px"><div class="rp-row" style="justify-content:space-between"><div><b style="font-size:.85rem">' + esc(g.email || ('#' + g.user_id)) + '</b><div class="rp-sub" style="margin:0">' + (g.chap < 0 ? 'الرواية كلها' : 'فصل ' + (g.chap + 1)) + ' — ' + esc(new Date(g.ts).toLocaleDateString('ar-EG')) + (g.exp ? ' (لحد ' + esc(new Date(g.exp).toLocaleDateString('ar-EG')) + ')' : '') + '</div></div><button type="button" class="rp-btn sm red" data-act="grantrev" data-id="' + g.id + '">' + ic('trash') + '</button></div></div>'; }).join('');
+  }
+  function loadGrants() { if (!S.ed || !S.ed.id) return; api('/api/admin/grants?novelId=' + encodeURIComponent(S.ed.id)).then(function (d) { S.grants = d.grants || []; var el = $('rp-gr-list'); if (el) el.innerHTML = grantsHtml(); }).catch(function (x) { S.grMsg = x.message; }); }
   function renderEditor() {
     var e = S.ed; setTitle(e.id ? 'تعديل الرواية' : 'رواية جديدة');
     var h = '<div class="rp-edtabs">' + EDTABS.map(function (t) { return '<button type="button" class="' + (S.edTab === t[0] ? 'on' : '') + '" data-act="edtab" data-t="' + t[0] + '">' + ic(t[1]) + t[2] + '</button>'; }).join('') + '</div>';
@@ -10881,6 +10887,11 @@ document.addEventListener('click', function (e) {
       var lm = e.lockMode;
       h += '<div class="rp-card"><h3>' + ic('lock') + ' قفل الرواية</h3><p class="rp-sub">اختار: من غير قفل، ولا الرواية كلها مقفولة، ولا فصول معينة. الفصل المقفول يتفتح بعد شراء الرواية بس.</p><div class="rp-seg"><button type="button" data-act="lockmode" data-v="none" class="' + (lm === 'none' ? 'on' : '') + '">من غير قفل</button><button type="button" data-act="lockmode" data-v="all" class="' + (lm === 'all' ? 'on' : '') + '">كل الرواية</button><button type="button" data-act="lockmode" data-v="some" class="' + (lm === 'some' ? 'on' : '') + '">فصول معينة</button></div>' +
         (lm !== 'none' ? sw('lockpdf', e.lockPdf !== false, 'اقفل تحميل الـ PDF كمان', 'ملف الـ PDF مش هيتنزّل غير بعد شراء الرواية') + '<div class="rp-note">' + ic('circle-info') + '<div>' + (lm === 'some' ? 'بعد كده روح تبويب «الفصول» واضغط زر «مفتوح» جنب أي فصل عايز تقفله.' : 'كل فصول الرواية هتتقفل وتتفتح بعد الشراء بس.') + ' مفيش باسورد خلاص — القفل بيتحقق منه على السيرفر.</div></div>' : '') + '</div>' +
+        ((me() || {}).role === 'admin' && e.id ? '<div class="rp-card"><h3>' + ic('lock') + ' افتح لقارئ معيّن</h3><p class="rp-sub">من غير شراء: اكتب إيميل القارئ واختار فصل واحد ولا الرواية كلها. كل إذن بيتسجّل باسمك ووقته، وتقدر تشيله في أي وقت.</p>' +
+          '<input class="rp-in" id="rp-gr-email" dir="ltr" placeholder="إيميل القارئ" value="' + esc(S.grEmail || '') + '">' +
+          '<select class="rp-in" id="rp-gr-chap" style="margin-top:6px"><option value="-1">الرواية كلها</option>' + (e.chapters || []).map(function (c, i) { return '<option value="' + i + '">فصل ' + (i + 1) + ' — ' + esc(String(c.title || '').slice(0, 40)) + '</option>'; }).join('') + '</select>' +
+          '<div class="rp-row" style="margin-top:8px"><button type="button" class="rp-btn sm" data-act="grantadd">' + ic('plus') + ' افتح</button><button type="button" class="rp-btn sm sec" data-act="grantload">' + ic('rotate') + ' تحديث</button><button type="button" class="rp-btn sm sec" data-act="cryptnow">' + ic('lock') + ' شفّر الفصول المقفولة</button></div>' +
+          '<div class="rp-err" id="rp-gr-msg">' + esc(S.grMsg || '') + '</div><div id="rp-gr-list" style="margin-top:8px">' + grantsHtml() + '</div></div>' : '') +
         (lm !== 'none' || e.pdfUrl ? priceCard(e) : '') +
         '<div class="rp-card"><h3>' + ic('film') + ' برومو تشويقي</h3><p class="rp-sub">لينك فيديو من يوتيوب يظهر في صفحة الرواية (اختياري).</p><input class="rp-in" dir="ltr" data-f="promoUrl" placeholder="https://youtu.be/..." value="' + esc(e.promoUrl) + '"></div>' +
         '<div class="rp-card"><h3>' + ic('file-pdf') + ' إضافات</h3><label class="rp-lbl" style="margin-top:0">رابط ملف PDF جاهز للتحميل (اختياري)</label><input class="rp-in" dir="ltr" data-f="pdfUrl" placeholder="https://..." value="' + esc(e.pdfUrl) + '">' +
@@ -10888,6 +10899,7 @@ document.addEventListener('click', function (e) {
     }
     h += '<div style="height:70px"></div><div class="rp-savebar"><div class="in"><button type="button" class="rp-btn sec" data-act="save" style="flex:1">' + ic('floppy-disk') + ' حفظ مسودة</button><button type="button" class="rp-btn" data-act="savesub" style="flex:1.3">' + ic('paper-plane') + ' حفظ وإرسال للمراجعة</button></div><div class="rp-err" id="rp-e-err" style="text-align:center;margin:4px 0 0"></div></div>';
     body().innerHTML = h;
+    if (S.edTab === 'extras' && (me() || {}).role === 'admin' && e.id) loadGrants();
   }
   function edErr(m, ok) { var x = $('rp-e-err'); if (x) { x.textContent = m; x.className = 'rp-err' + (ok ? ' rp-ok' : ''); } }
   var draftT = null;
@@ -11999,6 +12011,10 @@ document.addEventListener('click', function (e) {
     else if (a === 'grad') { e.grad = v; markDirty(); renderEditor(); }
     else if (a === 'icon') { e.icon = v; markDirty(); renderEditor(); }
     else if (a === 'lockpdf') { e.lockPdf = !(e.lockPdf !== false); markDirty(); renderEditor(); }
+    else if (a === 'grantadd') { var em = (($('rp-gr-email') || {}).value || ''), ch = +(($('rp-gr-chap') || {}).value || -1); S.grEmail = em; if (!em.trim()) { S.grMsg = 'اكتب إيميل القارئ'; renderEditor(); return; } S.grMsg = 'جاري الفتح…'; renderEditor(); api('/api/admin/grant', { method: 'POST', body: { novelId: String(S.ed.id), email: em.trim(), chap: ch } }).then(function (d) { S.grMsg = 'اتفتح للقارئ ✅'; S.grants = null; loadGrants(); renderEditor(); }).catch(function (x) { S.grMsg = '❌ ' + x.message; renderEditor(); }); }
+    else if (a === 'grantrev') { if (!confirm('تشيل الإذن ده؟ القارئ هيرجع مقفول عليه.')) return; api('/api/admin/revoke-grant', { method: 'POST', body: { id: +b.getAttribute('data-id') } }).then(function () { S.grMsg = 'اتشال ✅'; loadGrants(); renderEditor(); }).catch(function (x) { S.grMsg = '❌ ' + x.message; renderEditor(); }); }
+    else if (a === 'grantload') { S.grMsg = ''; loadGrants(); renderEditor(); }
+    else if (a === 'cryptnow') { S.grMsg = 'جاري التشفير…'; renderEditor(); api('/api/admin/crypt', { method: 'POST', body: { novelId: String(S.ed.id) } }).then(function (d) { S.grMsg = 'اتشفّر ' + (d.chapters || 0) + ' فصل ✅'; renderEditor(); }).catch(function (x) { S.grMsg = '❌ ' + x.message; renderEditor(); }); }
     else if (a === 'share') { e.allowSharing = !e.allowSharing; markDirty(); renderEditor(); }
     else if (a === 'paper') { e.paper = !e.paper; markDirty(); renderEditor(); }
     else if (a === 'lockmode') { e.lockMode = v; markDirty(); renderEditor(); }
