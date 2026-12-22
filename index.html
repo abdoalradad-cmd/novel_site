@@ -196,6 +196,29 @@
 @keyframes chrPop{0%{opacity:0;transform:scale(.55)}62%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.chr-rd{animation:none}}
 </style>
+<style id="rp-fire-css">
+/* نار على مربع الفصل المقفول — طبقات خفيفة، من غير أي صور أو طلبات */
+.rp-lockcell{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.rp-fire{position:absolute;left:50%;bottom:calc(100% - 10px);width:40px;height:30px;margin-left:-20px;pointer-events:none;
+  filter:blur(2.2px) saturate(1.15);opacity:.95;z-index:2}
+.rp-fire i{position:absolute;left:50%;bottom:0;display:block;border-radius:50% 50% 45% 45%;
+  transform-origin:50% 100%;mix-blend-mode:screen}
+.rp-fire i:nth-child(1){width:20px;height:20px;margin-left:-10px;background:radial-gradient(ellipse at 50% 85%,#fff6c9 0%,#ffd166 38%,rgba(255,122,0,0) 72%);
+  animation:rpFlameA 1.05s ease-in-out infinite alternate}
+.rp-fire i:nth-child(2){width:26px;height:26px;margin-left:-13px;background:radial-gradient(ellipse at 50% 88%,#ffd166 0%,#ff8a00 42%,rgba(255,60,0,0) 76%);
+  animation:rpFlameB 1.35s ease-in-out infinite alternate;animation-delay:-.25s}
+.rp-fire i:nth-child(3){width:30px;height:30px;margin-left:-15px;background:radial-gradient(ellipse at 50% 90%,rgba(255,138,0,.85) 0%,rgba(255,45,0,.55) 46%,rgba(255,0,0,0) 78%);
+  animation:rpFlameC 1.7s ease-in-out infinite alternate;animation-delay:-.6s}
+.rp-fire i:nth-child(4){width:14px;height:34px;margin-left:-7px;background:linear-gradient(to top,rgba(255,214,102,.95),rgba(255,94,0,.75) 45%,rgba(255,40,0,0) 85%);
+  border-radius:50% 50% 40% 40%;animation:rpFlameD 1.15s ease-in-out infinite alternate;animation-delay:-.15s}
+@keyframes rpFlameA{0%{transform:translateY(0) scale(1,1) rotate(-2deg)}100%{transform:translateY(-4px) scale(1.06,1.22) rotate(2deg)}}
+@keyframes rpFlameB{0%{transform:translateY(1px) scale(1.02,.94) rotate(3deg)}100%{transform:translateY(-6px) scale(.94,1.3) rotate(-3deg)}}
+@keyframes rpFlameC{0%{transform:translateY(2px) scale(1,.9) rotate(-3deg)}100%{transform:translateY(-8px) scale(1.08,1.18) rotate(4deg)}}
+@keyframes rpFlameD{0%{transform:translateY(0) scaleY(.85) rotate(1deg)}100%{transform:translateY(-7px) scaleY(1.25) rotate(-2deg)}}
+.rp-lockcell.rp-burning > .rp-numbox{box-shadow:0 0 0 1px rgba(255,138,0,.35),0 0 14px rgba(255,94,0,.45),0 0 26px rgba(255,40,0,.22)}
+.dark .rp-lockcell.rp-burning > .rp-numbox{box-shadow:0 0 0 1px rgba(255,170,60,.45),0 0 16px rgba(255,110,0,.55),0 0 34px rgba(255,60,0,.3)}
+@media (prefers-reduced-motion:reduce){.rp-fire i{animation:none}.rp-fire{opacity:.9}}
+</style>
 <style id="rp-black-theme-css">
 /* ===== الوضع الليلي: أسطح محايدة سوداء زي التطبيق، والأخضر للأكسنت بس ===== */
 html.dark{--g-bg:#17171a;--g-d:#0a0a0c;--g-l:#222226;--g-t:#f4f4f5;--g-s:#a1a1aa}
@@ -5659,8 +5682,11 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
                         class="cursor-pointer group bg-slate-50 dark:bg-slate-800/70 hover:bg-emerald-900 dark:hover:bg-emerald-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-700/80 transition-all flex items-center justify-between shadow-sm hover:shadow-md"
                     >
                         <div class="flex items-center gap-3.5">
-                            <div class="w-10 h-10 shrink-0 rounded-xl bg-slate-200/80 dark:bg-slate-700 group-hover:bg-white/20 theme-text-primary group-hover:text-amber-300 font-black flex items-center justify-center text-sm transition-colors">
-                                ${isLocked ? '<i class="fa-solid fa-lock"></i>' : (idx + 1)}
+                            <div class="rp-lockcell${isLocked ? ' rp-burning' : ''}">
+                                <div class="rp-numbox w-10 h-10 shrink-0 rounded-xl bg-slate-200/80 dark:bg-slate-700 group-hover:bg-white/20 theme-text-primary group-hover:text-amber-300 font-black flex items-center justify-center text-sm transition-colors">
+                                    ${isLocked ? '<i class="fa-solid fa-lock"></i>' : (idx + 1)}
+                                </div>
+                                ${isLocked ? '<div class="rp-fire" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' : ''}
                             </div>
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-2">
