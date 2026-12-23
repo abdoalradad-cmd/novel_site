@@ -3,7 +3,7 @@
    - التحديث ينزل في الخلفية ويُستخدم من الفتحة التالية (مفيش شاشة فاضية ولا إعادة تحميل).
    - بدون إنترنت: الموقع بيفتح عادي من آخر نسخة محفوظة.
    ضع هذا الملف بجانب index.html في مستودع الموقع (بنفس الاسم sw.js). */
-const CACHE = 'radpad-shell-v8'; // RECOVERY-5 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
+const CACHE = 'radpad-shell-v8'; // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
 const CFG_KEY = '__rp_cfg';
 const NET_TIMEOUT = 7000;
 const BRIDGE = 'android-bridge.js?v=32';
@@ -151,6 +151,38 @@ function isShell(req, url) {
   return false;
 }
 
+const META_KEY = '__rp_shell_meta';
+
+/* بنجيب نسخة المستند في الخلفية بعد الرسم، وبنحفظها لو اتغيرت فعلاً.
+   المقارنة بالـETag لو الاتنين عندهم واحد، وإلا بحجم الملف — لأن Cloudflare Pages
+   مابيرجّعش ETag خالص، وكان ده اللي بيخلي كل فتحة تنزّل الصفحة كلها. */
+async function refreshShell(e, req, cache, home) {
+  try {
+    const res = await withTimeout(fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }), NET_TIMEOUT);
+    if (!res || !res.ok || !isHtml(res)) return;
+    const buf = await res.clone().arrayBuffer();
+    if (!buf || buf.byteLength < 500) return;
+    const etag = res.headers.get('etag') || '';
+    let meta = null;
+    try { const m = await cache.match(META_KEY); if (m) meta = await m.json(); } catch (err) {}
+    let same = false;
+    if (meta) {
+      if (etag && meta.etag) same = (etag === meta.etag);
+      else same = (meta.len === buf.byteLength);
+    }
+    if (same) return;
+    const fresh = new Response(buf, { status: 200, statusText: 'OK', headers: res.headers });
+    await cache.put(req, fresh.clone());
+    if (home) { try { await cache.put(home, fresh.clone()); } catch (err) {} }
+    try { await cache.put(META_KEY, new Response(JSON.stringify({ etag: etag, len: buf.byteLength, ts: Date.now() }), { headers: { 'Content-Type': 'application/json' } })); } catch (err) {}
+    if (req.mode === 'navigate') { try { await rememberCfg(fresh.clone()); } catch (err) {} }
+    try {
+      const cls = await self.clients.matchAll({ type: 'window' });
+      for (const c of cls) { try { c.postMessage({ type: 'rp-shell-updated', len: buf.byteLength }); } catch (err) {} }
+    } catch (err) {}
+  } catch (err) {}
+}
+
 /* المستند: الشبكة الأول (نسخة جديدة) والكاش احتياطي لو الشبكة فشلت أو اتأخرت.
    الجسر: الكاش الأول لأنه صغير وبرقم إصدار في الرابط. */
 async function shellResponse(e, req) {
@@ -162,51 +194,34 @@ async function shellResponse(e, req) {
   const opts = exact ? {} : { ignoreSearch: true };
 
   if (isDoc) {
-    /* بنسأل السيرفر بالـETag بتاع النسخة المحفوظة: 304 معناها مفيش جديد فنقدّم المحفوظة فورًا
-       من غير ما ننزّل الصفحة كلها، و200 معناها في نسخة جديدة فبنستخدمها على طول (التحديث بيوصل من أول فتحة). */
-    let base0 = null;
-    try { base0 = await cache.match(req, opts); } catch (err) {}
-    if (!base0 && home) { try { base0 = await cache.match(home, { ignoreSearch: true }); } catch (err) {} }
-    /* بنسأل السيرفر سؤال صغير (HEAD) ونقارن الـETag بالنسخة المحفوظة:
-       لو زيها مفيش جديد ونقدّم المحفوظة فورًا من غير ما ننزّل الصفحة، ولو اتغيرت ننزّل النسخة الجديدة على طول
-       (التحديث بيوصل من أول فتحة بعد النشر). الـHEAD بيتم قبل التحميل الكبير فمش بيستهلك نت. */
-    let sameVer = false;
-    try {
-      const head = await withTimeout(fetch(req.url, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' }), DOC_TIMEOUT);
-      const etNew = head && head.ok ? (head.headers.get('etag') || '') : '';
-      const etOld = base0 ? (base0.headers.get('etag') || '') : '';
-      if (etNew && etOld && etNew === etOld) sameVer = true;
-    } catch (err) { sameVer = false; }
-    if (sameVer && base0) return noStore(base0, 'text/html; charset=utf-8');
-    let net = null;
-    try {
-      net = await withTimeout(fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }), DOC_TIMEOUT);
-    } catch (err) { net = null; }
-    if (net && net.ok && isHtml(net)) {
-      try { cache.put(req, net.clone()).catch(() => {}); if (home) cache.put(home, net.clone()).catch(() => {}); } catch (err) {}
-      if (req.mode === 'navigate') { try { e.waitUntil(rememberCfg(net.clone())); } catch (err) {} }
-      return noStore(net, 'text/html; charset=utf-8');
-    }
-    /* الشبكة فشلت أو اتأخرت: بنقدّم آخر مستند محفوظ لو سليم */
+    /* القاعدة: مفيش أي طلب شبكة قبل ما الصفحة تترسم.
+       المحفوظ بيتقدّم على طول، والتحقق من نسخة جديدة بيجري في الخلفية
+       وبيدخل مع الفتحة الجاية (مفيش شاشة فاضية ولا انتظار). */
     let cached = null;
     try { cached = await cache.match(req, opts); } catch (err) {}
     if (!cached && home) { try { cached = await cache.match(home, { ignoreSearch: true }); } catch (err) {} }
-    if (cached) {
-      if (!(await looksHtml(cached))) cached = null;
-      else {
-        const ct = (cached.headers.get('content-type') || '').toLowerCase();
-        if (ct.indexOf('text/html') === -1) {
-          try {
-            const body = await cached.clone().text();
-            cached = /<html|<!doctype html|<head|<body|id="rp-/i.test(body.slice(0, 4096))
-              ? new Response(body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } })
-              : null;
-          } catch (err) { cached = null; }
-        }
-      }
+    if (cached && (await looksHtml(cached))) {
+      try { e.waitUntil(refreshShell(e, req, cache, home)); } catch (err) {}
+      return noStore(cached, 'text/html; charset=utf-8');
     }
-    if (cached) return noStore(cached, 'text/html; charset=utf-8');
-    if (net) return noStore(net, 'text/html; charset=utf-8');
+    cached = null; /* المحفوظ بايظ: منقدّمهوش */
+    /* أول فتحة على الجهاز (مفيش محفوظ): الشبكة، وبعدين صفحة أوفلاين */
+    let net = null;
+    try {
+      net = await withTimeout(fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }), NET_TIMEOUT);
+    } catch (err) { net = null; }
+    if (net && net.ok && isHtml(net)) {
+      try {
+        const buf = await net.clone().arrayBuffer();
+        const fresh = new Response(buf, { status: 200, statusText: 'OK', headers: net.headers });
+        cache.put(req, fresh.clone()).catch(() => {});
+        if (home) cache.put(home, fresh.clone()).catch(() => {});
+        cache.put(META_KEY, new Response(JSON.stringify({ etag: net.headers.get('etag') || '', len: buf.byteLength, ts: Date.now() }), { headers: { 'Content-Type': 'application/json' } })).catch(() => {});
+        if (req.mode === 'navigate') { try { e.waitUntil(rememberCfg(fresh.clone())); } catch (err) {} }
+        return noStore(fresh, 'text/html; charset=utf-8');
+      } catch (err) {}
+      return noStore(net, 'text/html; charset=utf-8');
+    }
     return offlinePage();
   }
 
