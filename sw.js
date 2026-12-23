@@ -162,10 +162,27 @@ async function shellResponse(e, req) {
   const opts = exact ? {} : { ignoreSearch: true };
 
   if (isDoc) {
+    /* بنسأل السيرفر بالـETag بتاع النسخة المحفوظة: 304 معناها مفيش جديد فنقدّم المحفوظة فورًا
+       من غير ما ننزّل الصفحة كلها، و200 معناها في نسخة جديدة فبنستخدمها على طول (التحديث بيوصل من أول فتحة). */
+    let base0 = null;
+    try { base0 = await cache.match(req, opts); } catch (err) {}
+    if (!base0 && home) { try { base0 = await cache.match(home, { ignoreSearch: true }); } catch (err) {} }
+    let cond = {};
+    try {
+      if (base0) {
+        const et = base0.headers.get('etag'), lm = base0.headers.get('last-modified');
+        if (et) cond['If-None-Match'] = et;
+        if (lm) cond['If-Modified-Since'] = lm;
+      }
+    } catch (err) {}
     let net = null;
     try {
-      net = await withTimeout(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }), DOC_TIMEOUT);
+      net = await withTimeout(fetch(req.url, { cache: 'no-store', credentials: 'same-origin', headers: cond }), DOC_TIMEOUT);
     } catch (err) { net = null; }
+    if (net && net.status === 304 && base0) return noStore(base0, 'text/html; charset=utf-8');
+    if (net && net.status === 304 && !base0) {
+      try { net = await withTimeout(fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }), DOC_TIMEOUT); } catch (err) { net = null; }
+    }
     if (net && net.ok && isHtml(net)) {
       try { cache.put(req, net.clone()).catch(() => {}); if (home) cache.put(home, net.clone()).catch(() => {}); } catch (err) {}
       if (req.mode === 'navigate') { try { e.waitUntil(rememberCfg(net.clone())); } catch (err) {} }
