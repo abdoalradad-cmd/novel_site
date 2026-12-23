@@ -17227,7 +17227,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     if (m.blocked === 'off') return 'المسابقة مش شغالة دلوقتي';
     if (m.blocked === 'done') return 'المسابقة خلصت — كسب اتنين خلاص 🏆';
     if (m.blocked === 'notready') return 'المسابقة لسه بتتظبط، جرّب تاني بعد شوية';
-    if (m.blocked === 'gate') return 'كمّل شروط المسابقة تحت الأول';
+
     if (m.blocked === 'other') return 'أنت لفيت بحساب تاني خلال الـ12 ساعة دي، متحاولش تغش!';
     if (m.blocked === 'wait') return 'اللفة الجاية بعد ' + fmtLeft(m.left);
     return '';
@@ -17245,7 +17245,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       '<div class="rpw-timer" id="rpw-timer"></div><div class="rpw-msg" id="rpw-msg"></div>' +
       '</div>' +
       '<div class="rpw-card"><h3 class="rpw-h"><i class="fa-solid fa-shapes"></i> حروف العنوان اللي جمعتها</h3><div class="rpw-letters" id="rpw-letters"></div><div class="rpw-note" id="rpw-prog"></div></div>' +
-      '<div class="rpw-card" id="rpw-gatecard"><h3 class="rpw-h"><i class="fa-solid fa-list-check"></i> شروط لازم تكملها قبل اللف</h3><div id="rpw-gate"></div></div>' +
+      '<div class="rpw-card" id="rpw-gatecard"><h3 class="rpw-h"><i class="fa-solid fa-trophy"></i> شروط الفوز بالكتاب</h3><div class="rpw-note" style="text-align:right;margin-bottom:8px">اللف مفتوح للكل من غير أي شروط. الشروط دي علشان تكسب الكتاب: لازم تكون عامل التلاتة.</div><div id="rpw-gate"></div></div>' +
       '<div class="rpw-card"><h3 class="rpw-h"><i class="fa-solid fa-trophy"></i> الفايزين</h3><div id="rpw-winners"></div><div class="rpw-note">مسموح ٢ بس يكسبوا في المسابقة كلها، وأول ما يكسبوا المسابقة بتقف.</div></div>' +
       '<div class="rpw-card"><h3 class="rpw-h"><i class="fa-solid fa-users"></i> المشاركين في المسابقة</h3><div id="rpw-players"></div><div class="rpw-note" id="rpw-ptotal"></div></div>' +
       '<div class="rpw-card rpw-login" id="rpw-login" style="display:none"><b>لازم تسجل دخول بحسابك علشان تلف البكرة</b><br><button type="button" onclick="rpwLogin()">تسجيل الدخول</button></div>' +
@@ -17314,14 +17314,14 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     var box = $('rpw-gate'); if (!box || !st) return;
     var rows = [
       { k: 'profile', t: 'متابعة البروفايل', s: 'افتح بروفايل الكاتب وتابعه', u: st.links.profile },
-      { k: 'page', t: 'متابعة البيدج', s: 'افتح صفحة الكاتب واعمل متابعة', u: st.links.page },
-      { k: 'post', t: 'لايك على بوست المسابقة', s: 'افتح البوست واعمل لايك', u: st.links.post }
+      { k: 'page', t: 'متابعة الصفحة', s: 'افتح صفحة الكاتب واعمل متابعة', u: st.links.page },
+      { k: 'post', t: 'اللايك على بوست المسابقة', s: 'افتح البوست واعمل لايك', u: st.links.post }
     ];
     box.innerHTML = rows.map(function (r) {
       var state = st.me ? st.me.gate[r.k] : 'todo';
       if (state === 'none') return '<div class="rpw-gate"><span class="t"><b>' + r.t + '</b><small>الأدمن لسه محطش اللينك</small></span></div>';
       if (state === 'ok') return '<div class="rpw-gate ok"><span class="t"><b>' + r.t + '</b><small>تم ✓</small></span><button type="button" class="done" disabled>✓</button></div>';
-      return '<div class="rpw-gate"><span class="t"><b>' + r.t + '</b><small>' + r.s + '</small></span><a href="' + esc(r.u) + '" target="_blank" rel="noopener noreferrer">افتح</a><button type="button" data-gate="' + r.k + '">عملت كده</button></div>';
+      return '<div class="rpw-gate"><span class="t"><b>' + r.t + '</b><small>' + r.s + '</small></span><a href="' + esc(r.u) + '" target="_blank" rel="noopener noreferrer">اضغط هنا</a><button type="button" data-gate="' + r.k + '">عملت كده</button></div>';
     }).join('');
   }
   function paintSpin() {
@@ -17371,6 +17371,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     return req('/api/wheel/state').then(function (d) {
       st = d; st.__at = Date.now(); render(); startTick();
       if (!st.me) msg('لازم تسجل دخول بحسابك علشان تلف البكرة', 'bad');
+      else if (st.me.full && !st.me.gateOk) msg('جمعت كل الحروف — كمّل شروط الفوز بالكتاب تحت وتبقى فايز', 'win');
       else if (st.me.blocked) msg(blockText(st.me), st.me.blocked === 'wait' ? '' : 'bad');
       else msg('', '');
     }).catch(function (e) { msg(e.message || 'مش قادر أجيب المسابقة، جرّب تحديث الصفحة', 'bad'); });
@@ -17399,6 +17400,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       if (b) b.textContent = 'البكرة بتلف…';
       animate(d.result === 'letter' ? d.letter : null, function () {
         if (d.won) msg('🎉 مبروك! جمعت كل الحروف وكنت رقم ' + d.won + ' في الفايزين', 'win');
+        else if (d.pendingWin) msg('جمعت كل الحروف! باقي شروط الفوز بالكتاب تحت — كمّلها وتبقى فايز', 'win');
         else if (d.result === 'letter') msg('طلعلك حرف «' + d.letter + '» — اتحفظ في مربعه', 'ok');
         else msg('حظ أوفر، اللفة الجاية', 'bad');
         st = d; busy = false; render(); startTick();
@@ -17413,7 +17415,12 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   function gateOk(k, btn) {
     if (!st || !st.me) { flash('سجّل دخول الأول'); return; }
     if (btn) { btn.disabled = true; btn.textContent = '…'; }
-    req('/api/wheel/gate', { method: 'POST', body: { k: k } }).then(function (d) { st = d; render(); startTick(); msg('اتحفظ ✓ — كمّل باقي الشروط', 'ok'); })
+    req('/api/wheel/gate', { method: 'POST', body: { k: k } }).then(function (d) {
+      st = d; render(); startTick();
+      if (d.won) msg('🎉 مبروك! كسبت الكتاب وكنت رقم ' + d.won + ' في الفايزين', 'win');
+      else if (d.me && d.me.full) msg('اتحفظ ✓ — كمّل باقي شروط الفوز وتبقى فايز', 'ok');
+      else msg('اتحفظ ✓ — دي شروط الفوز بالكتاب، مش شرط للف', 'ok');
+    })
       .catch(function (e) { flash(e.message || 'مش قادر أحفظ'); if (btn) { btn.disabled = false; btn.textContent = 'عملت كده'; } });
   }
   window.rpwOpen = function () {
