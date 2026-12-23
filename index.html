@@ -3712,7 +3712,13 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
                             <div>
                                 <label class="block text-xs font-bold mb-1">رابط ملف PDF خارجي مباشر (اختياري)</label>
                                 <input type="url" id="form-novel-pdf" placeholder="https://example.com/novel.pdf" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm">
-                            </div>
+                            
+                                <div class="mt-2 flex flex-wrap items-center gap-2">
+                                    <input type="file" id="form-novel-pdf-file" accept="application/pdf" class="text-xs">
+                                    <button type="button" onclick="rpUploadNovelPdf()" class="px-3 py-2 rounded-xl text-xs font-black bg-emerald-600 text-white">ارفع PDF محمي</button>
+                                    <span id="form-novel-pdf-status" class="text-xs font-bold text-emerald-600"></span>
+                                </div>
+</div>
                         </div>
 
                         <!-- NEW FEATURE 1 & 2: Novel Password Option + YouTube Promo Video Option -->
@@ -6080,6 +6086,26 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
 
         function handleSaveNovel(e) {
             e.preventDefault();
+            /* رفع PDF على التخزين المحمي: الملف بيقدم بس برابط موقّع قصير الأجل للمشتري */
+            window.rpUploadNovelPdf = function () {
+                var st = document.getElementById('form-novel-pdf-status');
+                var inp = document.getElementById('form-novel-pdf-file');
+                var nid = (document.getElementById('edit-novel-id') || {}).value || '';
+                if (!nid) { if (st) { st.textContent = 'احفظ الرواية الأول، وبعدها ارفع الـPDF'; st.className = 'text-xs font-bold text-amber-600'; } return; }
+                if (!inp || !inp.files || !inp.files[0]) { if (st) { st.textContent = 'اختار ملف PDF الأول'; st.className = 'text-xs font-bold text-amber-600'; } return; }
+                var f = inp.files[0];
+                if (st) { st.textContent = 'جاري الرفع…'; st.className = 'text-xs font-bold text-slate-500'; }
+                var t = ''; try { t = localStorage.getItem('rp_token') || ''; } catch (e) {}
+                var _b = (window.__rp && window.__rp.base) ? window.__rp.base() : '';
+                fetch(_b + '/api/admin/pdf/' + encodeURIComponent(nid), { method: 'POST', headers: t ? { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/pdf' } : { 'Content-Type': 'application/pdf' }, body: f })
+                    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'فشل الرفع'); return j; }); })
+                    .then(function (j) {
+                        if (st) { st.textContent = 'اترفع ✅ (' + Math.round((j.bytes || 0) / 1024) + ' كيلوبايت) — الملف بقى محمي'; st.className = 'text-xs font-bold text-emerald-600'; }
+                        var u = document.getElementById('form-novel-pdf'); if (u) u.value = '';
+                        try { showToast('اترفع الـPDF على التخزين المحمي'); } catch (e) {}
+                    })
+                    .catch(function (e) { if (st) { st.textContent = e.message || 'فشل الرفع'; st.className = 'text-xs font-bold text-red-600'; } });
+            };
             const existingId = document.getElementById('edit-novel-id').value;
             const title = document.getElementById('form-novel-title').value.trim();
             const subtitle = document.getElementById('form-novel-subtitle').value.trim();
