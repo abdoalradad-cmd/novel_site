@@ -6,7 +6,7 @@
 const CACHE = 'radpad-shell-v8'; // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
 const CFG_KEY = '__rp_cfg';
 const NET_TIMEOUT = 7000;
-const BRIDGE = 'android-bridge.js?v=32';
+const BRIDGE = 'android-bridge.js';
 const DOC_TIMEOUT = 2500;
 /* كاشات التحميل (فصول/صوت) هي الوحيدة اللي بنحتفظ بيها عند التنضيف */
 const KEEP_RE = /\.(mp3|m4a|aac|ogg|oga|opus|wav|webm)(\?|#|$)|\/(audio|chapters?|downloads?|offline)\//i;
@@ -225,9 +225,11 @@ async function shellResponse(e, req) {
     return offlinePage();
   }
 
-  /* الجسر وباقي ملفات القشرة: كاش أولًا وتحديث في الخلفية */
+  /* الجسر وباقي ملفات القشرة: كاش أولًا وتحديث في الخلفية.
+     بنتجاهل رقم الإصدار في الرابط (؟v=) علشان تغيير رقم الإصدار مايبقاش
+     سبب إن الجسر يتنزّل من الشبكة ويوقف رسم الصفحة. */
   let cached = null;
-  try { cached = await cache.match(req, opts); } catch (err) {}
+  try { cached = await cache.match(req, { ignoreSearch: true }); } catch (err) {}
   const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then((res) => {
     if (res && res.ok) { cache.put(req, res.clone()).catch(() => {}); }
     return res;
@@ -282,6 +284,18 @@ async function handle(e, req) {
     return res;
   });
   e.waitUntil(net.catch(() => {}));
+  /* الملفات الثابتة بتتقدّم من الكاش على طول (والتحديث بيجري في الخلفية)،
+     علشان مفيش ملف بيوقف رسم الصفحة على شبكة بطيئة.
+     version.json مستثنى: لازم يتقرأ من الشبكة علشان فحص النسخة الجديدة يشتغل. */
+  let u = null;
+  try { u = new URL(req.url); } catch (err) {}
+  const same = u && u.origin === self.location.origin;
+  const keepFresh = u && /\/version\.json$/.test(u.pathname);
+  if (same && !keepFresh && !/\/api\//.test(u.pathname)) {
+    let hit = null;
+    try { hit = await cache.match(req, { ignoreSearch: true }); } catch (err) {}
+    if (hit) return hit;
+  }
   try {
     return await withTimeout(net, NET_TIMEOUT);
   } catch (err) {
