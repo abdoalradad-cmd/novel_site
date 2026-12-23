@@ -17311,12 +17311,18 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     if (h) h.textContent = '🎡 مسابقة ' + (st.title || 'الرواية');
     paintWheel(); paintLetters(); paintWinners(); paintPlayers(); paintGate(); paintSpin();
   }
+  function leftMs() {
+    if (!st || !st.me) return 0;
+    var base = (typeof st.me.left === 'number') ? st.me.left : 0;
+    if (!base && st.me.nextAt) base = st.me.nextAt - (st.__at || Date.now());
+    return Math.max(0, base - (Date.now() - (st.__at || Date.now())));
+  }
   function startTick() {
     if (tick) clearInterval(tick);
     tick = setInterval(function () {
       if (!st || !st.me) return;
-      if (!st.me.nextAt) return;
-      var left = st.me.nextAt - Date.now(), tm = $('rpw-timer'), b = $('rpw-spin');
+      if (!st.me.nextAt && !st.me.left) return;
+      var left = leftMs(), tm = $('rpw-timer'), b = $('rpw-spin');
       if (left > 0) {
         if (tm) tm.textContent = (st.me.blocked === 'other' ? 'أنت لفيت بحساب تاني — اللفة الجاية بعد ' : 'اللفة الجاية بعد ') + fmtLeft(left);
         if (b) { b.disabled = true; }
@@ -17329,7 +17335,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   function load(silent) {
     if (!silent) msg('بنجهّز المسابقة…', '');
     return req('/api/wheel/state').then(function (d) {
-      st = d; render(); startTick();
+      st = d; st.__at = Date.now(); render(); startTick();
       if (!st.me) msg('لازم تسجل دخول بحسابك علشان تلف البكرة', 'bad');
       else if (st.me.blocked) msg(blockText(st.me), st.me.blocked === 'wait' ? '' : 'bad');
       else msg('', '');
