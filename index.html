@@ -10493,11 +10493,18 @@ document.addEventListener('click', function (e) {
     setTitle('حسابي'); nmCss(); socLoad();
     var reg = S.mode === 'register', logo = '<div class="nmb"><svg viewBox="0 0 100 100"><use href="#rp-logo-sym"/></svg></div>';
     if (S.forgot) {
-      body().innerHTML = '<div class="nmw"><div class="c c1"></div><div class="c c2"></div><div class="c c3"></div><div class="nmc">' + logo + '<h2>نسيت الباسورد؟</h2><p class="sub">الباسورد مشفّر ومحدّش يقدر يشوفه، لكن الأدمن يقدر يديك باسورد مؤقت</p>' +
-        '<div class="rp-note g">' + ic('1') + '<div>ابعت للأدمن (من صفحات التواصل الموجودة في الموقع) الإيميل اللي سجّلت بيه.</div></div>' +
-        '<div class="rp-note g">' + ic('2') + '<div>هيبعتلك باسورد مؤقت — ادخل بيه.</div></div>' +
-        '<div class="rp-note g">' + ic('3') + '<div>روح «حسابي ← الإعدادات ← تغيير الباسورد» وحط باسورد جديد من اختيارك.</div></div>' +
+      body().innerHTML = '<div class="nmw"><div class="c c1"></div><div class="c c2"></div><div class="c c3"></div><div class="nmc">' + logo + '<h2>نسيت الباسورد؟</h2>' +
+        (S.forgotSent
+          ? '<p class="sub">لو الإيميل ده مسجّل عندنا، هيوصلك عليه باسورد مؤقت خلال دقايق.</p>' +
+            '<div class="rp-note g">' + ic('envelope') + '<div>بص في صندوق الوارد، ولو مش لاقيه بص في الـSpam.</div></div>' +
+            '<div class="rp-note g">' + ic('clock') + '<div>الباسورد المؤقت شغّال نص ساعة بس، وأول ما تدخل بيه هنطلب منك تحط باسورد جديد.</div></div>'
+          : '<p class="sub">اكتب الإيميل اللي سجّلت بيه وهنبعتلك باسورد مؤقت.</p>' +
+            nmField('rp-f-femail', 'email', 'envelope', 'الإيميل', 'dir="ltr" autocomplete="email"') +
+            '<div class="nmerr" id="rp-f-ferr">' + esc(S.ferr || '') + '</div>' +
+            '<button type="button" class="nmbtn" data-act="femail">' + ic('paper-plane') + ' ابعت الباسورد المؤقت</button>') +
         '<div class="nmsw" style="margin-top:18px"><span>رجوع لتسجيل الدخول</span><button type="button" data-act="forgot" data-v="0" aria-label="رجوع">' + ic('arrow-right') + '</button></div></div></div>';
+      var fb = body().querySelector('[data-act="femail"]'), fi = $('rp-f-femail');
+      if (fb && fi) { var fready = function () { fb.classList.toggle('ready', !!fi.value.trim()); }; fi.oninput = fready; fready(); }
       return;
     }
     body().innerHTML = '<div class="nmw"><div class="c c1"></div><div class="c c2"></div><div class="c c3"></div><div class="nmc" data-nm="' + (reg ? 'r' : 'l') + '">' + logo +
@@ -10575,10 +10582,48 @@ document.addEventListener('click', function (e) {
     var btn = body().querySelector('[data-act="auth"]'); btn.disabled = true; S.err = ''; $('rp-f-err').textContent = '';
     api(reg ? '/api/register' : '/api/login', { method: 'POST', noAuth: true, body: { email: email, password: pass, name: name } }).then(function (d) {
       lsSet(TOKEN_KEY, d.token); lsSet(USER_KEY, JSON.stringify(d.user)); S = fresh(); render(); refresh(); applyVault(); loadFeed(); syncTopics();
-      flash('أهلًا ' + d.user.name);
+      if (d.mustChange) forceChange(pass); else flash('أهلًا ' + d.user.name);
     }).catch(function (e) { btn.disabled = false; S.err = e.message; var x = $('rp-f-err'); if (x) x.textContent = e.message; });
   }
 
+  function doForgot() {
+    var el = $('rp-f-femail'), em = el ? (el.value || '').trim() : '', btn = body().querySelector('[data-act="femail"]');
+    var er = $('rp-f-ferr');
+    if (!em) { if (er) er.textContent = 'اكتب الإيميل'; return; }
+    if (btn) btn.disabled = true; if (er) er.textContent = '';
+    api('/api/auth/forgot', { method: 'POST', noAuth: true, body: { email: em } }).then(function () {
+      S.forgotSent = true; S.ferr = ''; render();
+    }).catch(function (e) { if (btn) btn.disabled = false; var x = $('rp-f-ferr'); if (x) x.textContent = e.message; });
+  }
+  /* شاشة إجبارية بعد الدخول بباسورد مؤقت — مفيش إغلاق ومفيش تخطّي */
+  function forceChange(oldPass) {
+    nmCss();
+    if ($('rp-forced-pass')) return;
+    var d = document.createElement('div');
+    d.id = 'rp-forced-pass'; d.className = 'nmw';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99999;overflow:auto;padding:18px;display:flex';
+    d.innerHTML = '<div class="nmc" style="margin:auto;max-width:420px;width:100%">' +
+      '<div class="nmb"><svg viewBox="0 0 100 100"><use href="#rp-logo-sym"/></svg></div>' +
+      '<h2>غيّر الباسورد</h2><p class="sub">دخلت بباسورد مؤقت. حط باسورد جديد من اختيارك علشان تكمّل.</p>' +
+      nmField('rp-fc-new', 'password', 'lock', 'الباسورد الجديد (8 حروف أو أكتر)', 'dir="ltr" autocomplete="new-password"') +
+      nmField('rp-fc-new2', 'password', 'shield-halved', 'تأكيد الباسورد الجديد', 'dir="ltr" autocomplete="new-password"') +
+      '<div class="nmerr" id="rp-fc-err"></div>' +
+      '<button type="button" class="nmbtn ready" id="rp-fc-go">' + ic('check') + ' حفظ الباسورد</button></div>';
+    document.body.appendChild(d);
+    document.documentElement.style.overflow = 'hidden';
+    var go = function () {
+      var a = ($('rp-fc-new') || {}).value || '', b2 = ($('rp-fc-new2') || {}).value || '', err = $('rp-fc-err'), btn = $('rp-fc-go');
+      if (a.length < 8) { err.textContent = 'الباسورد الجديد لازم يكون 8 حروف أو أكتر'; return; }
+      if (a !== b2) { err.textContent = 'الباسوردين مش متطابقين'; return; }
+      btn.disabled = true;
+      api('/api/password', { method: 'PUT', body: { oldPassword: oldPass || '', newPassword: a } }).then(function () {
+        d.remove(); document.documentElement.style.overflow = ''; flash('تم تغيير الباسورد');
+        try { location.reload(); } catch (e) {}
+      }).catch(function (e) { btn.disabled = false; err.textContent = e.message; });
+    };
+    $('rp-fc-go').onclick = go;
+    d.onkeydown = function (e) { if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') { e.preventDefault(); go(); } };
+  }
   /* ---------- مكوّنات ---------- */
   function coverBox(n, big) {
     var g = gradCss(n.grad), t = n.cover && httpsUrl(n.cover);
@@ -12049,7 +12094,8 @@ document.addEventListener('click', function (e) {
     if (a === 'theme') { if (typeof toggleDarkMode === 'function') toggleDarkMode(); setTimeout(render, 80); }
     else if (a === 'soc') { socStart(b.getAttribute('data-p')); }
     else if (a === 'mode') { S.mode = b.getAttribute('data-m'); S.err = ''; render(); }
-    else if (a === 'forgot') { S.forgot = v === '1'; render(); }
+    else if (a === 'femail') { doForgot(); }
+    else if (a === 'forgot') { S.forgot = v === '1'; if (S.forgot) { S.forgotSent = false; S.ferr = ''; } render(); }
     else if (a === 'eye') { var inp = $(b.getAttribute('data-t')); if (inp) { inp.type = inp.type === 'password' ? 'text' : 'password'; b.innerHTML = ic(inp.type === 'password' ? 'eye' : 'eye-slash'); } }
     else if (a === 'auth') doAuth();
     else if (a === 'rmdev') { if (confirm('تلغي تسجيل الجهاز ده؟')) api('/api/devices/remove', { method: 'POST', body: { id: b.getAttribute('data-d') } }).then(function () { S.devs = null; S._dv = 0; render(); flash('اتلغى تسجيل الجهاز ✅'); }).catch(function (x) { flash(x.message); }); }
