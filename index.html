@@ -2983,7 +2983,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button onclick="var b=(window.__rp&&window.__rp.base)?window.__rp.base():'';if(b)window.open(b.replace(/\/+$/,'')+'/admin/wheel','_blank','noopener');" class="flex bg-emerald-500 hover:bg-emerald-400 text-white font-black px-3 sm:px-4 py-2 rounded-xl text-xs items-center gap-2 shadow-md transition-all" title="إعدادات مسابقة البكرة (بتفتح صفحة على السيرفر)"><span>🎡</span><span>إعدادات المسابقة</span></button>
+                    
                     <button onclick="switchControlTab('backup')" class="hidden sm:flex bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-4 py-2 rounded-xl text-xs items-center gap-2 shadow-md transition-all" fdprocessedid="itkiwc">
                         <i class="fa-solid fa-file-code"></i>
                         <span>تحميل index.html للنشر</span>
@@ -3012,7 +3012,7 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
                     <i class="fa-solid fa-list-ol"></i>
                     <span>4. إدارة وتعديل الفصول</span>
                 </button>
-                <a id="cp-tab-wheel-link" href="#" onclick="event.preventDefault();var b=(window.__rp&&window.__rp.base)?window.__rp.base():'';if(b)window.open(b.replace(/\/+$/,'')+'/admin/wheel','_blank','noopener');" class="cp-tab-btn px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white" title="إعدادات مسابقة البكرة">🎡 <span>مسابقة البكرة</span></a>
+                
                 <button id="cp-tab-appn" type="button" class="cp-tab-btn px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white" onclick="switchControlTab('appn')"><i class="fa-solid fa-mobile-screen-button text-emerald-600"></i><span>📱 التطبيق والإشعارات</span></button><button id="cp-tab-stats" type="button" class="cp-tab-btn px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white" onclick="switchControlTab('stats')" fdprocessedid="s6f8wc"><i class="fa-solid fa-chart-column text-emerald-600"></i><span>📊 إحصائيات</span></button><button onclick="switchControlTab('backup')" id="cp-tab-backup" class="cp-tab-btn px-4 py-2.5 rounded-t-xl font-black text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap bg-white dark:bg-slate-900 theme-text-primary shadow-sm border-t-2 border-emerald-600" fdprocessedid="ucl03f">
                     <i class="fa-solid fa-rocket text-amber-500"></i>
                     <span>5. نشر الموقع وتصدير index.html</span>
@@ -17347,6 +17347,89 @@ html.dark .rpw-gate{background:#111c2e;border-color:#1e293b}
       return r;
     };
   }
+  /* ---------- لوحة الأدمن: تبويب المسابقة ---------- */
+  var TAB_ON = 'cp-tab-btn px-4 py-2.5 rounded-t-xl font-black text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap bg-white dark:bg-slate-900 theme-text-primary shadow-sm border-t-2 border-emerald-600';
+  var TAB_OFF = 'cp-tab-btn px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white';
+  function admBuild() {
+    if ($('cp-pane-wheel')) return;
+    var pane = $('cp-pane-appn'); if (!pane) return;
+    var tab = $('cp-tab-appn');
+    if (tab && !$('cp-tab-wheel')) {
+      var b = document.createElement('button');
+      b.id = 'cp-tab-wheel'; b.type = 'button'; b.className = TAB_OFF;
+      b.innerHTML = '<i class="fa-solid fa-dharmachakra text-amber-600"></i><span>🎡 مسابقة البكرة</span>';
+      b.onclick = function () { window.switchControlTab('wheel'); };
+      tab.insertAdjacentElement('afterend', b);
+    }
+    var d = document.createElement('div');
+    d.id = 'cp-pane-wheel'; d.className = 'space-y-6 hidden';
+    d.innerHTML = '<div class="rp-adm-card"><h4><i class="fa-solid fa-dharmachakra theme-text-primary"></i><span>مسابقة البكرة — «لِم حشرتني أعمَى»</span></h4>' +
+      '<p class="rp-adm-note">الزر بيظهر لوحده على صفحة الرواية اللي تحت. الحروف بتتاخد من عنوان المسابقة (كل حرف مرة واحدة بترتيب ظهوره). القرار كله على السيرفر: نسبة الحرف، الحرف اللي بيطلع، العدّاد، والفايزين.</p>' +
+      '<label class="flex items-center gap-2 text-sm font-bold mb-2"><input type="checkbox" id="rpw-adm-on"> <span>المسابقة شغالة (الزر يظهر للقرّاء)</span></label>' +
+      '<div class="space-y-2.5">' +
+      '<input id="rpw-adm-title" type="text" class="rp-adm-in" placeholder="عنوان المسابقة (بيتاخد منه الحروف)">' +
+      '<input id="rpw-adm-profile" type="url" dir="ltr" class="rp-adm-in" placeholder="لينك البروفايل (متابعة)">' +
+      '<input id="rpw-adm-page" type="url" dir="ltr" class="rp-adm-in" placeholder="لينك البيدج (متابعة)">' +
+      '<input id="rpw-adm-post" type="url" dir="ltr" class="rp-adm-in" placeholder="لينك بوست المسابقة (لايك)">' +
+      '</div><div class="grid grid-cols-2 gap-2.5 mt-2.5">' +
+      '<label class="text-xs font-bold">نسبة ظهور الحرف %<input id="rpw-adm-chance" type="number" min="1" max="100" class="rp-adm-in" dir="ltr"></label>' +
+      '<label class="text-xs font-bold">العدّاد بالساعات<input id="rpw-adm-hours" type="number" min="1" max="168" class="rp-adm-in" dir="ltr"></label>' +
+      '</div><label class="flex items-center gap-2 text-xs font-bold mt-2.5"><input type="checkbox" id="rpw-adm-iplock"> <span>لفة واحدة لكل جهاز أو IP في المدة (حتى لو دخل بحساب تاني)</span></label>' +
+      '<div class="flex gap-2 flex-wrap mt-3"><button type="button" class="rp-adm-btn" onclick="rpwAdmSave()">💾 حفظ</button></div>' +
+      '<div id="rpw-adm-status" class="rp-adm-note" style="font-weight:800;margin-top:8px"></div></div>' +
+      '<div class="rp-adm-card"><h4><i class="fa-solid fa-trophy theme-text-primary"></i><span>الفايزين واللاعبين</span></h4><div id="rpw-adm-winners" class="space-y-2"></div>' +
+      '<div class="flex gap-2 flex-wrap mt-3"><button type="button" class="rp-adm-btn sec" onclick="rpwAdmReset(\'spins\')">تصفير عدادات اللف</button>' +
+      '<button type="button" class="rp-adm-btn sec" onclick="rpwAdmReset(\'letters\')">مسح الحروف</button>' +
+      '<button type="button" class="rp-adm-btn sec" onclick="rpwAdmReset(\'winners\')">مسح الفايزين</button>' +
+      '<button type="button" class="rp-adm-btn sec" onclick="rpwAdmReset(\'all\')">تصفير كل حاجة</button></div></div>';
+    pane.insertAdjacentElement('afterend', d);
+  }
+  function admFill(c, extra) {
+    if (!c) return;
+    var on = $('rpw-adm-on'), ti = $('rpw-adm-title'), pr = $('rpw-adm-profile'), pg = $('rpw-adm-page'), po = $('rpw-adm-post'), ch = $('rpw-adm-chance'), hr = $('rpw-adm-hours'), il = $('rpw-adm-iplock');
+    if (on) on.checked = !!c.on; if (ti) ti.value = c.title || '';
+    if (pr) pr.value = c.profileUrl || ''; if (pg) pg.value = c.pageUrl || ''; if (po) po.value = c.postUrl || '';
+    if (ch) ch.value = c.chance || 25; if (hr) hr.value = c.hours || 12; if (il) il.checked = c.ipLock !== false;
+    var s = $('rpw-adm-status');
+    if (s && extra) s.innerHTML = 'الحروف: <b>' + (c.letters || []).join(' ') + '</b> (' + (c.letters || []).length + ' حرف)<br>' +
+      'الفايزين: ' + (extra.winners || []).length + ' من ' + (c.maxWinners || 2) + ' — لفات آخر ٢٤ ساعة: ' + (extra.spins24 || 0) + ' — إجمالي اللفات: ' + (extra.spins || 0) + '<br>' +
+      (c.ready ? '✅ الروابط التلاتة متظبطة' : '⚠️ ناقص لينك من التلاتة — اللف متوقف لحد ما تحطهم');
+    var w = $('rpw-adm-winners');
+    if (w) w.innerHTML = (extra.winners || []).length ? extra.winners.map(function (x) { return '<div class="rp-adm-item"><b class="text-sm">' + (x.rank === 1 ? '🥇' : '🥈') + ' ' + esc(x.name) + '</b></div>'; }).join('') : '<p class="rp-adm-note">لسه محدش كسب.</p>';
+  }
+  window.rpwAdmLoad = function () {
+    return req('/api/admin/wheel').then(function (d) { admFill(d.conf, d); }).catch(function (e) { var s = $('rpw-adm-status'); if (s) s.textContent = '❌ ' + (e.message || 'مش قادر أجيب بيانات المسابقة'); });
+  };
+  window.rpwAdmSave = function () {
+    var v = function (i) { var e = $(i); return e ? e.value.trim() : ''; };
+    var on = $('rpw-adm-on'), il = $('rpw-adm-iplock');
+    req('/api/admin/wheel', { method: 'POST', body: { on: !!(on && on.checked), title: v('rpw-adm-title'), profileUrl: v('rpw-adm-profile'), pageUrl: v('rpw-adm-page'), postUrl: v('rpw-adm-post'), chance: +v('rpw-adm-chance') || 25, hours: +v('rpw-adm-hours') || 12, ipLock: !!(il && il.checked) } })
+      .then(function (d) { admFill(d.conf, { winners: [], spins24: 0, spins: 0 }); flash('اتحفظ ✅'); window.rpwAdmLoad(); })
+      .catch(function (e) { flash(e.message || 'مش قادر أحفظ'); });
+  };
+  window.rpwAdmReset = function (what) {
+    if (!confirm('متأكد؟ الحاجة دي مش هترجع تاني.')) return;
+    req('/api/admin/wheel/reset', { method: 'POST', body: { what: what } }).then(function () { flash('اتصفّر ✅'); window.rpwAdmLoad(); }).catch(function (e) { flash(e.message || 'مش قادر'); });
+  };
+  var prevSwitch = window.switchControlTab;
+  if (typeof prevSwitch === 'function') {
+    window.switchControlTab = function (name) {
+      var r = prevSwitch.apply(this, arguments);
+      try {
+        admBuild();
+        var pane = $('cp-pane-wheel'), btn = $('cp-tab-wheel');
+        if (name === 'wheel' && pane && btn) {
+          ['identity', 'appearance', 'novels', 'chapters', 'backup', 'appn', 'stats'].forEach(function (t) { var p = $('cp-pane-' + t), b = $('cp-tab-' + t); if (p) p.classList.add('hidden'); if (b) b.className = TAB_OFF; });
+          pane.classList.remove('hidden'); btn.className = TAB_ON;
+          window.rpwAdmLoad();
+        } else if (pane) { pane.classList.add('hidden'); if (btn) btn.className = TAB_OFF; }
+      } catch (e) {}
+      return r;
+    };
+  }
+  function boot() { try { admBuild(); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  setTimeout(boot, 1500);
 })();
 </script>
 
