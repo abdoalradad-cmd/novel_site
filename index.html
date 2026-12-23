@@ -17359,7 +17359,7 @@ html.dark .rpw-gate{background:#111c2e;border-color:#1e293b}
       b.id = 'cp-tab-wheel'; b.type = 'button'; b.className = TAB_OFF;
       b.innerHTML = '<i class="fa-solid fa-dharmachakra text-amber-600"></i><span>🎡 مسابقة البكرة</span>';
       b.onclick = function () { window.switchControlTab('wheel'); };
-      tab.insertAdjacentElement('afterend', b);
+      try { var strip0 = tab.parentElement; if (strip0 && strip0.firstElementChild) strip0.insertBefore(b, strip0.firstElementChild); else tab.insertAdjacentElement('afterend', b); } catch (e) { tab.insertAdjacentElement('afterend', b); }
     }
     var d = document.createElement('div');
     d.id = 'cp-pane-wheel'; d.className = 'space-y-6 hidden';
