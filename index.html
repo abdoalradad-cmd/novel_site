@@ -17351,18 +17351,17 @@ html.dark .rpw-gate{background:#111c2e;border-color:#1e293b}
   var TAB_ON = 'cp-tab-btn px-4 py-2.5 rounded-t-xl font-black text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap bg-white dark:bg-slate-900 theme-text-primary shadow-sm border-t-2 border-emerald-600';
   var TAB_OFF = 'cp-tab-btn px-4 py-2.5 rounded-t-xl font-bold text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white';
   function admBuild() {
-    if ($('cp-pane-wheel')) return;
-    var pane = $('cp-pane-appn'); if (!pane) return;
-    var tab = $('cp-tab-appn');
-    if (tab && !$('cp-tab-wheel')) {
-      var b = document.createElement('button');
-      b.id = 'cp-tab-wheel'; b.type = 'button'; b.className = TAB_OFF;
-      b.innerHTML = '<i class="fa-solid fa-dharmachakra text-amber-600"></i><span>🎡 مسابقة البكرة</span>';
-      b.onclick = function () { window.switchControlTab('wheel'); };
-      try { var strip0 = tab.parentElement; if (strip0 && strip0.firstElementChild) strip0.insertBefore(b, strip0.firstElementChild); else tab.insertAdjacentElement('afterend', b); } catch (e) { tab.insertAdjacentElement('afterend', b); }
-    }
-    var d = document.createElement('div');
-    d.id = 'cp-pane-wheel'; d.className = 'space-y-6 hidden';
+    if ($('rpw-adm')) return;
+    var ov = document.createElement('div');
+    ov.id = 'rpw-adm';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9500;overflow:auto;background:rgba(2,6,23,.6);padding:12px;display:none';
+    ov.innerHTML = '<div style="max-width:760px;margin:0 auto">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(135deg,#065f46,#0b7a5c);color:#fff;border-radius:16px;padding:10px 14px;margin-bottom:10px">' +
+        '<b style="font-size:.95rem">🎡 إعدادات مسابقة البكرة</b>' +
+        '<button type="button" onclick="rpwAdmClose()" aria-label="إغلاق" style="background:rgba(255,255,255,.18);border:0;color:#fff;width:34px;height:34px;border-radius:10px;font-size:1rem;cursor:pointer">✕</button>' +
+      '</div><div id="cp-pane-wheel" class="space-y-6"></div></div>';
+    document.body.appendChild(ov);
+    var d = $('cp-pane-wheel');
     d.innerHTML = '<div class="rp-adm-card"><h4><i class="fa-solid fa-dharmachakra theme-text-primary"></i><span>مسابقة البكرة — «لِم حشرتني أعمَى»</span></h4>' +
       '<p class="rp-adm-note">الزر بيظهر لوحده على صفحة الرواية اللي تحت. الحروف بتتاخد من عنوان المسابقة (كل حرف مرة واحدة بترتيب ظهوره). القرار كله على السيرفر: نسبة الحرف، الحرف اللي بيطلع، العدّاد، والفايزين.</p>' +
       '<label class="flex items-center gap-2 text-sm font-bold mb-2"><input type="checkbox" id="rpw-adm-on"> <span>المسابقة شغالة (الزر يظهر للقرّاء)</span></label>' +
@@ -17411,25 +17410,52 @@ html.dark .rpw-gate{background:#111c2e;border-color:#1e293b}
     if (!confirm('متأكد؟ الحاجة دي مش هترجع تاني.')) return;
     req('/api/admin/wheel/reset', { method: 'POST', body: { what: what } }).then(function () { flash('اتصفّر ✅'); window.rpwAdmLoad(); }).catch(function (e) { flash(e.message || 'مش قادر'); });
   };
-  var prevSwitch = window.switchControlTab;
-  if (typeof prevSwitch === 'function') {
-    window.switchControlTab = function (name) {
-      var r = prevSwitch.apply(this, arguments);
-      try {
-        admBuild();
-        var pane = $('cp-pane-wheel'), btn = $('cp-tab-wheel');
-        if (name === 'wheel' && pane && btn) {
-          ['identity', 'appearance', 'novels', 'chapters', 'backup', 'appn', 'stats'].forEach(function (t) { var p = $('cp-pane-' + t), b = $('cp-tab-' + t); if (p) p.classList.add('hidden'); if (b) b.className = TAB_OFF; });
-          pane.classList.remove('hidden'); btn.className = TAB_ON;
-          window.rpwAdmLoad();
-        } else if (pane) { pane.classList.add('hidden'); if (btn) btn.className = TAB_OFF; }
-      } catch (e) {}
-      return r;
-    };
+  window.rpwAdmOpen = function () {
+    admBuild();
+    var ov = $('rpw-adm'); if (ov) { ov.style.display = 'block'; document.documentElement.style.overflow = 'hidden'; }
+    try { window.rpwAdmLoad(); } catch (e) {}
+  };
+  window.rpwAdmClose = function () {
+    var ov = $('rpw-adm'); if (ov) ov.style.display = 'none';
+    document.documentElement.style.overflow = '';
+  };
+})();
+</script>
+<script id="rp-wheel-account-card">
+/* كارت «مسابقة البكرة» جوه حسابي — للأدمن بس، وبيفتح إعدادات المسابقة */
+(function () {
+  function isAdm() {
+    try {
+      var u = JSON.parse(localStorage.getItem('rp_user') || '{}') || {};
+      if (u.role === 'admin') return true;
+    } catch (e) {}
+    try { return !!(window.isAdmin && window.isAdmin()); } catch (e) {}
+    return false;
   }
-  function boot() { try { admBuild(); } catch (e) {} }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-  setTimeout(boot, 1500);
+  function inject() {
+    var body = document.getElementById('rp-ac-body');
+    if (!body) return;
+    var list = body.querySelector('.rp-mlist');
+    var existing = list ? list.querySelector('[data-rpw-card]') : null;
+    if (!isAdm()) { if (existing) existing.remove(); var stray0 = document.querySelector('[data-rpw-card]'); if (stray0) stray0.remove(); return; }
+    if (!list) { return; }
+    if (existing) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'rp-mi in'; b.setAttribute('data-rpw-card', '1');
+    b.style.cssText = '--c:#b45309';
+    b.innerHTML = '<span class="ic"><i class="fa-solid fa-dharmachakra"></i></span>' +
+      '<span class="tx"><b>مسابقة البكرة</b><small>إعدادات المسابقة: اللينكات والنسبة والعدّاد والفايزين</small></span>' +
+      '<i class="fa-solid fa-chevron-left ch"></i>';
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); try { window.rpwAdmOpen(); } catch (err) {} });
+    var anchor = list.querySelector('[data-rpq-card]') || list.querySelector('button[data-act="logout"]');
+    if (anchor) list.insertBefore(b, anchor); else list.appendChild(b);
+  }
+  function start() {
+    inject();
+    try { new MutationObserver(inject).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    setInterval(inject, 1500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
 
