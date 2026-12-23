@@ -17123,6 +17123,20 @@ html.dark .rpw-gate{background:#111c2e;border-color:#1e293b}
 .rpw-cta .go{font-size:.8rem;font-weight:900;color:#fde68a;white-space:nowrap;background:rgba(253,230,138,.18);border:1px solid rgba(253,230,138,.5);padding:6px 10px;border-radius:999px;flex:0 0 auto}
 @keyframes rpwPulse{0%,100%{transform:translateY(0);box-shadow:0 10px 26px -14px rgba(6,95,70,.9)}50%{transform:translateY(-3px);box-shadow:0 18px 34px -14px rgba(245,158,11,.65)}}
 @keyframes rpwShine{0%{left:-60%}55%,100%{left:130%}}
+.rpw-prow{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:14px;border:1px solid #e6ece6;background:#f8faf8;margin-bottom:7px}
+html.dark .rpw-prow{background:#111c2e;border-color:#1e293b}
+.rpw-prow.win{border-color:#f59e0b;background:rgba(245,158,11,.08)}
+.rpw-rank{min-width:22px;text-align:center;font-size:.75rem;font-weight:900;color:#64748b;padding-top:6px}
+.rpw-pav{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#e2e8f0}
+.rpw-pav0{display:flex;align-items:center;justify-content:center;font-weight:900;color:#065f46;background:#d1fae5;font-size:.9rem}
+.rpw-pinfo{flex:1;min-width:0}
+.rpw-pinfo b{display:block;font-size:.85rem;font-weight:900;line-height:1.3}
+.rpw-pinfo small{display:block;font-size:.68rem;color:#64748b;margin:1px 0 4px}
+.rpw-mboxes{display:flex;flex-wrap:wrap;gap:3px;direction:rtl}
+.rpw-mbox{width:15px;height:18px;border-radius:4px;border:1px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:900;color:#94a3b8;background:transparent;line-height:1}
+.rpw-mbox.on{border-color:#065f46;background:#d1fae5;color:#065f46}
+html.dark .rpw-mbox{border-color:#334155;color:#475569}
+html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
 </style>
 <script id="rp-wheel-module">
 /* مسابقة البكرة: زر على صفحة الرواية + صفحة المسابقة. كل النتيجة والقرار على السيرفر، والصفحة مش بتفتح إلا لما حد يدوس الزر. */
@@ -17176,6 +17190,7 @@ html.dark .rpw-gate{background:#111c2e;border-color:#1e293b}
       '<div class="rpw-card"><h3 class="rpw-h"><i class="fa-solid fa-shapes"></i> حروف العنوان اللي جمعتها</h3><div class="rpw-letters" id="rpw-letters"></div><div class="rpw-note" id="rpw-prog"></div></div>' +
       '<div class="rpw-card" id="rpw-gatecard"><h3 class="rpw-h"><i class="fa-solid fa-list-check"></i> شروط لازم تكملها قبل اللف</h3><div id="rpw-gate"></div></div>' +
       '<div class="rpw-card"><h3 class="rpw-h"><i class="fa-solid fa-trophy"></i> الفايزين</h3><div id="rpw-winners"></div><div class="rpw-note">مسموح ٢ بس يكسبوا في المسابقة كلها، وأول ما يكسبوا المسابقة بتقف.</div></div>' +
+      '<div class="rpw-card"><h3 class="rpw-h"><i class="fa-solid fa-users"></i> المشاركين في المسابقة</h3><div id="rpw-players"></div><div class="rpw-note" id="rpw-ptotal"></div></div>' +
       '<div class="rpw-card rpw-login" id="rpw-login" style="display:none"><b>لازم تسجل دخول بحسابك علشان تلف البكرة</b><br><button type="button" onclick="rpwLogin()">تسجيل الدخول</button></div>' +
       '</div>';
     document.body.appendChild(d);
@@ -17213,6 +17228,31 @@ html.dark .rpw-gate{background:#111c2e;border-color:#1e293b}
       return '<div class="rpw-wrow ' + (w.rank === 1 ? 'first' : 'second') + '"><span class="rpw-medal">' + (w.rank === 1 ? '١' : '٢') + '</span><div><b>' + esc(w.name) + '</b><small>' + (w.rank === 1 ? 'الفايز الأول' : 'الفايز التاني') + '</small></div></div>';
     }).join('');
   }
+  function paintPlayers() {
+    var box = $('rpw-players'), tot = $('rpw-ptotal');
+    if (!box || !st) return;
+    var ps = st.players || [], n = (st.letters || []).length;
+    if (!ps.length) {
+      box.innerHTML = '<p class="rpw-note" style="text-align:right">لسه محدش لف البكرة — كن أول واحد.</p>';
+      if (tot) tot.textContent = '';
+      return;
+    }
+    box.innerHTML = ps.map(function (p, i) {
+      var boxes = '';
+      for (var j = 0; j < n; j++) {
+        var g = p.got && p.got[j];
+        var ch = (st.letters[j] || {}).ch || '';
+        boxes += '<span class="rpw-mbox' + (g ? ' on' : '') + '">' + (g ? esc(ch) : '') + '</span>';
+      }
+      var av = p.avatar ? '<img class="rpw-pav" src="' + esc(p.avatar) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
+        : '<span class="rpw-pav rpw-pav0">' + esc(String(p.name || '?').slice(0, 1)) + '</span>';
+      return '<div class="rpw-prow' + (p.rank ? ' win' : '') + '"><span class="rpw-rank">' + (p.rank ? '🏆' : (i + 1)) + '</span>' + av +
+        '<div class="rpw-pinfo"><b>' + esc(p.name) + '</b><small>' + (p.n || 0) + ' من ' + n + '</small><div class="rpw-mboxes">' + boxes + '</div></div></div>';
+    }).join('');
+    if (tot) tot.textContent = (st.playersTotal > ps.length)
+      ? ('بيظهر أعلى ' + ps.length + ' من ' + st.playersTotal + ' لاعب — الترتيب بالأكثر حروفًا.')
+      : ('إجمالي المشاركين: ' + (st.playersTotal || ps.length));
+  }
   function paintGate() {
     var box = $('rpw-gate'); if (!box || !st) return;
     var rows = [
@@ -17246,7 +17286,7 @@ html.dark .rpw-gate{background:#111c2e;border-color:#1e293b}
     if (!st) return;
     var h = document.querySelector('#rpw-page .rpw-top h2');
     if (h) h.textContent = '🎡 مسابقة ' + (st.title || 'الرواية');
-    paintWheel(); paintLetters(); paintWinners(); paintGate(); paintSpin();
+    paintWheel(); paintLetters(); paintWinners(); paintPlayers(); paintGate(); paintSpin();
   }
   function startTick() {
     if (tick) clearInterval(tick);
