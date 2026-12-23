@@ -12985,10 +12985,12 @@ document.addEventListener('click', function (e) {
   function key() { return G('currentNovelId') + '__' + G('currentChapterIndex'); }
   /* ----- تعليقات الفصل من السيرفر (/api/pc) — هي نفسها تعليقات الفقرات ----- */
   var API_CM = { k: '', items: [] };
-  function apiKey() { return nid() + '|' + chIx(); }
+  function cmNid() { try { var v = G('currentNovelId'); return v == null ? '' : String(v); } catch (e) { return ''; } }
+  function cmCh() { try { var v = G('currentChapterIndex'); return (v == null || isNaN(+v)) ? -1 : +v; } catch (e) { return -1; } }
+  function apiKey() { return cmNid() + '|' + cmCh(); }
   function apiLoad() {
-    var k = apiKey(); if (!nid() || chIx() < 0) return Promise.resolve([]);
-    return R.api('/api/pc?nid=' + encodeURIComponent(nid()) + '&ch=' + chIx())
+    var k = apiKey(); if (!cmNid() || cmCh() < 0) return Promise.resolve([]);
+    return R.api('/api/pc?nid=' + encodeURIComponent(cmNid()) + '&ch=' + cmCh())
       .then(function (d) {
         var items = ((d && d.items) || []).filter(function (x) { return x.kind !== 'e'; });
         if (apiKey() === k) API_CM = { k: k, items: items };
@@ -13157,7 +13159,7 @@ document.addEventListener('click', function (e) {
     wpSending = true;
     var btn = document.getElementById('rp-wp-send'); if (btn) btn.disabled = true;
     /* بننشر على السيرفر مباشرة: هو اللي بيحفظ التعليق وبيبعت الإشعار للكاتب */
-    R.api('/api/pc', { method: 'POST', body: { nid: nid(), ch: chIx(), para: 0, text: text } })
+    R.api('/api/pc', { method: 'POST', body: { nid: cmNid(), ch: cmCh(), para: 0, text: text } })
       .then(function () {
         ta.value = ''; grow(ta); toast('تعليقك اتنشر ✅');
         return apiLoad();
