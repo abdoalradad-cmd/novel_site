@@ -167,22 +167,21 @@ async function shellResponse(e, req) {
     let base0 = null;
     try { base0 = await cache.match(req, opts); } catch (err) {}
     if (!base0 && home) { try { base0 = await cache.match(home, { ignoreSearch: true }); } catch (err) {} }
-    let cond = {};
+    /* بنسأل السيرفر سؤال صغير (HEAD) ونقارن الـETag بالنسخة المحفوظة:
+       لو زيها مفيش جديد ونقدّم المحفوظة فورًا من غير ما ننزّل الصفحة، ولو اتغيرت ننزّل النسخة الجديدة على طول
+       (التحديث بيوصل من أول فتحة بعد النشر). الـHEAD بيتم قبل التحميل الكبير فمش بيستهلك نت. */
+    let sameVer = false;
     try {
-      if (base0) {
-        const et = base0.headers.get('etag'), lm = base0.headers.get('last-modified');
-        if (et) cond['If-None-Match'] = et;
-        if (lm) cond['If-Modified-Since'] = lm;
-      }
-    } catch (err) {}
+      const head = await withTimeout(fetch(req.url, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' }), DOC_TIMEOUT);
+      const etNew = head && head.ok ? (head.headers.get('etag') || '') : '';
+      const etOld = base0 ? (base0.headers.get('etag') || '') : '';
+      if (etNew && etOld && etNew === etOld) sameVer = true;
+    } catch (err) { sameVer = false; }
+    if (sameVer && base0) return noStore(base0, 'text/html; charset=utf-8');
     let net = null;
     try {
-      net = await withTimeout(fetch(req.url, { cache: 'no-store', credentials: 'same-origin', headers: cond }), DOC_TIMEOUT);
+      net = await withTimeout(fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }), DOC_TIMEOUT);
     } catch (err) { net = null; }
-    if (net && net.status === 304 && base0) return noStore(base0, 'text/html; charset=utf-8');
-    if (net && net.status === 304 && !base0) {
-      try { net = await withTimeout(fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }), DOC_TIMEOUT); } catch (err) { net = null; }
-    }
     if (net && net.ok && isHtml(net)) {
       try { cache.put(req, net.clone()).catch(() => {}); if (home) cache.put(home, net.clone()).catch(() => {}); } catch (err) {}
       if (req.mode === 'navigate') { try { e.waitUntil(rememberCfg(net.clone())); } catch (err) {} }
