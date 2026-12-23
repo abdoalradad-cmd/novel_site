@@ -16085,8 +16085,31 @@ window.addEventListener('load', () => {
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       var rpHidAt = 0;
       /* بنرد على السيرفس وركر لو سأل: الصفحة دي شغالة فعلاً (مش مستند بايظ) */
+      var rpSwappedBuild = '';
+      try {
+        ['pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll'].forEach(function (t) {
+          window.addEventListener(t, function () { window.__rpTouched = true; }, { passive: true, once: true });
+        });
+      } catch (e) {}
       navigator.serviceWorker.addEventListener('message', function (ev) {
-        if (ev && ev.data && ev.data.type === 'rp-ping' && ev.ports && ev.ports[0]) { try { ev.ports[0].postMessage({ type: 'rp-pong' }); } catch (e) {} }
+        if (ev && ev.data && ev.data.type === 'rp-ping' && ev.ports && ev.ports[0]) { try { ev.ports[0].postMessage({ type: 'rp-pong' }); } catch (e) {} return; }
+        /* نسخة جديدة نزلت في الخلفية: لو الصفحة لسه فريشة بنعيد التحميل على طول،
+           والمستند الجديد بيتقدّم من الكاش فمفيش شاشة فاضية ولا انتظار شبكة.
+           لو القارئ بقاله فترة بيقرأ، بنسيبها للفتحة الجاية. */
+        if (ev && ev.data && ev.data.type === 'rp-shell-updated') {
+          try {
+            var key = String(ev.data.key || ev.data.len || '');
+            if (!key || rpSwappedBuild === key) return;
+            if (sessionStorage.getItem('rp_swapped_' + key)) return;
+            var born = (window.performance && performance.timeOrigin) ? performance.timeOrigin : 0;
+            if (!born || (Date.now() - born) > 120000) return;
+            /* لو القارئ بدأ يتفاعل (لمس/سكرول/كتابة) منعطّلش اللي بيعمله */
+            if (window.__rpTouched) return;
+            rpSwappedBuild = key;
+            sessionStorage.setItem('rp_swapped_' + key, '1');
+            location.reload();
+          } catch (e) {}
+        }
       });
       navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
         try { reg.update(); } catch (e) {}
