@@ -17446,8 +17446,10 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       '<button type="button" class="rp-adm-btn sec" onclick="rpwAdmReset(\'all\')">تصفير كل حاجة</button></div></div>';
     pane.insertAdjacentElement('afterend', d);
   }
+  var rpwLastConf = null;
   function admFill(c, extra) {
     if (!c) return;
+    rpwLastConf = c;
     var on = $('rpw-adm-on'), ti = $('rpw-adm-title'), pr = $('rpw-adm-profile'), pg = $('rpw-adm-page'), po = $('rpw-adm-post'), ch = $('rpw-adm-chance'), hr = $('rpw-adm-hours'), il = $('rpw-adm-iplock');
     if (on) on.checked = !!c.on; if (ti) ti.value = c.title || '';
     if (pr) pr.value = c.profileUrl || ''; if (pg) pg.value = c.pageUrl || ''; if (po) po.value = c.postUrl || '';
@@ -17464,8 +17466,13 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   };
   window.rpwAdmSave = function () {
     var v = function (i) { var e = $(i); return e ? e.value.trim() : ''; };
+    /* مهم: ممنوع نحفظ قبل ما الإعدادات تتحمّل — وإلا الحفظ بيكتب قيم افتراضية ويمسح إعدادات المسابقة */
+    if (!rpwLastConf) { flash('استنى التحميل يخلص لحظة'); return; }
     var on = $('rpw-adm-on'), il = $('rpw-adm-iplock');
-    req('/api/admin/wheel', { method: 'POST', body: { on: !!(on && on.checked), title: v('rpw-adm-title'), profileUrl: v('rpw-adm-profile'), pageUrl: v('rpw-adm-page'), postUrl: v('rpw-adm-post'), chance: +v('rpw-adm-chance') || 25, hours: +v('rpw-adm-hours') || 12, ipLock: !!(il && il.checked) } })
+    var ch = +v('rpw-adm-chance'); if (!ch) ch = +rpwLastConf.chance || 25;
+    var hr = +v('rpw-adm-hours'); if (!hr) hr = +rpwLastConf.hours || 12;
+    var tt = v('rpw-adm-title') || rpwLastConf.title || '';
+    req('/api/admin/wheel', { method: 'POST', body: { on: !!(on && on.checked), title: tt, profileUrl: v('rpw-adm-profile'), pageUrl: v('rpw-adm-page'), postUrl: v('rpw-adm-post'), chance: ch, hours: hr, ipLock: !!(il && il.checked) } })
       .then(function (d) { admFill(d.conf, { winners: [], spins24: 0, spins: 0 }); flash('اتحفظ ✅'); window.rpwAdmLoad(); })
       .catch(function (e) { flash(e.message || 'مش قادر أحفظ'); });
   };
