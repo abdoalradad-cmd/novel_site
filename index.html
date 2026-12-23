@@ -17115,7 +17115,7 @@ html.dark .rpw-gate{background:#111c2e;border-color:#1e293b}
 .rpw-cta .tx{flex:1;min-width:0}
 .rpw-cta .tx b{display:block;font-size:1rem;font-weight:900}
 .rpw-cta .tx small{display:block;font-size:.72rem;opacity:.85;margin-top:3px}
-.rpw-cta .go{font-size:.78rem;font-weight:900;color:#fde68a;white-space:nowrap}
+.rpw-cta .go{font-size:.8rem;font-weight:900;color:#fde68a;white-space:nowrap;background:rgba(253,230,138,.18);border:1px solid rgba(253,230,138,.5);padding:6px 10px;border-radius:999px;flex:0 0 auto}
 @keyframes rpwPulse{0%,100%{transform:translateY(0);box-shadow:0 10px 26px -14px rgba(6,95,70,.9)}50%{transform:translateY(-3px);box-shadow:0 18px 34px -14px rgba(245,158,11,.65)}}
 @keyframes rpwShine{0%{left:-60%}55%,100%{left:130%}}
 </style>
@@ -17197,7 +17197,7 @@ html.dark .rpw-gate{background:#111c2e;border-color:#1e293b}
   }
   function paintLetters() {
     var box = $('rpw-letters'); if (!box || !st) return;
-    box.innerHTML = st.letters.map(function (x) { return '<div class="rpw-box' + (x.got ? ' on' : '') + '">' + (x.got ? esc(x.ch) : '؟') + '</div>'; }).join('');
+    box.innerHTML = st.letters.map(function (x) { return '<div class="rpw-box' + (x.got ? ' on' : '') + '">' + (x.got ? esc(x.ch) : '·') + '</div>'; }).join('');
     var got = st.letters.filter(function (x) { return x.got; }).length;
     var p = $('rpw-prog'); if (p) p.textContent = got + ' من ' + st.letters.length + ' حروف — كل ما تلف وتطلعلك حرف بيتحفظ هنا على طول.';
   }
@@ -17322,7 +17322,7 @@ html.dark .rpw-gate{background:#111c2e;border-color:#1e293b}
 
   /* زر المسابقة على صفحة الرواية — بيظهر بس للرواية اللي المسابقة عليها */
   function ctaHtml() {
-    return '<button type="button" class="rpw-cta" onclick="rpwOpen()"><span class="ic">🎡</span><span class="tx"><b>مسابقة الرواية</b><small>لف البكرة واجمع حروف العنوان — جايزة للفايزين</small></span><span class="go">يلا →</span></button>';
+    return '<button type="button" class="rpw-cta" onclick="rpwOpen()"><span class="ic">🎡</span><span class="tx"><b>مسابقة الرواية</b><small>اجمع حروف اسم الرواية من البكرة — واللي يكمّلها يكسب</small></span><span class="go">يلا →</span></button>';
   }
   function maybeButton(novelId) {
     try {
