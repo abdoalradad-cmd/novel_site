@@ -10411,7 +10411,7 @@ document.addEventListener('click', function (e) {
   function refresh() {
     if (!base() || !token()) return;
     S.loading = true;
-    api('/api/me').then(function (d) { lsSet(USER_KEY, JSON.stringify(d.user)); applyVault(); syncVault(); loadFeed(); syncTopics(); return api('/api/my/novels'); })
+    api('/api/me').then(function (d) { lsSet(USER_KEY, JSON.stringify(d.user)); if (d.mustChange) forceChange(''); applyVault(); syncVault(); loadFeed(); syncTopics(); return api('/api/my/novels'); })
       .then(function (d) { S.mine = d.novels || []; })
       .then(function () { if (isAdmin()) return Promise.all([api('/api/admin/pending'), api('/api/admin/live'), api('/api/admin/payments').catch(function () { return { payments: [] }; })]).then(function (a) { S.pending = a[0].novels || []; S.live = a[1].novels || []; S.payPending = a[2].payments || []; }); })
       .catch(function (e) { if (e.status !== 401) S.err = e.message; })
