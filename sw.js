@@ -178,7 +178,8 @@ async function refreshShell(e, req, cache, home) {
     if (req.mode === 'navigate') { try { await rememberCfg(fresh.clone()); } catch (err) {} }
     try {
       const cls = await self.clients.matchAll({ type: 'window' });
-      for (const c of cls) { try { c.postMessage({ type: 'rp-shell-updated', len: buf.byteLength }); } catch (err) {} }
+      const key = etag || ('len:' + buf.byteLength);
+      for (const c of cls) { try { c.postMessage({ type: 'rp-shell-updated', key: key, len: buf.byteLength }); } catch (err) {} }
     } catch (err) {}
   } catch (err) {}
 }
