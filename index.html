@@ -17143,7 +17143,7 @@ html.dark .rpw-gate{background:#111c2e;border-color:#1e293b}
     return fetch(base() + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: 'no-store' })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || 'حصل خطأ، جرّب تاني'); e.status = r.status; e.data = j; throw e; } return j; }); });
   }
-  function segs() { return (st && st.letters && st.letters.length) ? st.letters.map(function (x) { return x.ch; }) : []; }
+  function segs() { return (st && st.wheel && st.wheel.length) ? st.wheel.slice() : []; }
   function wheelSegs() { var a = segs().slice(); a.push('حظ أوفر'); return a; }
   function fmtLeft(ms) {
     if (!(ms > 0)) return '';
@@ -17203,7 +17203,7 @@ html.dark .rpw-gate{background:#111c2e;border-color:#1e293b}
     var box = $('rpw-letters'); if (!box || !st) return;
     box.innerHTML = st.letters.map(function (x) { return '<div class="rpw-box' + (x.got ? ' on' : '') + '">' + (x.got ? esc(x.ch) : '·') + '</div>'; }).join('');
     var got = st.letters.filter(function (x) { return x.got; }).length;
-    var p = $('rpw-prog'); if (p) p.textContent = got + ' من ' + st.letters.length + ' حروف — كل ما تلف وتطلعلك حرف بيتحفظ هنا على طول.';
+    var p = $('rpw-prog'); if (p) p.textContent = got + ' من ' + st.letters.length + ' مربع — كل حرف بياخد مربعه بترتيب العنوان، وكل ما تلف وتطلعلك حرف بيتحفظ هنا على طول.';
   }
   function paintWinners() {
     var box = $('rpw-winners'); if (!box || !st) return;
