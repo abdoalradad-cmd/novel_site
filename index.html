@@ -17296,7 +17296,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     if (!st) return;
     if (!st.me) {
       if (lg) lg.style.display = ''; if (gc) gc.style.display = 'none';
-      b.disabled = true; b.textContent = 'لف البكرة'; if (tm) tm.textContent = '';
+      b.disabled = false; b.textContent = 'لف البكرة'; if (tm) tm.textContent = '';
       return;
     }
     if (lg) lg.style.display = 'none';
@@ -17328,8 +17328,12 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   }
   function load(silent) {
     if (!silent) msg('بنجهّز المسابقة…', '');
-    return req('/api/wheel/state').then(function (d) { st = d; render(); startTick(); if (st.me && st.me.blocked && !silent) msg(blockText(st.me), st.me.blocked === 'wait' ? '' : 'bad'); if (silent) msg('', ''); })
-      .catch(function (e) { msg(e.message || 'مش قادر أجيب المسابقة', 'bad'); });
+    return req('/api/wheel/state').then(function (d) {
+      st = d; render(); startTick();
+      if (!st.me) msg('لازم تسجل دخول بحسابك علشان تلف البكرة', 'bad');
+      else if (st.me.blocked) msg(blockText(st.me), st.me.blocked === 'wait' ? '' : 'bad');
+      else msg('', '');
+    }).catch(function (e) { msg(e.message || 'مش قادر أجيب المسابقة، جرّب تحديث الصفحة', 'bad'); });
   }
   function msg(t, cls) { var m = $('rpw-msg'); if (m) { m.textContent = t || ''; m.className = 'rpw-msg ' + (cls || ''); } }
   function animate(letter, done) {
@@ -17345,7 +17349,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   }
   function spin() {
     if (busy || !st) return;
-    if (!st.me) { flash('سجّل دخول الأول'); return; }
+    if (!st.me) { goLogin(); return; }
     if (st.me.blocked) { msg(blockText(st.me), st.me.blocked === 'other' ? 'bad' : ''); return; }
     if (!st.me.ticket) { load(); return; }
     busy = true;
@@ -17386,7 +17390,34 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     if (tick) { clearInterval(tick); tick = null; }
     try { if (window.__appAfterOverlay) window.__appAfterOverlay(); } catch (e) {}
   };
-  window.rpwLogin = function () { try { window.rpwClose(); } catch (e) {} try { window.rpOpenAccount(); } catch (e) {} };
+  var wantBack = false, pollT = null;
+  function startPoll() {
+    if (pollT) clearInterval(pollT);
+    var n = 0;
+    pollT = setInterval(function () {
+      n++;
+      if (!wantBack || n > 300) { clearInterval(pollT); pollT = null; return; }
+      if (tok()) {
+        clearInterval(pollT); pollT = null; wantBack = false;
+        try { window.rpCloseAccount && window.rpCloseAccount(); } catch (e) {}
+        try { window.rpwOpen(); } catch (e) {}
+      }
+    }, 1000);
+  }
+  function goLogin() {
+    msg('لازم تسجل دخول بحسابك علشان تلف البكرة — بنوديك على صفحة الدخول دلوقتي', 'bad');
+    flash('لازم تسجل دخول بحسابك علشان تلف البكرة');
+    wantBack = true;
+    setTimeout(function () {
+      try { if (window.rpCloseAccount) window.rpCloseAccount(); } catch (e) {}
+      try { if (window.rpOpenAccount) window.rpOpenAccount(); } catch (e) {}
+      startPoll();
+    }, 900);
+  }
+  window.rpwLogin = function () { goLogin(); };
+  document.addEventListener('visibilitychange', function () {
+    try { var pg = document.getElementById('rpw-page'); if (!document.hidden && pg && pg.classList.contains('open')) load(true); } catch (e) {}
+  });
 
   /* زر المسابقة على صفحة الرواية — بيظهر بس للرواية اللي المسابقة عليها */
   function ctaHtml() {
