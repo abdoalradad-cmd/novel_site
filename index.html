@@ -12983,6 +12983,21 @@ document.addEventListener('click', function (e) {
   function toast(m) { try { window.showToast ? window.showToast(m) : R.flash(m); } catch (e) {} }
   function fnum(n) { n = +n || 0; return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'K' : String(n); }
   function key() { return G('currentNovelId') + '__' + G('currentChapterIndex'); }
+  /* ----- تعليقات الفصل من السيرفر (/api/pc) — هي نفسها تعليقات الفقرات ----- */
+  var API_CM = { k: '', items: [] };
+  function apiKey() { return nid() + '|' + chIx(); }
+  function apiLoad() {
+    var k = apiKey(); if (!nid() || chIx() < 0) return Promise.resolve([]);
+    return R.api('/api/pc?nid=' + encodeURIComponent(nid()) + '&ch=' + chIx())
+      .then(function (d) {
+        var items = ((d && d.items) || []).filter(function (x) { return x.kind !== 'e'; });
+        if (apiKey() === k) API_CM = { k: k, items: items };
+        return items;
+      }).catch(function () { return []; });
+  }
+  function apiComments() { return (API_CM.k === apiKey()) ? API_CM.items : []; }
+  function fdate(ts) { try { var d = new Date(+ts || 0); return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) + '، ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+
   function entries() {
     try {
       var nid = G('currentNovelId'), idx = G('currentChapterIndex');
@@ -13061,7 +13076,7 @@ document.addEventListener('click', function (e) {
     var arr = entries(), votes = arr.filter(isVote), cms = arr.filter(function (c) { return !isVote(c); });
     var avg = votes.length ? votes.reduce(function (a, c) { return a + (Number(c.rating) || 5); }, 0) / votes.length : 0;
     document.getElementById('rp-wp-sn').textContent = (loaded() && votes.length) ? (avg.toFixed(1) + ' (' + fnum(votes.length) + ')') : 'قيّم';
-    document.getElementById('rp-wp-cn').textContent = loaded() ? fnum(cms.length) : 'تعليق';
+    document.getElementById('rp-wp-cn').textContent = fnum(apiComments().length) || 'تعليق';
     var cp = document.getElementById('rp-wp-copy'); if (cp) cp.style.display = allowCopy() ? '' : 'none';
     var mine = logged() ? votes.filter(function (c) { return c.name === myName(); })[0] : null;
     document.getElementById('rp-wp-star').classList.toggle('rp-on', !!mine);
@@ -13110,25 +13125,46 @@ document.addEventListener('click', function (e) {
   function grow(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(220, Math.max(46, ta.scrollHeight + 2)) + 'px'; ta.style.overflow = ta.scrollHeight > 220 ? 'auto' : 'hidden'; }
   function renderList() {
     var box = document.getElementById('rp-wp-list'); if (!box) return;
-    var cms = entries().filter(function (c) { return !isVote(c); });
+    var cms = apiComments();
     document.getElementById('rp-wp-title').textContent = 'التعليقات (' + cms.length + ')';
-    box.innerHTML = cms.length ? cms.map(function (c) {
-      var nm = String(c.name || '?');
-      return '<div class="rp-wp-c"><div class="rp-wp-av">' + esc(nm.charAt(0)) + '</div><div class="rp-wp-cb"><div class="rp-wp-cn">' + esc(nm) + '</div><div class="rp-wp-ct">' + esc(c.text) + '</div><div class="rp-wp-cd">' + esc(c.date || '') + '</div></div></div>';
-    }).join('') : '<div class="rp-wp-empty">لسه مفيش تعليقات على الفصل ده.<br>كن أول من يعلّق!</div>';
+    if (!cms.length) { box.innerHTML = '<div class="rp-wp-empty">لسه مفيش تعليقات على الفصل ده.<br>كن أول من يعلّق!</div>'; return; }
+    var ps = []; try { ps = paras(); } catch (e) { ps = []; }
+    var groups = {};
+    cms.forEach(function (c) { var p = +c.para || 0; (groups[p] = groups[p] || []).push(c); });
+    box.innerHTML = Object.keys(groups).map(Number).sort(function (a, b) { return a - b; }).map(function (p) {
+      var snip = '';
+      try { var el = ps[p]; if (el) snip = String(el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 90); } catch (e) {}
+      var head = '<div class="rp-wp-ph">' + (p > 0 ? ('فقرة ' + p + (snip ? ': «' + esc(snip) + '»' : '')) : 'على الفصل كله') + '</div>';
+      return head + groups[p].map(function (c) {
+        var nm = String(c.name || '?');
+        return '<div class="rp-wp-c"><div class="rp-wp-av">' + esc(nm.charAt(0)) + '</div><div class="rp-wp-cb"><div class="rp-wp-cn">' + esc(nm) + '</div><div class="rp-wp-ct">' + esc(c.text) + '</div><div class="rp-wp-cd">' + esc(fdate(c.ts)) + '</div></div></div>';
+      }).join('');
+    }).join('');
   }
   function openSheet() {
-    var s = sheet(); renderTop(); renderList(); s.classList.add('open'); document.documentElement.style.overflow = 'hidden';
+    var s = sheet(); renderTop(); renderList(); apiLoad().then(function () { renderList(); refreshBar(); }); s.classList.add('open'); document.documentElement.style.overflow = 'hidden';
     if (window.__rpOv) window.__rpOv.push('wp', hideSheet);
     var ta = document.getElementById('rp-wp-ta'); if (ta) setTimeout(function () { try { ta.focus(); } catch (e) {} }, 250);
   }
   function hideSheet() { var s = document.getElementById('rp-wp-sheet'); if (s) s.classList.remove('open'); document.documentElement.style.overflow = ''; }
   function closeSheet() { hideSheet(); if (window.__rpOv) window.__rpOv.close('wp'); }
+  var wpSending = false;
   function send() {
     var ta = document.getElementById('rp-wp-ta'); if (!ta) return;
     var text = ta.value.trim(); if (!text) return;
     if (!logged()) return needLogin();
-    if (post(text, 5)) { ta.value = ''; grow(ta); document.getElementById('rp-wp-send').disabled = true; setTimeout(function () { renderList(); refreshBar(); var l = document.getElementById('rp-wp-list'); if (l) l.scrollTop = 0; }, 80); }
+    if (wpSending) return;
+    wpSending = true;
+    var btn = document.getElementById('rp-wp-send'); if (btn) btn.disabled = true;
+    /* بننشر على السيرفر مباشرة: هو اللي بيحفظ التعليق وبيبعت الإشعار للكاتب */
+    R.api('/api/pc', { method: 'POST', body: { nid: nid(), ch: chIx(), para: 0, text: text } })
+      .then(function () {
+        ta.value = ''; grow(ta); toast('تعليقك اتنشر ✅');
+        return apiLoad();
+      })
+      .then(function () { renderList(); refreshBar(); var l = document.getElementById('rp-wp-list'); if (l) l.scrollTop = 0; })
+      .catch(function (e) { toast((e && e.message) || 'مش عارف ينشر دلوقتي'); if (btn) btn.disabled = false; })
+      .then(function () { wpSending = false; });
   }
 
   document.addEventListener('click', function (e) {
@@ -13164,12 +13200,8 @@ document.addEventListener('click', function (e) {
       }).catch(function () { var ev = { preventDefault: function () {}, __gated: 1 }; window.handleAddChapterComment.apply(self, [ev]); });
       return;
     }
-    var res = oAdd.apply(this, arguments);
-    if (text && novel && R.base()) {
-      var rating = text.indexOf(VOTE) === 0;
-      try { R.api('/api/notify', { method: 'POST', body: { novel: String(novel.id), chapter: (function () { try { return currentChapterIndex; } catch (x) { return -1; } })(), kind: rating ? 'rating' : 'comment', title: plain(novel.title), stars: stars, snippet: rating ? '' : text, authorUid: novel.authorUid || (novel.isUser ? novel.uid : 0) } }).catch(function () {}); } catch (x) {}
-    }
-    return res;
+    /* الإشعار بقى السيرفر بيبعته جوه /api/pc — مفيش إشعار من غير تعليق متخزن */
+    return oAdd.apply(this, arguments);
   };
   var oRender = window.renderChapterComments;
   if (typeof oRender === 'function') window.renderChapterComments = function () { var r = oRender.apply(this, arguments); try { refreshBar(); } catch (x) {} return r; };
