@@ -17409,10 +17409,11 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     flash('لازم تسجل دخول بحسابك علشان تلف البكرة');
     wantBack = true;
     setTimeout(function () {
+      try { if (window.rpwClose) window.rpwClose(); } catch (e) {}
       try { if (window.rpCloseAccount) window.rpCloseAccount(); } catch (e) {}
       try { if (window.rpOpenAccount) window.rpOpenAccount(); } catch (e) {}
       startPoll();
-    }, 900);
+    }, 1200);
   }
   window.rpwLogin = function () { goLogin(); };
   document.addEventListener('visibilitychange', function () {
