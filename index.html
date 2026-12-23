@@ -17422,9 +17422,11 @@ html.dark .rpw-gate{background:#111c2e;border-color:#1e293b}
       return r;
     };
   }
-  function boot() { try { admBuild(); } catch (e) {} }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-  setTimeout(boot, 1500);
+  /* لوحة الأدمن بتتبني بس لو الحساب أدمن، ووقت الفراغ — مفيش أي شغل على فتح التطبيق */
+  function isAdminUser() { try { var u = JSON.parse(localStorage.getItem('rp_user') || 'null'); return !!(u && u.role === 'admin'); } catch (e) { return false; } }
+  function boot() { try { if (isAdminUser()) admBuild(); } catch (e) {} }
+  var idle = window.requestIdleCallback ? function (f) { try { window.requestIdleCallback(f, { timeout: 4000 }); } catch (e) { setTimeout(f, 2500); } } : function (f) { setTimeout(f, 2500); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { idle(boot); }); else idle(boot);
 })();
 </script>
 
