@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="scroll-smooth rp-rows" style="--brand-primary: #065f46; --brand-primary-dark: #022c22; --brand-primary-rgb: 6, 95, 70; --brand-accent: #f59e0b; --ui-font: 'Cairo', sans-serif; --card-radius: 1.5rem; " data-view="home"><head><script id="rp-appmode-early">(function(){try{var w=(/; wv\)/.test(navigator.userAgent))||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());if(!w)return;var h=document.documentElement;h.classList.add("is-native-app");h.style.setProperty("--sat","28px");}catch(e){}})();</script><script id="rp-skel">
+<html lang="ar" dir="rtl" class="scroll-smooth rp-rows" style="--brand-primary: #065f46; --brand-primary-dark: #022c22; --brand-primary-rgb: 6, 95, 70; --brand-accent: #f59e0b; --ui-font: 'Cairo', sans-serif; --card-radius: 1.5rem; " data-view="home"><head>
+<!-- rp-build: etag-proof-1 -->
+<script id="rp-appmode-early">(function(){try{var w=(/; wv\)/.test(navigator.userAgent))||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());if(!w)return;var h=document.documentElement;h.classList.add("is-native-app");h.style.setProperty("--sat","28px");}catch(e){}})();</script><script id="rp-skel">
 (function () {
   var T0 = Date.now();
   function tile(w, h) { return '<div class="rp-skel" style="width:' + w + 'px;height:' + h + 'px;border-radius:14px;flex:0 0 auto"></div>'; }
@@ -17422,11 +17424,9 @@ html.dark .rpw-gate{background:#111c2e;border-color:#1e293b}
       return r;
     };
   }
-  /* لوحة الأدمن بتتبني بس لو الحساب أدمن، ووقت الفراغ — مفيش أي شغل على فتح التطبيق */
-  function isAdminUser() { try { var u = JSON.parse(localStorage.getItem('rp_user') || 'null'); return !!(u && u.role === 'admin'); } catch (e) { return false; } }
-  function boot() { try { if (isAdminUser()) admBuild(); } catch (e) {} }
-  var idle = window.requestIdleCallback ? function (f) { try { window.requestIdleCallback(f, { timeout: 4000 }); } catch (e) { setTimeout(f, 2500); } } : function (f) { setTimeout(f, 2500); };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { idle(boot); }); else idle(boot);
+  function boot() { try { admBuild(); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  setTimeout(boot, 1500);
 })();
 </script>
 
