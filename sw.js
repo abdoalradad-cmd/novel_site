@@ -172,8 +172,8 @@ async function refreshShell(e, req, cache, home) {
     }
     if (same) return;
     const fresh = new Response(buf, { status: 200, statusText: 'OK', headers: res.headers });
-    await cache.put(req, fresh.clone());
     if (home) { try { await cache.put(home, fresh.clone()); } catch (err) {} }
+    await cache.put(req, fresh.clone());
     try { await cache.put(META_KEY, new Response(JSON.stringify({ etag: etag, len: buf.byteLength, ts: Date.now() }), { headers: { 'Content-Type': 'application/json' } })); } catch (err) {}
     if (req.mode === 'navigate') { try { await rememberCfg(fresh.clone()); } catch (err) {} }
     try {
@@ -199,8 +199,9 @@ async function shellResponse(e, req) {
        المحفوظ بيتقدّم على طول، والتحقق من نسخة جديدة بيجري في الخلفية
        وبيدخل مع الفتحة الجاية (مفيش شاشة فاضية ولا انتظار). */
     let cached = null;
-    try { cached = await cache.match(req, opts); } catch (err) {}
-    if (!cached && home) { try { cached = await cache.match(home, { ignoreSearch: true }); } catch (err) {} }
+    /* مدخل واحد ثابت للمستند: لو خزّناه لكل رابط ببارامتر مختلف، المقارنة بتلاقي نسخة قديمة */
+    if (home) { try { cached = await cache.match(home, { ignoreSearch: true }); } catch (err) {} }
+    if (!cached) { try { cached = await cache.match(req, opts); } catch (err) {} }
     if (cached && (await looksHtml(cached))) {
       try { e.waitUntil(refreshShell(e, req, cache, home)); } catch (err) {}
       return noStore(cached, 'text/html; charset=utf-8');
@@ -215,8 +216,8 @@ async function shellResponse(e, req) {
       try {
         const buf = await net.clone().arrayBuffer();
         const fresh = new Response(buf, { status: 200, statusText: 'OK', headers: net.headers });
-        cache.put(req, fresh.clone()).catch(() => {});
         if (home) cache.put(home, fresh.clone()).catch(() => {});
+        cache.put(req, fresh.clone()).catch(() => {});
         cache.put(META_KEY, new Response(JSON.stringify({ etag: net.headers.get('etag') || '', len: buf.byteLength, ts: Date.now() }), { headers: { 'Content-Type': 'application/json' } })).catch(() => {});
         if (req.mode === 'navigate') { try { e.waitUntil(rememberCfg(fresh.clone())); } catch (err) {} }
         return noStore(fresh, 'text/html; charset=utf-8');
