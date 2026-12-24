@@ -13119,6 +13119,16 @@ document.addEventListener('click', function (e) {
     '#rp-wp-list .rp-repbox[hidden]{display:none}' +
     '#rp-wp-list .rp-repbox input{flex:1 1 auto;min-width:0;width:100%;height:38px;box-sizing:border-box;border:1px solid rgba(127,127,127,.3);background:transparent;border-radius:999px;padding:0 14px;font:700 .8rem Cairo,sans-serif;color:inherit;line-height:36px}' +
     '#rp-wp-list .rp-repbox button{flex:0 0 auto;height:38px;border:0;border-radius:999px;padding:0 16px;font:800 .78rem Cairo,sans-serif;background:#14532d;color:#fff;cursor:pointer}' +
+    '#rp-del-ov{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:2147483600;padding:24px}' +
+    '#rp-del-ov.open{display:flex}' +
+    '#rp-del-ov .rp-del-card{background:#fff;color:#0f172a;border-radius:22px;padding:20px 18px;max-width:320px;width:100%;text-align:center;box-shadow:0 20px 50px -20px rgba(15,23,42,.5)}' +
+    'html.dark #rp-del-ov .rp-del-card{background:#0f172a;color:#e2e8f0}' +
+    '#rp-del-ov .rp-del-card b{display:block;font-size:1rem;font-weight:900;margin-bottom:6px}' +
+    '#rp-del-ov .rp-del-card p{font-size:.82rem;opacity:.75;margin:0 0 14px}' +
+    '#rp-del-ov .rp-del-row{display:flex;gap:10px}' +
+    '#rp-del-ov .rp-del-row button{flex:1;height:44px;border:0;border-radius:999px;font:800 .85rem Cairo,sans-serif;cursor:pointer}' +
+    '#rp-del-ov .rp-del-row .yes{background:#dc2626;color:#fff}' +
+    '#rp-del-ov .rp-del-row .no{background:rgba(100,116,139,.16);color:inherit}' +
     '#rp-wp-pill button{flex:none;position:relative;width:42px;height:44px;padding:0;color:#cfe8dc;transition:transform .12s,color .12s}' +
     '#rp-wp-pill button i{font-size:2.1rem;line-height:44px;color:inherit}' +
     '#rp-wp-pill button em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-top:3px;font:900 .82rem Cairo,sans-serif;font-style:normal;color:#1f4d3c}' +
@@ -13239,7 +13249,9 @@ document.addEventListener('click', function (e) {
     var s = document.getElementById('rp-wp-sheet'); if (s) return s;
     s = document.createElement('div'); s.id = 'rp-wp-sheet';
     s.innerHTML = '<div id="rp-wp-head"><button type="button" data-wp="close" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button><span id="rp-wp-title">التعليقات</span></div><div id="rp-wp-top"></div><div id="rp-wp-list"></div>';
-    document.body.appendChild(s); return s;
+    document.body.appendChild(s);
+    try { bindLongPress(document.getElementById('rp-wp-list')); } catch (e) {}
+    return s;
   }
   function renderTop() {
     var top = document.getElementById('rp-wp-top'); if (!top) return;
@@ -13278,12 +13290,55 @@ document.addEventListener('click', function (e) {
     if (btn.disabled) return; btn.disabled = true;
     R.api('/api/pc', { method: 'POST', body: { nid: cmNid(), ch: cmCh(), para: para, text: text, replyTo: +parentId || 0 } })
       .then(function () { if (inp) inp.value = ''; replyingTo = 0; return apiLoad(); })
-      .then(function () { try { renderList(); refreshBar(); } catch (e) {} })
+      .then(function () { try { renderList(true); refreshBar(); } catch (e) {} })
       .catch(function (e) { toast((e && e.message) || 'مش عارف ينشر الرد دلوقتي'); })
       .then(function () { btn.disabled = false; });
   }
-  function renderList() {
+  /* ----- حذف تعليق بالدوسة المطولة (صاحب التعليق أو كاتب الرواية) ----- */
+  function askDelete(cid) {
+    var ov = document.getElementById('rp-del-ov');
+    if (!ov) {
+      ov = document.createElement('div'); ov.id = 'rp-del-ov';
+      ov.innerHTML = '<div class="rp-del-card"><b>هل تريد حذف التعليق؟</b><p>هيتحذف خالص ومحدش هيشوفه تاني.</p><div class="rp-del-row"><button type="button" class="yes" data-del-yes>حذف</button><button type="button" class="no" data-del-no>إلغاء</button></div></div>';
+      document.body.appendChild(ov);
+    }
+    ov.classList.add('open');
+    var yes = ov.querySelector('[data-del-yes]'), no = ov.querySelector('[data-del-no]');
+    yes.onclick = function () { ov.classList.remove('open'); doDelete(cid); };
+    no.onclick = function () { ov.classList.remove('open'); };
+    ov.onclick = function (e) { if (e.target === ov) ov.classList.remove('open'); };
+  }
+  function doDelete(cid) {
+    if (!logged()) return needLogin();
+    R.api('/api/pc/del', { method: 'POST', body: { id: cid } })
+      .then(function () { toast('التعليق اتحذف'); return apiLoad(); })
+      .then(function () { try { renderList(true); refreshBar(); } catch (e) {} })
+      .catch(function (e) { toast((e && e.message) || 'مش عارف يحذف التعليق دلوقتي'); });
+  }
+  function bindLongPress(list) {
+    if (!list || list.__lp) return; list.__lp = 1;
+    var t = 0, cid = 0, sx = 0, sy = 0;
+    function clear() { if (t) { clearTimeout(t); t = 0; } cid = 0; }
+    list.addEventListener('pointerdown', function (e) {
+      var card = e.target.closest && e.target.closest('.rp-wp-c');
+      if (!card || !card.getAttribute('data-candel')) return;
+      if (e.target.closest('button,input,textarea,a')) return;
+      cid = +card.getAttribute('data-cid') || 0; sx = e.clientX || 0; sy = e.clientY || 0;
+      if (!cid) return;
+      t = setTimeout(function () { t = 0; if (cid) { try { if (navigator.vibrate) navigator.vibrate(15); } catch (x) {} askDelete(cid); } }, 650);
+    }, { passive: true });
+    list.addEventListener('pointermove', function (e) { if (t && (Math.abs((e.clientX || 0) - sx) > 10 || Math.abs((e.clientY || 0) - sy) > 10)) clear(); }, { passive: true });
+    list.addEventListener('pointerup', clear);
+    list.addEventListener('pointercancel', clear);
+    list.addEventListener('pointerleave', clear);
+  }
+  function renderList(force) {
     var box = document.getElementById('rp-wp-list'); if (!box) return;
+    /* لو المستخدم بيكتب (رد أو تعليق) منعملش rebuild للقائمة — ده اللي كان بيقفل الكيبورد */
+    if (!force) {
+      var ae = document.activeElement;
+      if (ae && ae.closest && ae.closest('#rp-wp-list .rp-repbox')) return;
+    }
     var cms = apiComments();
     document.getElementById('rp-wp-title').textContent = 'التعليقات (' + cms.length + ')';
     if (!cms.length) { box.innerHTML = '<div class="rp-wp-empty">لسه مفيش تعليقات على الفصل ده.<br>كن أول من يعلّق!</div>'; return; }
@@ -13307,7 +13362,7 @@ document.addEventListener('click', function (e) {
           '<button type="button" class="rp-rep" data-reply="' + c.id + '"><i class="fa-solid fa-reply"></i> رد</button></div>';
       }
       function card(c, small) {
-        return '<div class="rp-wp-c' + (small ? ' rp-wp-rp' : '') + '">' + who(c) +
+        return '<div class="rp-wp-c' + (small ? ' rp-wp-rp' : '') + '" data-cid="' + c.id + '"' + (c.canDel ? ' data-candel="1"' : '') + '>' + who(c) +
           '<div class="rp-wp-ct">' + esc(c.text) + '</div><div class="rp-wp-cd">' + esc(fdate(c.ts)) + '</div>' + acts(c) +
           '<div class="rp-repbox" id="rp-repbox-' + c.id + '"' + (+c.id === +replyingTo ? '' : ' hidden') + '><input type="text" maxlength="600" placeholder="اكتب ردك على ' + esc(String(c.name || '').slice(0, 20)) + '…"><button type="button" data-replysend="' + c.id + '">إرسال</button></div></div></div>';
       }
@@ -13317,9 +13372,9 @@ document.addEventListener('click', function (e) {
     }).join('');
   }
   /* إعادة تحميل قائمة التعليقات من بره (لما إشعار يفتح الفصل ولوحة التعليقات مع بعض) */
-  window.__rpCmtReload = function () { try { return apiLoad().then(function () { renderList(); refreshBar(); }); } catch (e) { return null; } };
+  window.__rpCmtReload = function () { try { return apiLoad().then(function () { renderList(true); refreshBar(); }); } catch (e) { return null; } };
   function openSheet() {
-    var s = sheet(); renderTop(); renderList(); apiLoad().then(function () { renderList(); refreshBar(); }); s.classList.add('open'); document.documentElement.style.overflow = 'hidden';
+    var s = sheet(); renderTop(); renderList(true); apiLoad().then(function () { renderList(); refreshBar(); }); s.classList.add('open'); document.documentElement.style.overflow = 'hidden';
     if (window.__rpOv) window.__rpOv.push('wp', hideSheet);
     var ta = document.getElementById('rp-wp-ta'); if (ta) setTimeout(function () { try { ta.focus(); } catch (e) {} }, 250);
   }
