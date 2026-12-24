@@ -13089,8 +13089,9 @@ document.addEventListener('click', function (e) {
   /* عدّادات الفصل من غير تحميل أي نص: طلب صغير واحد لكل فصل، أول ما الشريط يترسم */
   var CMC = {};
   function prefetchCounts() {
-    if (loaded()) return;
-    var k = apiKey(); if (!k || CMC[k]) return;
+    var k = apiKey();
+    if (API_CM.k === k) return; /* نصوص الفصل ده محمّلة خلاص — مفيش داعي لأي طلب */
+    if (!k || CMC[k]) return;
     var nid = cmNid(), ch = cmCh();
     if (!nid || ch < 0) return;
     CMC[k] = { busy: 1 };
@@ -13106,10 +13107,11 @@ document.addEventListener('click', function (e) {
     var bar = buildBar(); if (!bar) return;
     var arr = entries(), votes = arr.filter(isVote), cms = arr.filter(function (c) { return !isVote(c); });
     var avg = votes.length ? votes.reduce(function (a, c) { return a + (Number(c.rating) || 5); }, 0) / votes.length : 0;
-    var cch = CMC[apiKey()]; var pre = (!loaded() && cch && cch.agg) ? cch.agg : null;
-    document.getElementById('rp-wp-sn').textContent = (loaded() && votes.length) ? (avg.toFixed(1) + ' (' + fnum(votes.length) + ')')
+    var listReady = (API_CM.k === apiKey());
+    var cch = CMC[apiKey()]; var pre = (!listReady && cch && cch.agg) ? cch.agg : null;
+    document.getElementById('rp-wp-sn').textContent = (listReady && votes.length) ? (avg.toFixed(1) + ' (' + fnum(votes.length) + ')')
       : (pre && pre.v ? ((pre.s / pre.v).toFixed(1) + ' (' + fnum(pre.v) + ')') : 'قيّم');
-    document.getElementById('rp-wp-cn').textContent = loaded() ? (fnum(apiComments().length) || 'تعليق')
+    document.getElementById('rp-wp-cn').textContent = listReady ? (fnum(apiComments().length) || 'تعليق')
       : (pre ? (fnum(pre.c) || 'تعليق') : (fnum(apiComments().length) || 'تعليق'));
     var cp = document.getElementById('rp-wp-copy'); if (cp) cp.style.display = allowCopy() ? '' : 'none';
     try { prefetchCounts(); } catch (e) {}
