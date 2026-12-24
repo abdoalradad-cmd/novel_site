@@ -17742,7 +17742,9 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       });
     }).catch(function (e) {
       busy = false; if (b) { b.disabled = false; b.textContent = 'لف البكرة'; }
-      msg(e.message || 'مقدرناش نلف، جرّب تاني', 'bad');
+      msg((e.data && e.data.blocked === 'other')
+        ? ('أنت لفيت بحساب تاني خلال آخر ' + durText(st && st.hours) + '، متحاولش تغش!')
+        : (e.message || 'مقدرناش نلف، جرّب تاني'), 'bad');
       if (e.data && e.data.blocked && st && st.me) { st.me.blocked = e.data.blocked; st.me.nextAt = e.data.nextAt || 0; st.me.left = e.data.left || 0; render(); startTick(); }
       else load(true);
     });
