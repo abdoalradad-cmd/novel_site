@@ -12941,7 +12941,16 @@ document.addEventListener('click', function (e) {
     if (!base() || scBusy) { if (!base()) scOk = true; return; } scBusy = true;
     var tm = setTimeout(function () { if (!scOk) { scOk = true; schedule(); } }, 4000); /* لو السيرفر اتأخر نرجع للغلاف الأصلي */
     var _ids = novels.filter(function (n) { return !n.isUser && /^[A-Za-z0-9._-]{2,64}$/.test(String(n.id || '')); }).map(function (n) { return String(n.id); }).slice(0, 200);
+    var __cc = null; try { if (window.RPVC) __cc = RPVC.get('covers'); } catch (e) {}
+    if (__cc) {
+      SC = (__cc && __cc.covers) || {}; META = (__cc && __cc.meta && typeof __cc.meta === 'object') ? __cc.meta : META;
+      try { var sg0 = JSON.stringify([SC, META]); if (sg0 !== scSig) { scSig = sg0; scChanged = true; } } catch (e) {}
+      clearTimeout(tm); scBusy = false; scOk = true; try { schedule(); } catch (e) {}
+      return;
+    }
+    if (window.RPVC && !RPVC.cur() && !window.__rpCovWaited) { window.__rpCovWaited = 1; clearTimeout(tm); scBusy = false; RPVC.wait().then(function () { try { loadSiteCovers(); } catch (e) {} }); return; }
     fetch(base() + '/api/site-covers' + (_ids.length ? '?ids=' + _ids.join(',') : '')).then(function (r) { return r.json(); }).then(function (d) {
+      try { if (window.RPVC) RPVC.set('covers', d); } catch (e) {}
       var nc = (d && d.covers) || {}, nm = (d && d.meta && typeof d.meta === 'object') ? d.meta : META;
       var sg = ''; try { sg = JSON.stringify([nc, nm]); } catch (e) {}
       if (sg !== scSig) { scSig = sg; scChanged = true; }
@@ -14715,7 +14724,12 @@ window.NX_CLOUD_TTS_URL = window.NX_CLOUD_TTS_URL || '';
   }
   function loadReady() {
     if (!base()) return;
-    fetch(base() + '/api/tts/ready').then(function (r) { return r.json(); }).then(function (d) { READY = { hide: !!d.hide, open: !!d.open, novels: d.novels || {}, loaded: true }; window.RP_READY = READY; try { localStorage.setItem('rp_ready_c', JSON.stringify(READY)); } catch (e) {} applyHide(); paintAud(); }).catch(function () {});
+    var __rc = null; try { if (window.RPVC) __rc = RPVC.get('ttsready'); } catch (e) {}
+    if (__rc) { READY = { hide: !!__rc.hide, open: !!__rc.open, novels: __rc.novels || {}, loaded: true }; window.RP_READY = READY; try { applyHide(); paintAud(); } catch (e) {} return; }
+    /* رقم التغيير مش معروف لسه: نستناه ونعيد — مفيش طلب بيانات من غيره */
+    if (window.RPVC && !RPVC.cur()) { RPVC.wait().then(function () { try { loadReady(); } catch (e) {} }); return; }
+    fetch(base() + '/api/tts/ready').then(function (r) { return r.json(); }).then(function (d) { READY = { hide: !!d.hide, open: !!d.open, novels: d.novels || {}, loaded: true }; window.RP_READY = READY; try { localStorage.setItem('rp_ready_c', JSON.stringify(READY)); } catch (e) {}
+      try { if (window.RPVC) RPVC.set('ttsready', d); } catch (e) {} applyHide(); paintAud(); }).catch(function () {});
   }
   try { var at = null; new MutationObserver(function () { clearTimeout(at); at = setTimeout(paintAud, 150); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
   applyHide(); setTimeout(paintAud, 0); setTimeout(loadReady, 100); setInterval(loadReady, 300000); document.addEventListener('visibilitychange', function () { if (!document.hidden) loadReady(); });
@@ -16587,7 +16601,11 @@ window.addEventListener('load', () => {
       var b = (typeof base === 'function' ? base() : '') || '';
       if (!b) { var c0 = sc(); b = (c0 && c0.apiUrl) ? String(c0.apiUrl).replace(/\/+$/, '') : ''; }
       if (!b) { if (n < 6) setTimeout(function () { load(n + 1); }, 500); return; }
+      var __sc = null; try { if (window.RPVC) __sc = RPVC.get('site'); } catch (e) {}
+      if (__sc && __sc.site) { window.__rpSrvSite = __sc.site; merge(); return; }
+      if (window.RPVC && !RPVC.cur() && !window.__rpSiteWaited) { window.__rpSiteWaited = 1; RPVC.wait().then(function () { try { load(n); } catch (e) {} }); return; }
       fetch(b + '/api/site').then(function (r) { return r.json(); }).then(function (d) {
+        try { if (window.RPVC && d && d.site) RPVC.set('site', d); } catch (e) {}
         if (d && d.site && d.site.appDownloadUrl) { window.__rpSrvSite = d.site; merge(); }
         else if (n < 4) setTimeout(function () { load(n + 1); }, 800);
       }).catch(function () { if (n < 4) setTimeout(function () { load(n + 1); }, 800); });
