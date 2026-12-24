@@ -13177,7 +13177,8 @@ document.addEventListener('click', function (e) {
     '#rp-wp-list{flex:1;overflow-y:auto;padding:6px 14px calc(env(safe-area-inset-bottom,0px) + 20px)}' +
     '.rp-wp-c{display:flex;gap:11px;padding:14px 2px;border-bottom:1px solid rgba(127,127,127,.14)}' +
     '.rp-wp-av{flex:none;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#2f5d4e,#1b3f33);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;overflow:hidden}' +
-    '.rp-wp-av img{width:100%;height:100%;object-fit:cover}' +
+    '.rp-wp-av{position:relative}' +
+    '.rp-wp-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}' +
     '.rp-wp-cb{flex:1;min-width:0}.rp-wp-cn{font-weight:900;font-size:.9rem}' +
     '.rp-wp-ct{margin:3px 0 4px;font-size:.9rem;line-height:1.9;white-space:pre-wrap;word-break:break-word}' +
     '.rp-wp-cd{font-size:.72rem;opacity:.6}' +
@@ -13395,7 +13396,10 @@ document.addEventListener('click', function (e) {
       function who(c) {
         var nm = String(c.name || '?'), uid = +c.uid || 0;
         var open = uid > 0 ? ' data-rp-uid="' + uid + '" style="cursor:pointer"' : '';
-        return '<div class="rp-wp-av"' + open + '>' + esc(nm.charAt(0)) + '</div><div class="rp-wp-cb"><div class="rp-wp-cn"' + open + '>' + esc(nm) + '</div>';
+        /* صورة البروفايل: بتظهر لو موجودة، ولو مفيش (أو فشلت) بيفضل الحرف الأول */
+        var av = String(c.avatar || '').trim();
+        var img = /^https:\/\/[^\s"'<>]+$/i.test(av) ? '<img src="' + esc(av) + '" alt="" loading="lazy" onerror="this.remove()">' : '';
+        return '<div class="rp-wp-av"' + open + '>' + esc(nm.charAt(0)) + img + '</div><div class="rp-wp-cb"><div class="rp-wp-cn"' + open + '>' + esc(nm) + '</div>';
       }
       function acts(c) {
         var on = !!c.liked, n = +c.likes || 0;
