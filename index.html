@@ -15101,6 +15101,10 @@ window.addEventListener('load', () => {
             function rpLiveRefresh() {
               try { if (window.rpFreshNovels) window.rpFreshNovels(); } catch (e) {}
               try {
+                var sh = document.getElementById('rp-wp-sheet');
+                if (sh && sh.classList.contains('open') && window.__rpCmtReload) window.__rpCmtReload();
+              } catch (e) {}
+              try {
                 if (document.getElementById('rp-pc-ov') && window.__rpFetchCounts) {
                   window.__rpFetchCounts();
                   var p = window.__rpSheetPara ? window.__rpSheetPara() : -1;
@@ -15147,24 +15151,13 @@ window.addEventListener('load', () => {
                   rpLiveSchedule(Math.min(20000, 2000 * rpLiveFails));
                 });
             }
-            /* مفيش بولنج ولا طلب دوري: إشارة Firebase (live/novels) هي اللي بتقول فيه جديد.
-               الفحص الدوري بيشتغل بس لو Firebase نفسه مش متصل (احتياطي كل 60 ثانية). */
-            RP_FAST = 60000; RP_SLOW = 60000;
-            function rpRtWatch() {
-              try {
-                if (typeof db === 'undefined' || !db || !db.ref) { rpPollStart(); return; }
-                db.ref('.info/connected').on('value', function (s) {
-                  var ok = !!(s && s.val() === true);
-                  window.__rpRtOk = ok;
-                  if (ok) rpPollStop(); else rpPollStart();
-                });
-              } catch (e) { rpPollStart(); }
-            }
-            rpRtWatch();
+            /* طلب واحد معلّق (long-poll): الصفحة بتفتحه والسيرفر بيرد أول ما رقم التغيير يتغيّر.
+               السيرفر بيقرأ رقم التغيير من R2 مش من D1، فمفيش أي قراءة على الداتابيز وهو مستني. */
             document.addEventListener('visibilitychange', function () {
               if (document.hidden) { rpLiveStop(); rpPollStop(); }
-              else { rpLiveStop(); rpPollStart(); rpPollStop(); try { if (window.__rpRtOk) rpPollStop(); else rpPollStart(); } catch (e) {} }
+              else { rpLiveStop(); rpLiveOpen(); }
             });
+            rpLiveOpen();
           } catch (e) {}
 
           db.ref('live/novels').on('value', function () {
