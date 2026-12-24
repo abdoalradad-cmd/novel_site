@@ -10378,14 +10378,51 @@ document.addEventListener('click', function (e) {
     if (nid === 'pay') { setTimeout(function () { try { window.rpOpenAccount(); setTimeout(function () { try { if (window.__rpOpenPremium) window.__rpOpenPremium(); } catch (e) {} }, 250); } catch (e) {} }, 150); return; }
     var mc = /^(?:tts)?(.+?)#(\d+)$/.exec(String(nid));
     if (mc) { setTimeout(function () { rpOpenRefChapter(mc[1], +mc[2], 0); }, 150); return; }
-    setTimeout(function () { try { requestNovelAccess(nid, 'details'); } catch (e) { flash('الرواية مش متاحة دلوقتي'); } }, 150);
+    setTimeout(function () {
+      /* نفس التوحيد: u+رقم أو siteId أو رقم → الرواية الصح */
+      var rn = rpRefNovel(nid);
+      var target = rn ? ((rn.id === undefined || rn.id === null) ? nid : rn.id) : nid;
+      try { requestNovelAccess(target, 'details'); } catch (e) { flash('الرواية مش متاحة دلوقتي'); }
+    }, 150);
   };
   /* يفتح الفصل مباشرة (الإشعار «الفصل العاشر اتحوّل لصوت» → يودّي على الفصل نفسه) */
+  /* الإشعارات بتيجي بالرقم أو بالـ siteId أو بـ u+رقم — بنوحّدهم كلهم على الرواية نفسها */
+  function rpRefNovel(ref) {
+    var s = String(ref == null ? '' : ref); try { s = s.replace(/^tts/, ''); } catch (e) {}
+    var mu = /^u(\d+)$/.exec(s); if (mu) s = mu[1];
+    var list = []; try { list = novels || []; } catch (e) { list = []; }
+    for (var i = 0; i < list.length; i++) {
+      var n = list[i]; if (!n) continue;
+      if (String(n.id) === s) return n;
+      if (n.siteId && String(n.siteId) === s) return n;
+      if (n.apiId && String(n.apiId) === s) return n;
+    }
+    return null;
+  }
+  /* بعد ما الفصل يفتح: نفتح لوحة التعليقات عليه (زرار التعليقات في شريط الفصل) */
+  function rpOpenChapterComments(tries) {
+    tries = tries || 0;
+    var b = document.querySelector('#rp-wp-bar [data-wp="cm"]');
+    if (b) {
+      try { b.click(); } catch (e) {}
+      setTimeout(function () { try { window.__rpCmtReload && window.__rpCmtReload(); } catch (e) {} }, 1200);
+      setTimeout(function () { try { window.__rpCmtReload && window.__rpCmtReload(); } catch (e) {} }, 2600);
+      return;
+    }
+    if (tries < 20) setTimeout(function () { rpOpenChapterComments(tries + 1); }, 250);
+  }
   function rpOpenRefChapter(nid, idx, tries) {
-    var n = null; try { n = novels.find(function (x) { return x.id === nid; }); } catch (e) {}
-    if (n && n.chapters && n.chapters[idx]) { try { openChapterReader(nid, idx); } catch (e) { try { requestNovelAccess(nid, 'details'); } catch (e2) {} } return; }
+    var n = rpRefNovel(nid);
+    var cid = n ? ((n.id === undefined || n.id === null) ? nid : n.id) : nid;
+    if (n && n.chapters && n.chapters[idx]) {
+      try { openChapterReader(cid, idx); rpOpenChapterComments(); } catch (e) { try { requestNovelAccess(cid, 'details'); } catch (e2) {} }
+      return;
+    }
+    if (n && n.isUser && n.chapters && n.chapters.some(function (c) { return c.lazy; }) && typeof fetchAll === 'function') {
+      try { flash('جاري تحميل الفصل…'); fetchAll(n).then(function () { rpOpenRefChapter(cid, idx, 99); }).catch(function () { flash('تعذّر تحميل الفصل. اتأكد من النت'); }); return; } catch (e) {}
+    }
     if (tries < 12) { if (tries === 3) { try { loadUserNovels(); } catch (e) {} } setTimeout(function () { rpOpenRefChapter(nid, idx, tries + 1); }, 700); return; }
-    try { if (n) requestNovelAccess(nid, 'details'); else flash('الفصل مش متاح دلوقتي'); } catch (e) { flash('الفصل مش متاح دلوقتي'); }
+    try { if (n) requestNovelAccess(cid, 'details'); else flash('الفصل مش متاح دلوقتي'); } catch (e) { flash('الفصل مش متاح دلوقتي'); }
   }
   /* الضغط على إشعار الموبايل: التطبيق (native) بيبعت window.__rpPendingRef = 'token|ref' وده بيفتح المكان */
   window.__rpDeepLink = function () {
@@ -13037,7 +13074,7 @@ document.addEventListener('click', function (e) {
     var k = apiKey(); if (!cmNid() || cmCh() < 0) return Promise.resolve([]);
     return R.api('/api/pc?nid=' + encodeURIComponent(cmNid()) + '&ch=' + cmCh())
       .then(function (d) {
-        var items = ((d && d.items) || []).filter(function (x) { return x.kind !== 'e'; });
+        var items = ((d && d.items) || []).filter(function (x) { return x.kind !== 'e' && x.kind !== 'v' && !isVote(x); });
         if (apiKey() === k) API_CM = { k: k, items: items };
         return items;
       }).catch(function () { return []; });
@@ -13210,6 +13247,8 @@ document.addEventListener('click', function (e) {
       }).join('');
     }).join('');
   }
+  /* إعادة تحميل قائمة التعليقات من بره (لما إشعار يفتح الفصل ولوحة التعليقات مع بعض) */
+  window.__rpCmtReload = function () { try { return apiLoad().then(function () { renderList(); refreshBar(); }); } catch (e) { return null; } };
   function openSheet() {
     var s = sheet(); renderTop(); renderList(); apiLoad().then(function () { renderList(); refreshBar(); }); s.classList.add('open'); document.documentElement.style.overflow = 'hidden';
     if (window.__rpOv) window.__rpOv.push('wp', hideSheet);
