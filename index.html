@@ -13074,12 +13074,14 @@ document.addEventListener('click', function (e) {
     var k = apiKey(); if (!cmNid() || cmCh() < 0) return Promise.resolve([]);
     return R.api('/api/pc?nid=' + encodeURIComponent(cmNid()) + '&ch=' + cmCh())
       .then(function (d) {
-        var items = ((d && d.items) || []).filter(function (x) { return x.kind !== 'e' && x.kind !== 'v' && !isVote(x); });
+        var items = ((d && d.items) || []).filter(function (x) { return x.kind !== 'e'; });
         if (apiKey() === k) API_CM = { k: k, items: items };
         return items;
       }).catch(function () { return []; });
   }
-  function apiComments() { return (API_CM.k === apiKey()) ? API_CM.items : []; }
+  function apiComments() { var arr = (API_CM.k === apiKey()) ? API_CM.items : []; return arr.filter(function (c) { return c.kind !== 'v' && !isVote(c); }); }
+  function apiAll() { return (API_CM.k === apiKey()) ? API_CM.items : []; }
+  function voteRating(c) { var m = /★\s*تقييم\s*(\d)\/5/.exec(String(c && c.text || '')); if (m) return +m[1]; var r = Number(c && c.rating); return r ? r : 5; }
   function fdate(ts) { try { var d = new Date(+ts || 0); return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) + '، ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
 
   function entries() {
@@ -13174,8 +13176,8 @@ document.addEventListener('click', function (e) {
   }
   function refreshBar() {
     var bar = buildBar(); if (!bar) return;
-    var arr = entries(), votes = arr.filter(isVote), cms = arr.filter(function (c) { return !isVote(c); });
-    var avg = votes.length ? votes.reduce(function (a, c) { return a + (Number(c.rating) || 5); }, 0) / votes.length : 0;
+    var arr = entries(), apiV = apiAll().filter(isVote), votes = apiV.length ? apiV : arr.filter(isVote), cms = arr.filter(function (c) { return !isVote(c); });
+    var avg = votes.length ? votes.reduce(function (a, c) { return a + voteRating(c); }, 0) / votes.length : 0;
     var listReady = (API_CM.k === apiKey());
     var cch = CMC[apiKey()]; var pre = (!listReady && cch && cch.agg) ? cch.agg : null;
     document.getElementById('rp-wp-sn').textContent = (listReady && votes.length) ? (avg.toFixed(1) + ' (' + fnum(votes.length) + ')')
@@ -13187,7 +13189,7 @@ document.addEventListener('click', function (e) {
     var mine = logged() ? votes.filter(function (c) { return c.name === myName(); })[0] : null;
     document.getElementById('rp-wp-star').classList.toggle('rp-on', !!mine);
     var pill = document.getElementById('rp-wp-pill');
-    pill.querySelectorAll('[data-wp-rate]').forEach(function (b) { b.classList.toggle('on', !!mine && +b.getAttribute('data-wp-rate') <= (Number(mine.rating) || 0)); });
+    pill.querySelectorAll('[data-wp-rate]').forEach(function (b) { b.classList.toggle('on', !!mine && +b.getAttribute('data-wp-rate') <= voteRating(mine)); });
     if (document.getElementById('rp-wp-sheet') && document.getElementById('rp-wp-sheet').classList.contains('open')) renderList();
   }
   function needLogin(msg) { toast(msg || 'سجّل دخول الأول علشان تعلّق أو تقيّم'); try { window.rpOpenAccount(); } catch (e) {} }
@@ -13205,8 +13207,14 @@ document.addEventListener('click', function (e) {
     if (!logged()) return needLogin('سجّل دخول الأول علشان تقيّم');
     var mine = entries().filter(function (c) { return isVote(c) && c.name === myName(); })[0];
     if (mine) { toast('قيّمت الفصل ده قبل كده ⭐ ' + (mine.rating || '')); return; }
-    post(VOTE + ' ' + n + '/5', n); toast('شكرًا على تقييمك ⭐');
-    setTimeout(refreshBar, 60);
+    /* التصويت بيتسجل على السيرفر بنوعه الخاص: بيتحسب في العداد، ومش كومنت ومش إشعار */
+    if (voteSending) return;
+    voteSending = true;
+    R.api('/api/pc', { method: 'POST', body: { nid: cmNid(), ch: cmCh(), para: 0, text: VOTE + ' ' + n + '/5', vote: true } })
+      .then(function () { toast('شكرًا على تقييمك ⭐'); return apiLoad(); })
+      .then(function () { try { refreshBar(); renderList(); } catch (e) {} try { prefetchCounts(); } catch (e) {} })
+      .catch(function (e) { toast((e && e.message) || 'مش عارف يسجّل تقييمك دلوقتي'); })
+      .then(function () { voteSending = false; });
   }
 
   /* ----- لوحة التعليقات ----- */
@@ -13256,7 +13264,7 @@ document.addEventListener('click', function (e) {
   }
   function hideSheet() { var s = document.getElementById('rp-wp-sheet'); if (s) s.classList.remove('open'); document.documentElement.style.overflow = ''; }
   function closeSheet() { hideSheet(); if (window.__rpOv) window.__rpOv.close('wp'); }
-  var wpSending = false;
+  var wpSending = false, voteSending = false;
   function send() {
     var ta = document.getElementById('rp-wp-ta'); if (!ta) return;
     var text = ta.value.trim(); if (!text) return;
