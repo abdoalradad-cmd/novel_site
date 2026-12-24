@@ -445,8 +445,9 @@
   'use strict';
   var FORCED = /[?&]appmode=1\b/.test(location.search);
   var NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || /; wv\)/.test(navigator.userAgent);
-  var WEBAPP = !NATIVE && !FORCED && window.__rpWebApp === true; // نفس طبقة واجهة التطبيق تشتغل على الموقع في المتصفح
-  if (!NATIVE && !FORCED && !WEBAPP) return;
+  /* نفس طبقة واجهة التطبيق تشتغل على الموقع في المتصفح.
+     بنستنى إشارة __rpWebApp (بتتحدد مع أول رسم) بدل ما نخرج فورًا — علشان الشريط السفلي يظهر بدري. */
+  function start() {
   if (window.__appModeInited) return;
   window.__appModeInited = true;
 
@@ -876,6 +877,25 @@
     if (v === 'novel-details') setActive('library');
     else if (v === 'home' && (activeTab === 'mylib' || activeTab === 'search')) setActive('home');
   }
+  /* الشريط السفلي يظهر مع أول رسم للصفحة — مش مستني نهاية تحميل الصفحة كلها */
+  (function mountBarEarly() {
+    function put() {
+      try {
+        if (bar.parentNode) return true;
+        var b = document.body;
+        if (!b) return false;
+        b.appendChild(bar);
+        try { setActive('home'); } catch (e) {}
+        return true;
+      } catch (e) { return true; }
+    }
+    if (put()) return;
+    try {
+      var mo = new MutationObserver(function () { if (put()) { try { mo.disconnect(); } catch (e) {} } });
+      mo.observe(document.documentElement, { childList: true });
+    } catch (e) {}
+  })();
+
   function init() {
     root = document.documentElement;
     var vp = document.querySelector('meta[name="viewport"]');
@@ -891,7 +911,7 @@
     var sat = parseFloat(getComputedStyle(pr).paddingTop) || 0;
     pr.remove();
     root.style.setProperty('--sat', (sat > 0 ? sat : (/; wv\)/.test(navigator.userAgent) ? 28 : 0)) + 'px');
-    document.body.appendChild(bar);
+    if (!bar.parentNode) document.body.appendChild(bar);
     var mo = new MutationObserver(onView);
     VIEWS.forEach(function (v) {
       var el = document.getElementById('view-' + v);
@@ -1235,5 +1255,13 @@
     else boot();
     setTimeout(boot, 1500);
     window.addEventListener('load', function () { injectCss(); setTimeout(restore, 200); });
+  })();
+  }
+  if (NATIVE || FORCED) { start(); return; }
+  var __wTries = 0;
+  (function waitWebApp() {
+    if (window.__rpWebApp === true) { try { start(); } catch (e) {} return; }
+    if (++__wTries > 60) return;
+    setTimeout(waitWebApp, 50);
   })();
 })();
