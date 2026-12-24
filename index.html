@@ -17454,7 +17454,7 @@ html.dark .rpw-card{background:#0f1a2b;border-color:#1e293b}
 .rpw-spin{width:100%;max-width:320px;padding:15px 18px;border-radius:16px;border:0;background:linear-gradient(135deg,#065f46,#0b7a5c);color:#fff;font-size:1.05rem;font-weight:900;cursor:pointer;box-shadow:0 12px 24px -14px rgba(6,95,70,.9);transition:transform .15s,opacity .2s}
 .rpw-spin:active{transform:scale(.98)}
 .rpw-spin[disabled]{opacity:.55;cursor:not-allowed;background:#64748b;box-shadow:none}
-.rpw-timer{margin-top:10px;font-size:.85rem;font-weight:800;color:#065f46;min-height:20px}
+.rpw-timer{margin-top:10px;font-size:.98rem;font-weight:900;color:#065f46;min-height:20px}
 html.dark .rpw-timer{color:#6ee7b7}
 .rpw-msg{margin-top:10px;font-size:.95rem;font-weight:900;min-height:22px;padding:0 6px}
 .rpw-msg.ok{color:#047857}.rpw-msg.bad{color:#b45309}.rpw-msg.win{color:#7c3aed}
@@ -17558,7 +17558,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     if (m.blocked === 'notready') return 'المسابقة لسه بتتظبط، جرّب تاني بعد شوية';
 
     if (m.blocked === 'other') return 'أنت لفيت بحساب تاني خلال آخر ' + durText(st && st.hours) + '، متحاولش تغش!';
-    if (m.blocked === 'wait') return 'اللفة الجاية بعد ' + fmtLeft(m.left);
+    if (m.blocked === 'wait') return ''; /* العدّاد فوق بيقول نفس الكلام — منكررش السطر */
     return '';
   }
   function build() {
