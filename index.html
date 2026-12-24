@@ -10134,6 +10134,91 @@ document.addEventListener('click', function (e) {
 (function () {
   'use strict';
   var TOKEN_KEY = 'rp_token', USER_KEY = 'rp_user', CACHE_KEY = 'rp_un_cache_v1';
+  /* رواياتي (نسخة الكاتب): تتخزن من غير صلاحية زمنية، وبتتجدد بس لما رقم التغيير يتغير */
+  var MYC_KEY = 'rp_my_nov_v1', VER_KEY = 'rp_ver_v1';
+  function myVer() { try { return String(localStorage.getItem(VER_KEY) || ''); } catch (e) { return ''; } }
+  function myCache() {
+    try {
+      var c = JSON.parse(lsGet(MYC_KEY) || 'null'), u = me();
+      if (c && u && String(c.uid) === String(u.id) && Array.isArray(c.rows)) return c;
+    } catch (e) {}
+    return null;
+  }
+  function mySave(rows) {
+    try { var u = me(); if (!u) return; lsSet(MYC_KEY, JSON.stringify({ uid: u.id, v: myVer(), rows: rows || [] })); } catch (e) {}
+  }
+  function getMyNovels(force) {
+    var c = myCache();
+    /* الكاش سليم ورقم التغيير معروف في الجلسة دي وزي اللي متخزن: مفيش أي طلب */
+    if (!force && c && !window.__rpMyNovDirty && window.__rpVer && c.v === String(window.__rpVer)) return Promise.resolve({ novels: c.rows, cached: 1 });
+    /* مفيش كاش: نجيبها مرة واحدة */
+    if (!c) return api('/api/my/novels').then(function (d) {
+      var rows = (d && d.novels) || [];
+      window.__rpMyNovDirty = 0;
+      mySave(rows);
+      return { novels: rows };
+    });
+    /* عندنا كاش: نسأل رقم التغيير بس (طلب صغير) — لو زي اللي معانا نستخدم الكاش من غير قراءة */
+    return (window.RPVC ? RPVC.wait() : Promise.resolve(''))
+      .then(function () { return { v: window.RPVC ? RPVC.cur() : '' }; })
+      .then(function (d) {
+        var vv = d && d.v ? String(d.v) : '';
+        if (vv) { window.__rpVer = vv; try { localStorage.setItem(VER_KEY, vv); } catch (e) {} }
+        if (!force && !window.__rpMyNovDirty && vv && c.v === vv) return { novels: c.rows, cached: 1 };
+        return api('/api/my/novels').then(function (dd) {
+          var rows = (dd && dd.novels) || [];
+          window.__rpMyNovDirty = 0;
+          mySave(rows);
+          return { novels: rows };
+        });
+      });
+  }
+  /* ===== كاش دائم مربوط برقم التغيير =====
+     أي بيانات ثابتة بين التغييرات (قايمة الروايات، جاهزية الصوت، إعدادات الموقع، الأغلفة)
+     بتتخزن من غير أي صلاحية زمنية، وبتتجدد بس لما رقم التغيير يتغير.
+     مفتاح التخزين: rp_vc_<name> = {v: رقم التغيير, d: البيانات} */
+  window.RPVC = (function () {
+    var VK = 'rp_ver_v1', CK = 'rp_vc_', waiting = null;
+    function cur() { try { return String(window.__rpVer || ''); } catch (e) { return ''; } }
+    function wait() {
+      if (waiting) return waiting;
+      waiting = new Promise(function (res) {
+        if (cur()) return res(cur());
+        fetch(base() + '/api/novels/ver', { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .catch(function () { return null; })
+          .then(function (d) {
+            var v = d && d.v ? String(d.v) : '';
+            if (v) { window.__rpVer = v; try { localStorage.setItem(VK, v); } catch (e) {} }
+            if (!v) { try { v = String(localStorage.getItem(VK) || ''); } catch (e) {} }
+            res(v);
+          });
+      });
+      return waiting;
+    }
+    function get(k) {
+      var v = cur(); if (!v) return null;
+      try { var o = JSON.parse(localStorage.getItem(CK + k) || 'null'); if (o && o.v && String(o.v) === v && o.d) return o.d; } catch (e) {}
+      return null;
+    }
+    function set(k, d) {
+      var v = cur();
+      if (!v) { wait().then(function () { try { set(k, d); } catch (e) {} }); return; }
+      try { localStorage.setItem(CK + k, JSON.stringify({ v: v, d: d })); } catch (e) {}
+    }
+    function clearAll() {
+      try { var ks = []; for (var i = 0; i < localStorage.length; i++) { var key = localStorage.key(i); if (key && key.indexOf(CK) === 0) ks.push(key); } for (var j = 0; j < ks.length; j++) localStorage.removeItem(ks[j]); } catch (e) {}
+    }
+    try { setTimeout(function () { try { wait(); } catch (e) {} }, 0); } catch (e) {}
+    return { wait: wait, get: get, set: set, clearAll: clearAll, cur: cur };
+  })();
+
+  /* رقم التغيير اتغير (رواية/فصل/تعليق/تقييم جديد): نجيبها مرة واحدة وبنحدّث التخزين */
+  window.rpMyNovVer = function () {
+    if (!base() || !token()) return;
+    window.__rpMyNovDirty = 1;
+    getMyNovels(true).then(function (d) { S.mine = d.novels || []; if (S.view === 'home') { try { render(); } catch (e) {} } }).catch(function () {});
+  };
   function $(id) { return document.getElementById(id); }
   function cfg() { try { return siteConfig; } catch (e) { return {}; } }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
@@ -10148,6 +10233,7 @@ document.addEventListener('click', function (e) {
 
   function api(path, opts) {
     opts = opts || {};
+    try { if (opts.method && opts.method !== 'GET' && /^\/api\/my\/novels/.test(path)) window.__rpMyNovDirty = 1; } catch (e) {}
     var h = {}; if (opts.body) h['Content-Type'] = 'application/json'; h['X-Device'] = devId();
     var t = token(); if (t && !opts.noAuth) h.Authorization = 'Bearer ' + t;
     return fetch(base() + path, { method: opts.method || 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined })
@@ -10288,8 +10374,13 @@ document.addEventListener('click', function (e) {
     fetch(base() + '/api/novels/ver', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       verBusy = false;
       if (d && d.v) {
-        if (!lastVer) lastVer = d.v;
-        else if (d.v !== lastVer) { lastVer = d.v; try { window.rpFreshNovels(true); } catch (e) {} }
+        var prevV = ''; try { prevV = String(localStorage.getItem('rp_ver_v1') || ''); } catch (e) {}
+        window.__rpVer = d.v;
+        try { localStorage.setItem('rp_ver_v1', String(d.v)); } catch (e) {}
+        if (!lastVer) {
+          lastVer = d.v;
+          if (prevV !== String(d.v)) { try { window.rpMyNovVer && window.rpMyNovVer(); } catch (e) {} }
+        } else if (d.v !== lastVer) { lastVer = d.v; try { window.RPVC && RPVC.clearAll(); } catch (e) {} try { window.rpFreshNovels(true); } catch (e) {} try { window.rpMyNovVer && window.rpMyNovVer(); } catch (e) {} }
       }
       scheduleVer();
     }).catch(function () { verBusy = false; scheduleVer(); });
@@ -10349,6 +10440,16 @@ document.addEventListener('click', function (e) {
     }
     nvBaseTries = 0;
     if (!loadedOnce) { try { var cc = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if (cc && cc.novels) mergeNovels(cc); } catch (e) {} }
+    /* كاش دائم: لو عندنا نسخة بنفس رقم التغيير، مفيش أي طلب */
+    if (window.RPVC) {
+      if (!window.__rpVer) { try { RPVC.wait().then(function () { try { loadUserNovels(); } catch (e) {} }); } catch (e) {} return; }
+      var __hit = null; try { __hit = RPVC.get('novels'); } catch (e) {}
+      if (__hit && __hit.novels && __hit.novels.length) {
+        mergeNovels(__hit); loadedOnce = true; window.__rpDataFailed = 0;
+        try { window.__rpSchedule && window.__rpSchedule(); } catch (e) {}
+        return;
+      }
+    }
     nvBusy = true;
     var ctl = null; try { if (window.AbortController) ctl = new AbortController(); } catch (e) {}
     /* لو التحميل علّق لأي سبب: نفكّ القفل ونعيد بدل ما الشاشة تفضل فاضية */
@@ -10374,6 +10475,7 @@ document.addEventListener('click', function (e) {
       if (wasFailed || !(loadedOnce && sig && sig === lastNvSig) || !novels.length) {
         mergeNovels(d); /* ندمج الأول، وبعد ما ينجح بس نثبّت البصمة والكاش */
         try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
+        try { if (window.RPVC) RPVC.set('novels', d); } catch (e) {}
         lastNvSig = sig;
       }
       if (wasFailed) { /* بعد فشل: نعيد الرسم حتى لو البيانات نفسها */
@@ -10801,7 +10903,8 @@ document.addEventListener('click', function (e) {
   function refresh() {
     if (!base() || !token()) return;
     S.loading = true;
-    api('/api/me').then(function (d) { lsSet(USER_KEY, JSON.stringify(d.user)); if (d.mustChange) forceChange(''); applyVault(); syncVault(); loadFeed(); syncTopics(); return api('/api/my/novels'); })
+    try { var c0 = myCache(); if (c0 && !window.__rpMyNovDirty) S.mine = c0.rows; } catch (e) {}
+    api('/api/me').then(function (d) { lsSet(USER_KEY, JSON.stringify(d.user)); if (d.mustChange) forceChange(''); applyVault(); syncVault(); loadFeed(); syncTopics(); return getMyNovels(); })
       .then(function (d) { S.mine = d.novels || []; })
       .then(function () { if (isAdmin()) return Promise.all([api('/api/admin/pending'), api('/api/admin/live'), api('/api/admin/payments').catch(function () { return { payments: [] }; })]).then(function (a) { S.pending = a[0].novels || []; S.live = a[1].novels || []; S.payPending = a[2].payments || []; }); })
       .catch(function (e) { if (e.status !== 401) S.err = e.message; })
