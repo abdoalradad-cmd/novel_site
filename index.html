@@ -374,6 +374,10 @@ html.dark #rp-notif-page{background:#0b1220;color:#e2e8f0}
 html.dark .rp-n-card{background:#111c2e;border-color:#1e2d45}
 .rp-n-card.new{border-color:#10b981;box-shadow:0 0 0 2px rgba(16,185,129,.18)}
 .rp-n-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.rp-n-av{flex:none;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#2f5d4e,#1b3f33);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;font-size:1rem}
+.rp-n-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.rp-n-wrap{display:flex;gap:12px;align-items:flex-start}
+.rp-n-body{flex:1;min-width:0}
 .rp-n-title{font-weight:900;font-size:1rem;line-height:1.6;margin:0}
 .rp-n-new{flex-shrink:0;background:#dc2626;color:#fff;font-size:.68rem;font-weight:900;padding:2px 9px;border-radius:999px}
 .rp-n-text{margin:6px 0 0;font-size:.92rem;line-height:1.95;color:#334155;word-break:break-word}
@@ -9048,9 +9052,12 @@ document.addEventListener('click', function (e) {
     if (!ns.length) { box.innerHTML = '<div class="rp-np-empty"><i class="fa-regular fa-bell-slash"></i><b>لا توجد إشعارات حتى الآن</b></div>'; return; }
     box.innerHTML = '<div style="text-align:left;margin-bottom:8px"><button type="button" onclick="rpClearNotifs()" style="border:0;background:rgba(220,38,38,.12);color:#dc2626;font-weight:800;font-size:.75rem;padding:6px 12px;border-radius:10px;cursor:pointer">🗑️ مسح الكل</button></div>' + ns.map(function (n) {
       var isNew = newIds.indexOf(n.id) >= 0;
-      return '<div class="rp-n-card' + (isNew ? ' new' : '') + '"' + (n.nid ? ' onclick="rpOpenFeedNovel(\'' + esc(n.nid) + '\')" style="cursor:pointer"' : '') + '><div class="rp-n-head"><h3 class="rp-n-title">' + esc(n.title || 'إشعار') + '</h3>' + (isNew ? '<span class="rp-n-new">جديد</span>' : '') + '</div>' +
+      var au = String(n.author || '').trim(), avu = String(n.avatar || '').trim();
+      var avImg = /^https:\/\/[^\s"'<>]+$/i.test(avu) ? '<img src="' + esc(avu) + '" alt="" loading="lazy" onerror="this.remove()">' : '';
+      var avHtml = (au || avImg) ? '<div class="rp-n-av">' + esc(au ? au.charAt(0) : '') + avImg + '</div>' : '';
+      return '<div class="rp-n-card' + (isNew ? ' new' : '') + '"' + (n.nid ? ' onclick="rpOpenFeedNovel(\'' + esc(n.nid) + '\')" style="cursor:pointer"' : '') + '><div class="rp-n-wrap">' + avHtml + '<div class="rp-n-body"><div class="rp-n-head"><h3 class="rp-n-title">' + esc(n.title || 'إشعار') + '</h3>' + (isNew ? '<span class="rp-n-new">جديد</span>' : '') + '</div>' +
         (n.text ? '<p class="rp-n-text">' + linkify(n.text) + '</p>' : '') +
-        '<div class="rp-n-date"><i class="fa-regular fa-clock"></i><span>' + esc(fmtDate(n.ts)) + '</span></div><button type="button" aria-label="مسح" onclick="event.stopPropagation();rpDelNotif(\'' + esc(n.id) + '\')" style="position:absolute;left:10px;bottom:10px;border:0;background:transparent;color:#94a3b8;font-size:.95rem;cursor:pointer"><i class="fa-regular fa-trash-can"></i></button></div>';
+        '<div class="rp-n-date"><i class="fa-regular fa-clock"></i><span>' + esc(fmtDate(n.ts)) + '</span></div></div></div><button type="button" aria-label="مسح" onclick="event.stopPropagation();rpDelNotif(\'' + esc(n.id) + '\')" style="position:absolute;left:10px;bottom:10px;border:0;background:transparent;color:#94a3b8;font-size:.95rem;cursor:pointer"><i class="fa-regular fa-trash-can"></i></button></div>';
     }).join('');
   }
   window.rpOpenNotifications = function () {
@@ -10385,8 +10392,8 @@ document.addEventListener('click', function (e) {
     if (!base() || !token()) { window.__rpFeed = []; return; }
     api('/api/me/feed').then(function (d) {
       window.__rpFeed = (d.items || []).map(function (e) {
-        if (String(e.id).charAt(0) === 'n' || e.kind === 'comment' || e.kind === 'rating' || e.kind === 'payment' || e.kind === 'follow' || e.kind === 'release') return { id: 'f' + e.id, ts: e.ts, nid: /^p\d+$/.test(e.novelRef || '') ? '' : (e.novelRef || ''), title: e.title, text: e.text };
-        return { id: 'f' + e.id, ts: e.ts, nid: 'u' + e.novelId, title: (e.kind === 'novel' ? 'رواية جديدة من ' : 'فصل جديد من ') + e.author, text: '«' + e.title + '»' };
+        if (String(e.id).charAt(0) === 'n' || e.kind === 'comment' || e.kind === 'rating' || e.kind === 'payment' || e.kind === 'follow' || e.kind === 'release') return { id: 'f' + e.id, avatar: e.avatar || '', author: e.author || '', ts: e.ts, nid: /^p\d+$/.test(e.novelRef || '') ? '' : (e.novelRef || ''), title: e.title, text: e.text };
+        return { id: 'f' + e.id, avatar: e.avatar || '', author: e.author || '', ts: e.ts, nid: 'u' + e.novelId, title: (e.kind === 'novel' ? 'رواية جديدة من ' : 'فصل جديد من ') + e.author, text: '«' + e.title + '»' };
       });
       try { window.__rpPaintBell && window.__rpPaintBell(); } catch (e) {}
     }).catch(function () {});
