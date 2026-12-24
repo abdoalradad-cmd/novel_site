@@ -13108,7 +13108,7 @@ document.addEventListener('click', function (e) {
   function btns(n) { return '<button type="button" class="rp-bb g" data-rp-read="' + esc(n.id) + '"><i class="fa-solid fa-book-open"></i> قراءة</button><button type="button" class="rp-bb r" data-rp-pdf="' + esc(n.id) + '"><i class="fa-solid fa-file-pdf"></i> تحميل PDF</button>'; }
   function card(n, o) {
     o = o || {};
-    return '<div class="rp-bk">' + coverHtml(n, o.rank, true) + '<div class="rp-bk-t" data-rp-read="' + esc(n.id) + '">' + n.title + '</div>' + authorHtml(n) + '<div class="rp-bk-m">' + '<svg class="rp-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/></svg>' + '<span>' + (readsOk ? fnum(readsOf(n)) : '–') + '</span>' +  + audHtml(n) + '</div><div class="rp-bbs">' + btns(n).replace('تحميل PDF', 'PDF') + '</div></div>';
+    return '<div class="rp-bk">' + coverHtml(n, o.rank, true) + '<div class="rp-bk-t" data-rp-read="' + esc(n.id) + '">' + n.title + '</div>' + authorHtml(n) + '<div class="rp-bk-m">' + '<svg class="rp-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/></svg>' + '<span>' + (readsOk ? fnum(readsOf(n)) : '–') + '</span>' + audHtml(n) + '</div><div class="rp-bbs">' + btns(n).replace('تحميل PDF', 'PDF') + '</div></div>';
   }
   function section(icon, title, list, o) {
     o = o || {};
