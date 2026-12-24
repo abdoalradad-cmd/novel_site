@@ -13107,6 +13107,18 @@ document.addEventListener('click', function (e) {
     '#rp-wp-pill{position:absolute;bottom:calc(100% - 4px);left:50%;right:auto;transform:translateX(-50%) translateY(8px) scale(.92);opacity:0;pointer-events:none;display:flex;align-items:center;gap:2px;padding:6px 10px;border-radius:999px;background:#f3fbf7;color:#0f172a;box-shadow:0 10px 28px rgba(2,44,34,.3);border:1.5px solid #86c9a8;white-space:nowrap;transition:all .18s ease;z-index:5}' +
     'html.dark #rp-wp-pill{background:#12332a;color:#f1f5f9;border-color:#2f6b55}' +
     '#rp-wp-pill.open{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0) scale(1)}' +
+    '#rp-wp-list .rp-wp-ca{display:flex;align-items:center;gap:14px;margin:6px 0 2px}' +
+    '#rp-wp-list .rp-like{border:0;background:none;padding:2px 0;display:inline-flex;align-items:center;gap:5px;cursor:pointer;font:800 .74rem Cairo,sans-serif;color:#94a3b8}' +
+    '#rp-wp-list .rp-like i{font-size:1rem;color:#94a3b8}' +
+    '#rp-wp-list .rp-like.on,#rp-wp-list .rp-like.on i{color:#e11d48}' +
+    '#rp-wp-list .rp-like.on i{transform:scale(1.08)}' +
+    '#rp-wp-list .rp-rep{border:0;background:none;padding:2px 0;cursor:pointer;font:800 .72rem Cairo,sans-serif;color:#64748b}' +
+    '#rp-wp-list .rp-wp-rp{margin-right:34px;padding-right:10px;border-right:2px solid rgba(127,127,127,.22)}' +
+    '#rp-wp-list .rp-wp-rp .rp-wp-ct{font-size:.9em}' +
+    '#rp-wp-list .rp-repbox{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;clear:both;margin:12px 0 4px;padding-top:10px;border-top:1px dashed rgba(127,127,127,.22)}' +
+    '#rp-wp-list .rp-repbox[hidden]{display:none}' +
+    '#rp-wp-list .rp-repbox input{flex:1 1 auto;min-width:0;width:100%;height:38px;box-sizing:border-box;border:1px solid rgba(127,127,127,.3);background:transparent;border-radius:999px;padding:0 14px;font:700 .8rem Cairo,sans-serif;color:inherit;line-height:36px}' +
+    '#rp-wp-list .rp-repbox button{flex:0 0 auto;height:38px;border:0;border-radius:999px;padding:0 16px;font:800 .78rem Cairo,sans-serif;background:#14532d;color:#fff;cursor:pointer}' +
     '#rp-wp-pill button{flex:none;position:relative;width:42px;height:44px;padding:0;color:#cfe8dc;transition:transform .12s,color .12s}' +
     '#rp-wp-pill button i{font-size:2.1rem;line-height:44px;color:inherit}' +
     '#rp-wp-pill button em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-top:3px;font:900 .82rem Cairo,sans-serif;font-style:normal;color:#1f4d3c}' +
@@ -13136,7 +13148,12 @@ document.addEventListener('click', function (e) {
     '.rp-wp-ct{margin:3px 0 4px;font-size:.9rem;line-height:1.9;white-space:pre-wrap;word-break:break-word}' +
     '.rp-wp-cd{font-size:.72rem;opacity:.6}' +
     '.rp-wp-empty{text-align:center;padding:50px 20px;opacity:.65;font-weight:700;line-height:2}';
-  if (!document.getElementById('rp-social-style')) document.head.appendChild(st);
+  /* لو نسخة تانية من البلوك ده سبقت وحطت الستايل، بنضيف قواعدنا عليها بدل ما تتجاهل */
+  (function () {
+    var cur = document.getElementById('rp-social-style');
+    if (!cur) { document.head.appendChild(st); return; }
+    if (String(cur.textContent || '').indexOf('rp-repbox') < 0) { cur.textContent = String(cur.textContent || '') + st.textContent; }
+  })();
 
   /* ----- الشريط ----- */
   function buildBar() {
@@ -13237,6 +13254,34 @@ document.addEventListener('click', function (e) {
     }
   }
   function grow(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(220, Math.max(46, ta.scrollHeight + 2)) + 'px'; ta.style.overflow = ta.scrollHeight > 220 ? 'auto' : 'hidden'; }
+  function toggleLike(btn) {
+    if (!logged()) return needLogin('سجّل دخول الأول علشان تعمل لايك');
+    var id = +btn.getAttribute('data-like') || 0; if (!id || btn.__busy) return;
+    btn.__busy = 1;
+    var wasOn = btn.classList.contains('on');
+    btn.classList.toggle('on', !wasOn);
+    var ic = btn.querySelector('i'); if (ic) ic.className = (!wasOn ? 'fa-solid' : 'fa-regular') + ' fa-heart';
+    R.api('/api/pc/like', { method: 'POST', body: { id: id } }).then(function (d) {
+      var on = !!(d && d.on), n = d && typeof d.n === 'number' ? d.n : 0;
+      btn.classList.toggle('on', on);
+      var ic2 = btn.querySelector('i'); if (ic2) ic2.className = (on ? 'fa-solid' : 'fa-regular') + ' fa-heart';
+      var bEl = btn.querySelector('b'); if (bEl) bEl.textContent = n ? fnum(n) : '';
+    }).catch(function (e) { btn.classList.toggle('on', wasOn); var ic3 = btn.querySelector('i'); if (ic3) ic3.className = (wasOn ? 'fa-solid' : 'fa-regular') + ' fa-heart'; toast((e && e.message) || 'مش عارف يسجّل اللايك دلوقتي'); }).then(function () { btn.__busy = 0; });
+  }
+  function sendReply(parentId, btn) {
+    if (!logged()) return needLogin();
+    var box = document.getElementById('rp-repbox-' + parentId); if (!box) return;
+    var inp = box.querySelector('input'), text = inp ? inp.value.trim() : '';
+    if (!text) return;
+    var parent = apiComments().filter(function (c) { return String(c.id) === String(parentId); })[0];
+    var para = parent ? (+parent.para || 0) : 0;
+    if (btn.disabled) return; btn.disabled = true;
+    R.api('/api/pc', { method: 'POST', body: { nid: cmNid(), ch: cmCh(), para: para, text: text, replyTo: +parentId || 0 } })
+      .then(function () { if (inp) inp.value = ''; replyingTo = 0; return apiLoad(); })
+      .then(function () { try { renderList(); refreshBar(); } catch (e) {} })
+      .catch(function (e) { toast((e && e.message) || 'مش عارف ينشر الرد دلوقتي'); })
+      .then(function () { btn.disabled = false; });
+  }
   function renderList() {
     var box = document.getElementById('rp-wp-list'); if (!box) return;
     var cms = apiComments();
@@ -13249,9 +13294,25 @@ document.addEventListener('click', function (e) {
       var snip = '';
       try { var el = ps[p]; if (el) snip = String(el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 90); } catch (e) {}
       var head = '<div class="rp-wp-ph">' + (p > 0 ? ('فقرة ' + p + (snip ? ': «' + esc(snip) + '»' : '')) : 'على الفصل كله') + '</div>';
-      return head + groups[p].map(function (c) {
-        var nm = String(c.name || '?');
-        return '<div class="rp-wp-c"><div class="rp-wp-av">' + esc(nm.charAt(0)) + '</div><div class="rp-wp-cb"><div class="rp-wp-cn">' + esc(nm) + '</div><div class="rp-wp-ct">' + esc(c.text) + '</div><div class="rp-wp-cd">' + esc(fdate(c.ts)) + '</div></div></div>';
+      var list = groups[p], byParent = {}, tops = [];
+      list.forEach(function (c) { var rp = +c.replyTo || 0; if (rp && list.some(function (x) { return +x.id === rp; })) { (byParent[rp] = byParent[rp] || []).push(c); } else { tops.push(c); } });
+      function who(c) {
+        var nm = String(c.name || '?'), uid = +c.uid || 0;
+        var open = uid > 0 ? ' data-rp-uid="' + uid + '" style="cursor:pointer"' : '';
+        return '<div class="rp-wp-av"' + open + '>' + esc(nm.charAt(0)) + '</div><div class="rp-wp-cb"><div class="rp-wp-cn"' + open + '>' + esc(nm) + '</div>';
+      }
+      function acts(c) {
+        var on = !!c.liked, n = +c.likes || 0;
+        return '<div class="rp-wp-ca"><button type="button" class="rp-like' + (on ? ' on' : '') + '" data-like="' + c.id + '" aria-label="لايك"><i class="' + (on ? 'fa-solid' : 'fa-regular') + ' fa-heart"></i><b>' + (n ? fnum(n) : '') + '</b></button>' +
+          '<button type="button" class="rp-rep" data-reply="' + c.id + '"><i class="fa-solid fa-reply"></i> رد</button></div>';
+      }
+      function card(c, small) {
+        return '<div class="rp-wp-c' + (small ? ' rp-wp-rp' : '') + '">' + who(c) +
+          '<div class="rp-wp-ct">' + esc(c.text) + '</div><div class="rp-wp-cd">' + esc(fdate(c.ts)) + '</div>' + acts(c) +
+          '<div class="rp-repbox" id="rp-repbox-' + c.id + '"' + (+c.id === +replyingTo ? '' : ' hidden') + '><input type="text" maxlength="600" placeholder="اكتب ردك على ' + esc(String(c.name || '').slice(0, 20)) + '…"><button type="button" data-replysend="' + c.id + '">إرسال</button></div></div></div>';
+      }
+      return head + tops.map(function (c) {
+        return card(c, false) + (byParent[c.id] || []).map(function (r) { return card(r, true); }).join('');
       }).join('');
     }).join('');
   }
@@ -13264,7 +13325,7 @@ document.addEventListener('click', function (e) {
   }
   function hideSheet() { var s = document.getElementById('rp-wp-sheet'); if (s) s.classList.remove('open'); document.documentElement.style.overflow = ''; }
   function closeSheet() { hideSheet(); if (window.__rpOv) window.__rpOv.close('wp'); }
-  var wpSending = false, voteSending = false;
+  var wpSending = false, voteSending = false, replyingTo = 0;
   function send() {
     var ta = document.getElementById('rp-wp-ta'); if (!ta) return;
     var text = ta.value.trim(); if (!text) return;
@@ -13286,6 +13347,21 @@ document.addEventListener('click', function (e) {
   document.addEventListener('click', function (e) {
     var pillBtn = e.target.closest && e.target.closest('[data-wp-rate]');
     if (pillBtn) { document.getElementById('rp-wp-pill').classList.remove('open'); var rn = +pillBtn.getAttribute('data-wp-rate'); loadCm().then(function () { vote(rn); }); return; }
+    /* قلب / رد / فتح بروفايل صاحب التعليق */
+    var lk = e.target.closest && e.target.closest('[data-like]');
+    if (lk) { toggleLike(lk); return; }
+    var rp = e.target.closest && e.target.closest('[data-reply]');
+    if (rp) {
+      var rid = +rp.getAttribute('data-reply') || 0;
+      replyingTo = (replyingTo === rid) ? 0 : rid;
+      renderList();
+      if (replyingTo) setTimeout(function () { var bx = document.getElementById('rp-repbox-' + replyingTo); var inp = bx && bx.querySelector('input'); if (inp) { try { inp.focus(); } catch (x) {} } }, 80);
+      return;
+    }
+    var rs = e.target.closest && e.target.closest('[data-replysend]');
+    if (rs) { sendReply(rs.getAttribute('data-replysend'), rs); return; }
+    var au = e.target.closest && e.target.closest('[data-rp-uid]');
+    if (au) { var uid = +au.getAttribute('data-rp-uid') || 0; if (uid > 0 && window.rpOpenProfile) { try { window.rpOpenProfile(uid); } catch (x) {} } return; }
     var b = e.target.closest && e.target.closest('[data-wp]');
     var pill = document.getElementById('rp-wp-pill');
     if (!b) { if (pill && pill.classList.contains('open') && !(e.target.closest && e.target.closest('#rp-wp-pill'))) pill.classList.remove('open'); return; }
