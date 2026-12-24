@@ -1259,6 +1259,25 @@ header #theme-icon.fa-moon{font-size:22px!important;line-height:1!important;-web
 @keyframes rpDrawC{0%,6%{stroke-dasharray:.13 .87;stroke-dashoffset:1}37.5%{stroke-dasharray:.13 .87;stroke-dashoffset:0}40%{stroke-dasharray:1 1;stroke-dashoffset:1;animation-timing-function:cubic-bezier(.5,.05,.3,1)}74%{stroke-dasharray:1 1;stroke-dashoffset:0}100%{stroke-dasharray:1 1;stroke-dashoffset:0}}
 @keyframes rpDrawHold{0%,96.4%{opacity:1}100%{opacity:0}}100%{opacity:0}}
 </style><style>@keyframes rppdfsp{to{transform:rotate(360deg)}}</style><style>' + fc + '</style>
+<style id="rp-toast-glass">
+/* قاعدة واحدة لكل الرسائل المنبثقة (توست/تأكيد/خطأ): نفس زجاج الشريط السفلي — نفس البلور ونفس الحدود ونفس الظل، والنهاري والليلي بنفس الدرجة */
+:root{--rp-note-bf:blur(3px) saturate(1.15);--rp-note-ring:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 0 3px 6px -5px rgba(255,255,255,.15);--rp-note-sh:0 10px 22px -12px rgba(15,23,42,.2),0 1px 4px rgba(15,23,42,.05);--rp-note-veil:rgba(255,255,255,.46);--rp-note-grad:linear-gradient(135deg,rgba(255,255,255,.02),rgba(20,28,26,.03));--rp-note-fg:#0f2a22}
+html.dark{--rp-note-ring:inset 0 1.2px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.10);--rp-note-sh:0 12px 26px -12px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.25);--rp-note-veil:rgba(10,18,15,.5);--rp-note-grad:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 52%,rgba(255,255,255,.035));--rp-note-fg:#e8f0ec}
+#toast{
+  background:var(--rp-note-grad),var(--rp-note-veil)!important;
+  -webkit-backdrop-filter:var(--rp-note-bf)!important;backdrop-filter:var(--rp-note-bf)!important;
+  border:0!important;border-radius:999px!important;
+  box-shadow:var(--rp-note-ring),var(--rp-note-sh)!important;
+  color:var(--rp-note-fg)!important;
+  left:0!important;right:0!important;margin:0 auto!important;width:max-content!important;
+  bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;
+  padding:12px 22px!important;gap:9px!important;max-width:calc(100vw - 40px)!important;
+  font-family:var(--ui-font,Cairo,sans-serif);
+}
+#toast #toast-message{color:inherit!important;font-weight:900!important;letter-spacing:.1px}
+#toast i{color:inherit!important;opacity:.92}
+@media (prefers-reduced-motion:reduce){#toast{transition:none!important}}
+</style>
 </head>
 <body class="bg-parchment text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
 <script>document.documentElement.classList.add("rp-boot");window.__rpBootChk=function(){if(window.__rpRowsOk&&window.__rpHeroOk)requestAnimationFrame(function(){setTimeout(function(){document.documentElement.classList.remove("rp-boot")},60)})};setTimeout(function(){document.documentElement.classList.remove("rp-boot")},350);</script>
