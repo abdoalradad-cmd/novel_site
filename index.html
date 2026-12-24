@@ -8993,7 +8993,28 @@ document.addEventListener('click', function (e) {
     }).catch(function () {});
   }
   window.__rpLoadBc = loadBc;
-  window.rpDelNotif = function (id) { var d = getDel(); if (d.indexOf(id) < 0) d.push(id); setDel(d); paintBell(); render([]); };
+  window.rpDelNotif = function (id) {
+    var sid = String(id == null ? '' : id);
+    function hide() { var d = getDel(); if (d.indexOf(sid) < 0) d.push(sid); setDel(d); paintBell(); render([]); }
+    function say(m) { try { toast(m); } catch (e) { try { showToast(m); } catch (x) {} } }
+    var num = /^n(\d+)$/.exec(sid);
+    if (num) {
+      var b = '', tok = '';
+      try { b = String(cfg().apiUrl || '').replace(/\/+$/, ''); } catch (e) {}
+      try { tok = localStorage.getItem('rp_token') || ''; } catch (e) {}
+      if (b && tok) {
+        fetch(b + '/api/me/notes/del', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ id: +num[1] }) })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.ok) { hide(); say('الإشعار اتمسح 🗑️'); }
+            else { say((d && d.error) || 'مش عارف يمسح الإشعار دلوقتي'); }
+          })
+          .catch(function () { say('مش عارف يمسح الإشعار دلوقتي'); });
+        return;
+      }
+    }
+    hide();
+  };
   window.rpClearNotifs = function () { if (!confirm('تمسح كل الإشعارات من عندك؟')) return; var d = getDel(); list().forEach(function (n) { if (d.indexOf(n.id) < 0) d.push(n.id); }); setDel(d); paintBell(); render([]); };
   setTimeout(loadBc, 1200); setInterval(loadBc, 300000); document.addEventListener('visibilitychange', function () { if (!document.hidden) loadBc(); });
   function siteList() { var c = cfg(); return (c && Array.isArray(c.notifications)) ? c.notifications : []; }
