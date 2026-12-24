@@ -13052,7 +13052,18 @@ document.addEventListener('click', function (e) {
   var rdBusy = false;
   function loadReads() {
     if (!base() || rdBusy) return; rdBusy = true;
+    /* كاش قصير (٣ دقايق) لأرقام القراءات: نفس الرقم بيتقري كتير ومش بيتغير غير مع قراءة جديدة.
+       قراءتك انت بتتزود محليًا فورًا (تحت في __rpReadCh) فالأرقام مش بتتأخر. */
+    try {
+      var rc = JSON.parse(localStorage.getItem('rp_rd_c3') || 'null');
+      if (rc && rc.d && rc.t && (Date.now() - rc.t) < 120000) {
+        rdBusy = false; READS = rc.d.reads || {}; readsOk = true;
+        try { var ep0 = String(rc.d.epoch || 0), old0 = localStorage.getItem('rp_rd_epoch'); if (old0 !== ep0) { rdSeen = {}; localStorage.removeItem(RDK); localStorage.setItem('rp_rd_epoch', ep0); } } catch (e) {}
+        schedule(); return;
+      }
+    } catch (e) {}
     fetch(base() + '/api/reads').then(function (r) { rdBusy = false; return r.json(); }).then(function (d) { READS = d.reads || {}; readsOk = true; try { localStorage.setItem(RDC, JSON.stringify({ reads: READS })); } catch (e) {}
+      try { localStorage.setItem('rp_rd_c3', JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
       try { var ep = String(d.epoch || 0), old = localStorage.getItem('rp_rd_epoch'); if (old !== ep) { rdSeen = {}; localStorage.removeItem(RDK); localStorage.setItem('rp_rd_epoch', ep); } } catch (e) {}
       schedule(); }).catch(function () { rdBusy = false; });
   }
