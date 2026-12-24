@@ -17157,6 +17157,11 @@ html.dark .rpw-wrow{background:#111c2e;border-color:#1e293b}
 .rpw-wrow.first .rpw-medal{background:linear-gradient(135deg,#f59e0b,#b45309)}
 .rpw-wrow.second .rpw-medal{background:linear-gradient(135deg,#94a3b8,#475569)}
 .rpw-wrow b{font-size:.95rem}.rpw-wrow small{display:block;color:#64748b;font-size:.72rem}
+.rpw-pnum{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px dashed rgba(148,163,184,.35)}
+.rpw-pnum:last-of-type{border-bottom:0}
+.rpw-pnum b{font-size:.95rem;font-weight:900;color:#10b981}
+html.dark .rpw-pnum b{color:#34d399}
+.rpw-pmore{margin-top:6px;opacity:.75;font-size:.7rem}
 .rpw-gate{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid #e6ece6;background:#f8faf8;margin-bottom:8px}
 html.dark .rpw-gate{background:#111c2e;border-color:#1e293b}
 .rpw-gate.ok{border-color:#10b981;background:rgba(16,185,129,.08)}
@@ -17222,13 +17227,20 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     var m = Math.ceil(ms / 60000), hh = Math.floor(m / 60), mm = m % 60;
     return hh > 0 ? (hh + ' ساعة' + (mm ? ' و' + mm + ' دقيقة' : '')) : (mm + ' دقيقة');
   }
+  function durText(h) {
+    h = Math.round(+h || 0);
+    if (h === 1) return 'ساعة واحدة';
+    if (h === 2) return 'ساعتين';
+    if (h >= 3 && h <= 10) return h + ' ساعات';
+    return h + ' ساعة';
+  }
   function blockText(m) {
     if (!m) return '';
     if (m.blocked === 'off') return 'المسابقة مش شغالة دلوقتي';
     if (m.blocked === 'done') return 'المسابقة خلصت — كسب اتنين خلاص 🏆';
     if (m.blocked === 'notready') return 'المسابقة لسه بتتظبط، جرّب تاني بعد شوية';
 
-    if (m.blocked === 'other') return 'أنت لفيت بحساب تاني خلال الـ12 ساعة دي، متحاولش تغش!';
+    if (m.blocked === 'other') return 'أنت لفيت بحساب تاني خلال آخر ' + durText(st && st.hours) + '، متحاولش تغش!';
     if (m.blocked === 'wait') return 'اللفة الجاية بعد ' + fmtLeft(m.left);
     return '';
   }
@@ -17306,9 +17318,15 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       return '<div class="rpw-prow' + (p.rank ? ' win' : '') + '"><span class="rpw-rank">' + (p.rank ? '🏆' : (i + 1)) + '</span>' + av +
         '<div class="rpw-pinfo"><b>' + esc(p.name) + '</b><small>' + (p.n || 0) + ' من ' + n + '</small><div class="rpw-mboxes">' + boxes + '</div></div></div>';
     }).join('');
-    if (tot) tot.textContent = (st.playersTotal > ps.length)
-      ? ('بيظهر أعلى ' + ps.length + ' من ' + st.playersTotal + ' لاعب — الترتيب بالأكثر حروفًا.')
-      : ('إجمالي المشاركين: ' + (st.playersTotal || ps.length));
+    if (tot) {
+      var allP = (typeof st.spinsUsers === 'number') ? st.spinsUsers : (st.playersTotal || ps.length);
+      var winP = (st.playersTotal || ps.length);
+      var spinsAll = (typeof st.spinsAll === 'number') ? st.spinsAll : 0;
+      tot.innerHTML = '<div class="rpw-pnum"><span>إجمالي المشاركين الكلي:</span><b>' + allP + '</b></div>' +
+        '<div class="rpw-pnum"><span>إجمالي اللي كسب حروف:</span><b>' + winP + '</b></div>' +
+        '<div class="rpw-pnum"><span>إجمالي عدد اللفات حتى الآن:</span><b>' + spinsAll + '</b></div>' +
+        (winP > ps.length ? '<div class="rpw-pmore">بيظهر أعلى ' + ps.length + ' من ' + winP + ' لاعب — الترتيب بالأكثر حروفًا.</div>' : '');
+    }
   }
   function paintGate() {
     var box = $('rpw-gate'); if (!box || !st) return;
@@ -17337,7 +17355,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     if (gc) gc.style.display = st.stopped ? 'none' : '';
     b.disabled = !!st.me.blocked;
     b.textContent = st.me.blocked === 'done' ? 'المسابقة وقفت' : (st.me.blocked === 'wait' || st.me.blocked === 'other' ? 'استنى العدّاد' : 'لف البكرة');
-    if (tm) tm.textContent = st.me.blocked === 'other' ? 'أنت لفيت بحساب تاني خلال الـ12 ساعة دي، متحاولش تغش!' : '';
+    if (tm) tm.textContent = st.me.blocked === 'other' ? ('أنت لفيت بحساب تاني خلال آخر ' + durText(st.hours) + '، متحاولش تغش!') : '';
   }
   function render() {
     if (!st) return;
