@@ -1277,6 +1277,18 @@ html.dark{--rp-note-ring:inset 0 1.2px 0 rgba(255,255,255,.18),inset 0 -1px 0 rg
 #toast #toast-message{color:inherit!important;font-weight:900!important;letter-spacing:.1px}
 #toast i{color:inherit!important;opacity:.92}
 @media (prefers-reduced-motion:reduce){#toast{transition:none!important}}
+/* تأمين: نفس القاعدة على الصندوق القديم لو اتنادى من أي إضافة قديمة */
+#simple-toast-msg{
+  background:var(--rp-note-grad),var(--rp-note-veil)!important;
+  -webkit-backdrop-filter:var(--rp-note-bf)!important;backdrop-filter:var(--rp-note-bf)!important;
+  border:0!important;border-radius:999px!important;
+  box-shadow:var(--rp-note-ring),var(--rp-note-sh)!important;
+  color:var(--rp-note-fg)!important;
+  bottom:calc(116px + env(safe-area-inset-bottom,0px))!important;
+  padding:12px 22px!important;gap:9px!important;max-width:calc(100vw - 40px)!important;
+  font-family:var(--ui-font,Cairo,sans-serif);
+}
+#simple-toast-msg span{color:inherit!important}
 </style>
 </head>
 <body class="bg-parchment text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
