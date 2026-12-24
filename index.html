@@ -12934,6 +12934,7 @@ document.addEventListener('click', function (e) {
   try { var c3 = JSON.parse(localStorage.getItem(SCK) || 'null'); if (c3 && c3.meta) META = c3.meta; } catch (e) {}
   /* بيانات السيرفر (العنوان/النبذة/التصنيف...) بتحل محل البيانات المدفونة في الموقع لنفس الرواية */
   function applyMeta() { try { novels.forEach(function (n) { if (n.isUser) return; var m = META[n.id]; if (!m) return;
+    if (m.gp !== undefined) n.galPrice = +m.gp || 0;
     if (m.t) n.title = m.t; if (m.s !== undefined && m.s !== null) n.subtitle = m.s; if (m.a) n.author = m.a; if (m.g) n.genre = m.g; if (m.y) n.synopsis = m.y; if (m.st) n.status = m.st; }); } catch (e) {} }
   function applySC() { applyMeta(); try { novels.forEach(function (n) { if (!n.isUser && SC[n.id]) { if (n._cv0 === undefined) n._cv0 = n.coverImg; n.coverImg = (/^https:\/\/[^\s<>"']+$/i.test(SC[n.id]) ? SC[n.id] : n.coverImg).replace(/&amp;/g, '&').replace(/&/g, '&amp;'); } }); } catch (e) {} }
   var scBusy = false;
