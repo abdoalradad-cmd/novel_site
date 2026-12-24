@@ -1290,6 +1290,7 @@ html.dark{--rp-note-ring:inset 0 1.2px 0 rgba(255,255,255,.18),inset 0 -1px 0 rg
 }
 #simple-toast-msg span{color:inherit!important}
 </style>
+<script>/* رسائل الأدمن تبقى بنفس التوست بدل alert */window.rpMsg=function(m){try{if(typeof showToast==="function"){showToast(String(m));return}}catch(e){}try{alert(m)}catch(e){}};</script>
 </head>
 <body class="bg-parchment text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
 <script>document.documentElement.classList.add("rp-boot");window.__rpBootChk=function(){if(window.__rpRowsOk&&window.__rpHeroOk)requestAnimationFrame(function(){setTimeout(function(){document.documentElement.classList.remove("rp-boot")},60)})};setTimeout(function(){document.documentElement.classList.remove("rp-boot")},350);</script>
@@ -5220,7 +5221,7 @@ html.dark{--rp-note-ring:inset 0 1.2px 0 rgba(255,255,255,.18),inset 0 -1px 0 rg
         async function exportProductionIndexHtml() {
             saveAllData();
             let bundle;
-            try { bundle = await buildPublishBundle(); } catch (err) { alert('❌ ' + err.message); return; }
+            try { bundle = await buildPublishBundle(); } catch (err) { rpMsg('❌ ' + err.message); return; }
 
             const lockMode = document.querySelector('input[name="export-lock-mode"]:checked')?.value || 'secret';
             const allowSecretUnlock = (lockMode === 'secret');
@@ -14156,7 +14157,7 @@ window.NX_CLOUD_TTS_URL = window.NX_CLOUD_TTS_URL || '';
                 };
                 localStorage.setItem('safe_novel_social', JSON.stringify(links));
                 applyLinks(links);
-                alert('تم حفظ روابط السوشيال ميديا بنجاح! 🎉');
+                rpMsg('تم حفظ روابط السوشيال ميديا بنجاح! 🎉');
             };
         }
         
@@ -14222,7 +14223,7 @@ window.NX_CLOUD_TTS_URL = window.NX_CLOUD_TTS_URL || '';
                     wattpad: document.getElementById('input-wt-link').value.trim()
                 };
                 localStorage.setItem('my_novel_social_links', JSON.stringify(links));
-                alert('تم حفظ اللينكات بنجاح يا غالي! 🎉\nسيتم فتحها الآن عند الضغط على أزرار السوشيال في الموقع.');
+                rpMsg('تم حفظ اللينكات بنجاح يا غالي! 🎉\nسيتم فتحها الآن عند الضغط على أزرار السوشيال في الموقع.');
             };
         }
     }
@@ -15111,7 +15112,7 @@ window.addEventListener('load', () => {
         const branch = (branchInput && branchInput.value.trim()) ? branchInput.value.trim() : GITHUB_BRANCH;
 
         if (!token) {
-            alert("⚠️ الرجاء إدخال كود GitHub Personal Access Token أولاً!");
+            rpMsg("⚠️ الرجاء إدخال كود GitHub Personal Access Token أولاً!");
             if (tokenInput) tokenInput.focus();
             return;
         }
@@ -15180,10 +15181,10 @@ window.addEventListener('load', () => {
             } catch (e) { console.warn('version.json', e); }
 
             updateSyncStatusBadge("تم التحديث على GitHub + Firebase 🚀", "emerald");
-            alert("✅ تم رفع التعديلات على GitHub. قد تستغرق الصفحة دقيقة لتظهر للقراء.");
+            rpMsg("✅ تم رفع التعديلات على GitHub. قد تستغرق الصفحة دقيقة لتظهر للقراء.");
         } catch (error) {
             console.error("GitHub Push Error:", error);
-            alert("❌ حدث خطأ أثناء الرفع على GitHub:\n" + error.message);
+            rpMsg("❌ حدث خطأ أثناء الرفع على GitHub:\n" + error.message);
             updateSyncStatusBadge("فشل الرفع على GitHub ⚠️", "red");
         } finally {
             btn.disabled = false;
