@@ -9016,7 +9016,7 @@ document.addEventListener('click', function (e) {
     hide();
   };
   window.rpClearNotifs = function () { if (!confirm('تمسح كل الإشعارات من عندك؟')) return; var d = getDel(); list().forEach(function (n) { if (d.indexOf(n.id) < 0) d.push(n.id); }); setDel(d); paintBell(); render([]); };
-  setTimeout(loadBc, 1200); setInterval(loadBc, 300000); document.addEventListener('visibilitychange', function () { if (!document.hidden) loadBc(); });
+  setTimeout(loadBc, 1200); document.addEventListener('visibilitychange', function () { if (!document.hidden) loadBc(); });
   function siteList() { var c = cfg(); return (c && Array.isArray(c.notifications)) ? c.notifications : []; }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
   function linkify(raw) {
@@ -9055,6 +9055,8 @@ document.addEventListener('click', function (e) {
   }
   window.rpOpenNotifications = function () {
     var pg = $('rp-notif-page'); if (!pg) return;
+    try { if (window.__rpFeedLoad) window.__rpFeedLoad(); } catch (e) {}
+    try { if (window.__rpLoadBc) window.__rpLoadBc(); } catch (e) {}
     var fresh = unreadIds();
     render(fresh);
     pg.classList.add('open'); pg.setAttribute('aria-hidden', 'false'); pg.scrollTop = 0;
@@ -9959,7 +9961,7 @@ document.addEventListener('click', function (e) {
     var now = Date.now();
     if (freshBusy || (!force && now - freshAt < 15000)) return;
     freshBusy = true; freshAt = now;
-    fetch(base() + '/api/novels?fresh=' + now, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    fetch(base() + '/api/novels?v=' + encodeURIComponent(lastVer || '0'), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       freshBusy = false;
       if (!d || !Array.isArray(d.novels) || !d.novels.length) return;
       var sig = ''; try { sig = JSON.stringify(d); } catch (e) {}
@@ -9995,8 +9997,7 @@ document.addEventListener('click', function (e) {
   function activeNow() { return visibleNow() && readingNow(); }
   function scheduleVer() {
     clearVer();
-    if (!activeNow()) return;
-    verTimer = setTimeout(pollVer, 15000);
+    /* مفيش فحص دوري: التغيير بيوصل من إشارة Firebase (live/novels) وبنطلب ساعتها بس */
   }
   function pollVer() {
     clearVer();
@@ -10014,7 +10015,6 @@ document.addEventListener('click', function (e) {
   window.rpVerPoke = function () { lastVer = ''; try { window.rpFreshNovels(true); } catch (e) {} try { pollVer(); } catch (e) {} };
   window.rpVerSync = function () { if (activeNow()) { if (!verTimer && !verBusy) pollVer(); } else clearVer(); };
   setTimeout(pollVer, 2500);
-  setInterval(function () { try { window.rpVerSync(); } catch (e) {} }, 2000);
   document.addEventListener('visibilitychange', function () {
     if (visibleNow()) { try { window.rpFreshNovels(0); } catch (e) {} try { pollVer(); } catch (e) {} }
     else { clearVer(); }
@@ -10391,6 +10391,7 @@ document.addEventListener('click', function (e) {
       try { window.__rpPaintBell && window.__rpPaintBell(); } catch (e) {}
     }).catch(function () {});
   }
+  window.__rpFeedLoad = loadFeed;
   window.rpOpenFeedNovel = function (nid) {
     try { window.rpCloseNotifications && window.rpCloseNotifications(); } catch (e) {}
     if (nid === 'ord' || nid === 'ordadm') { setTimeout(function () { try { window.rpOpenAccount(); setTimeout(function () { try { if (nid === 'ordadm' && window.__rpOpenSales) window.__rpOpenSales(); } catch (e) {} }, 250); } catch (e) {} }, 150); return; }
@@ -13504,7 +13505,7 @@ document.addEventListener('click', function (e) {
   if (typeof oOpen === 'function') window.openChapterReader = function () { closeSheet(); var r = oOpen.apply(this, arguments); setTimeout(function () { try { refreshBar(); } catch (x) {} }, 150); return r; };
   document.addEventListener('rp-auth-changed', function () { try { renderTop(); refreshBar(); } catch (x) {} });
   window.addEventListener('load', function () { setTimeout(function () { try { refreshBar(); } catch (x) {} }, 900); });
-  setInterval(function () { try { if (document.getElementById('chapter-comments-section')) refreshBar(); } catch (x) {} }, 3000);
+  /* مفيش مؤقت: شريط التعليقات بيتحدّث مع فتح اللوحة أو مع إشارة Firebase، مش كل 3 ثواني */
 
   /* زر المفضلة تحت زرّي قراءة الرواية وتحميل PDF */
   function favOn(id) { try { var o = JSON.parse(localStorage.getItem('nx_reader_v1') || '{}'); return (o.favs || []).indexOf(id) !== -1; } catch (e) { return false; } }
@@ -15020,10 +15021,16 @@ window.addEventListener('load', () => {
             window.__rpLiveC = setTimeout(function () {
               try {
                 var ov = document.getElementById('rp-pc-ov');
-                if (!ov) return;
-                if (window.__rpFetchCounts) window.__rpFetchCounts();
-                var p = window.__rpSheetPara ? window.__rpSheetPara() : -1;
-                if (p >= 0 && window.__rpFetchPara) window.__rpFetchPara(p);
+                if (ov) {
+                  if (window.__rpFetchCounts) window.__rpFetchCounts();
+                  var p = window.__rpSheetPara ? window.__rpSheetPara() : -1;
+                  if (p >= 0 && window.__rpFetchPara) window.__rpFetchPara(p);
+                }
+              } catch (e) {}
+              /* لوحة التعليقات: بنجيب التعليقات بس لما الإشارة تقول فيه لايك/تصويت/تعليق جديد */
+              try {
+                var sh = document.getElementById('rp-wp-sheet');
+                if (sh && sh.classList.contains('open') && window.__rpCmtReload) window.__rpCmtReload();
               } catch (e) {}
             }, 400);
           });
@@ -15140,11 +15147,24 @@ window.addEventListener('load', () => {
                   rpLiveSchedule(Math.min(20000, 2000 * rpLiveFails));
                 });
             }
+            /* مفيش بولنج ولا طلب دوري: إشارة Firebase (live/novels) هي اللي بتقول فيه جديد.
+               الفحص الدوري بيشتغل بس لو Firebase نفسه مش متصل (احتياطي كل 60 ثانية). */
+            RP_FAST = 60000; RP_SLOW = 60000;
+            function rpRtWatch() {
+              try {
+                if (typeof db === 'undefined' || !db || !db.ref) { rpPollStart(); return; }
+                db.ref('.info/connected').on('value', function (s) {
+                  var ok = !!(s && s.val() === true);
+                  window.__rpRtOk = ok;
+                  if (ok) rpPollStop(); else rpPollStart();
+                });
+              } catch (e) { rpPollStart(); }
+            }
+            rpRtWatch();
             document.addEventListener('visibilitychange', function () {
-              if (document.hidden) { rpLiveStop(); }
-              else { rpLiveStop(); rpLiveOpen(); }
+              if (document.hidden) { rpLiveStop(); rpPollStop(); }
+              else { rpLiveStop(); rpPollStart(); rpPollStop(); try { if (window.__rpRtOk) rpPollStop(); else rpPollStart(); } catch (e) {} }
             });
-            rpLiveOpen();
           } catch (e) {}
 
           db.ref('live/novels').on('value', function () {
