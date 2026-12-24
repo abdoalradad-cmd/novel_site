@@ -13997,12 +13997,13 @@ function actBox() {
   var oSave = window.handleSaveNovel;
   if (typeof oSave === 'function') window.handleSaveNovel = function (e) {
     var idEl = $('edit-novel-id'), existing = idEl ? idEl.value : '', c = $('form-novel-paper'), paper = !!(c && c.checked);
+    var __gc0 = $('form-novel-gal'), __gi0 = $('form-novel-galprice');
+    var __galOn = !!(__gc0 && __gc0.checked), __galVal = __galOn ? Math.max(0, Math.round(parseFloat((__gi0 && __gi0.value) || '0') || 0)) : 0;
     var r = oSave.apply(this, arguments);
     try { var t = existing ? novelById(existing) : novels[0]; if (t && t.isPaper !== paper) { t.isPaper = paper; saveAllData(); if (window.rpRenderRows) window.rpRenderRows(); } } catch (x) {}
     /* سعر المعرض: يتحفظ في الداتابيز مع الرواية */
     try {
-      var gc = $('form-novel-gal'), gi = $('form-novel-galprice');
-      var on = !!(gc && gc.checked), val = on ? Math.max(0, Math.round(parseFloat((gi && gi.value) || '0') || 0)) : 0;
+      var on = __galOn, val = __galVal;
       if (on && !val) { try { toast('اكتب سعر الرواية في المعرض أو شيل العلامة'); } catch (x1) {} }
       var tv = existing ? novelById(existing) : novels[0];
       if (tv) {
