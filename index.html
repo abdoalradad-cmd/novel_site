@@ -13088,6 +13088,7 @@ document.addEventListener('click', function (e) {
   function key() { return G('currentNovelId') + '__' + G('currentChapterIndex'); }
   /* ----- تعليقات الفصل من السيرفر (/api/pc) — هي نفسها تعليقات الفقرات ----- */
   var API_CM = { k: '', items: [] };
+  var LIKE_OV = {};   /* حالة اللايك المتفائلة: بتمنع أي re-render قديم إنه يرجّع القلب */
   function cmNid() { try { var v = G('currentNovelId'); return v == null ? '' : String(v); } catch (e) { return ''; } }
   function cmCh() { try { var v = G('currentChapterIndex'); return (v == null || isNaN(+v)) ? -1 : +v; } catch (e) { return -1; } }
   function apiKey() { return cmNid() + '|' + cmCh(); }
@@ -13096,6 +13097,7 @@ document.addEventListener('click', function (e) {
     return R.api('/api/pc?nid=' + encodeURIComponent(cmNid()) + '&ch=' + cmCh())
       .then(function (d) {
         var items = ((d && d.items) || []).filter(function (x) { return x.kind !== 'e'; });
+        items.forEach(function (c) { var o = LIKE_OV[c.id]; if (o && Date.now() - o.ts < 20000) { c.liked = o.on; c.likes = o.n; } });
         if (apiKey() === k) API_CM = { k: k, items: items };
         return items;
       }).catch(function () { return []; });
@@ -13292,14 +13294,31 @@ document.addEventListener('click', function (e) {
     var id = +btn.getAttribute('data-like') || 0; if (!id || btn.__busy) return;
     btn.__busy = 1;
     var wasOn = btn.classList.contains('on');
-    btn.classList.toggle('on', !wasOn);
-    var ic = btn.querySelector('i'); if (ic) ic.className = (!wasOn ? 'fa-solid' : 'fa-regular') + ' fa-heart';
+    var bEl0 = btn.querySelector('b'), curN = +(String((bEl0 && bEl0.textContent) || '0').replace(/[^\d]/g, '')) || 0;
+    var optOn = !wasOn, optN = Math.max(0, curN + (wasOn ? -1 : 1));
+    /* بنحط الحالة في الموديل فورًا: القائمة بتتعاد كل 3 ثواني من السيرفر، وأي رد قديم كان بيرجّع القلب */
+    LIKE_OV[id] = { on: optOn, n: optN, ts: Date.now() };
+    (API_CM.items || []).forEach(function (c) { if (+c.id === id) { c.liked = optOn; c.likes = optN; } });
+    btn.classList.toggle('on', optOn);
+    var ic = btn.querySelector('i'); if (ic) ic.className = (optOn ? 'fa-solid' : 'fa-regular') + ' fa-heart';
+    if (bEl0) bEl0.textContent = optN ? fnum(optN) : '';
     R.api('/api/pc/like', { method: 'POST', body: { id: id } }).then(function (d) {
       var on = !!(d && d.on), n = d && typeof d.n === 'number' ? d.n : 0;
-      btn.classList.toggle('on', on);
-      var ic2 = btn.querySelector('i'); if (ic2) ic2.className = (on ? 'fa-solid' : 'fa-regular') + ' fa-heart';
-      var bEl = btn.querySelector('b'); if (bEl) bEl.textContent = n ? fnum(n) : '';
-    }).catch(function (e) { btn.classList.toggle('on', wasOn); var ic3 = btn.querySelector('i'); if (ic3) ic3.className = (wasOn ? 'fa-solid' : 'fa-regular') + ' fa-heart'; toast((e && e.message) || 'مش عارف يسجّل اللايك دلوقتي'); }).then(function () { btn.__busy = 0; });
+      LIKE_OV[id] = { on: on, n: n, ts: Date.now() };
+      (API_CM.items || []).forEach(function (c) { if (+c.id === id) { c.liked = on; c.likes = n; } });
+      var b2 = document.querySelector('.rp-like[data-like="' + id + '"]') || btn;
+      b2.classList.toggle('on', on);
+      var ic2 = b2.querySelector('i'); if (ic2) ic2.className = (on ? 'fa-solid' : 'fa-regular') + ' fa-heart';
+      var bEl = b2.querySelector('b'); if (bEl) bEl.textContent = n ? fnum(n) : '';
+    }).catch(function (e) {
+      delete LIKE_OV[id];
+      (API_CM.items || []).forEach(function (c) { if (+c.id === id) { c.liked = wasOn; c.likes = curN; } });
+      var b3 = document.querySelector('.rp-like[data-like="' + id + '"]') || btn;
+      b3.classList.toggle('on', wasOn);
+      var ic3 = b3.querySelector('i'); if (ic3) ic3.className = (wasOn ? 'fa-solid' : 'fa-regular') + ' fa-heart';
+      var bEl3 = b3.querySelector('b'); if (bEl3) bEl3.textContent = curN ? fnum(curN) : '';
+      toast((e && e.message) || 'مش عارف يسجّل لايكك دلوقتي');
+    }).then(function () { btn.__busy = 0; });
   }
   function sendReply(parentId, btn) {
     if (!logged()) return needLogin();
