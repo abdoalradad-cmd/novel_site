@@ -13361,7 +13361,15 @@ document.addEventListener('click', function (e) {
     var rs = e.target.closest && e.target.closest('[data-replysend]');
     if (rs) { sendReply(rs.getAttribute('data-replysend'), rs); return; }
     var au = e.target.closest && e.target.closest('[data-rp-uid]');
-    if (au) { var uid = +au.getAttribute('data-rp-uid') || 0; if (uid > 0 && window.rpOpenProfile) { try { window.rpOpenProfile(uid); } catch (x) {} } return; }
+    if (au) {
+      var uid = +au.getAttribute('data-rp-uid') || 0;
+      if (uid > 0 && window.rpOpenProfile) {
+        /* نقفل لوحة التعليقات الأول علشان صفحة البروفايل تبان مش مستخبية تحتها */
+        try { closeSheet(); } catch (x) {}
+        try { window.rpOpenProfile(uid); } catch (x) {}
+      }
+      return;
+    }
     var b = e.target.closest && e.target.closest('[data-wp]');
     var pill = document.getElementById('rp-wp-pill');
     if (!b) { if (pill && pill.classList.contains('open') && !(e.target.closest && e.target.closest('#rp-wp-pill'))) pill.classList.remove('open'); return; }
