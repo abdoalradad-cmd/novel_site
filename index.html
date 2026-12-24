@@ -13970,14 +13970,18 @@ function actBox() {
     var w = document.createElement('label'); w.className = lab.className; w.style.marginTop = '8px';
     w.innerHTML = '<input type="checkbox" id="form-novel-paper" class="w-4 h-4 accent-amber-500 rounded"><span class="text-xs sm:text-sm font-black text-amber-800 dark:text-amber-300">📖 رواية ورقية (تظهر في صف «الروايات الورقية» ولا يمكن تحميلها PDF)</span>';
     lab.parentNode.insertBefore(w, lab.nextSibling);
-    /* سعر الرواية في المعرض */
+  }
+  function ensureGal() {
+    if ($('form-novel-gal-wrap')) return;
+    var pc = $('form-novel-paper'); if (!pc) return;
+    var lab = pc.closest('label'); if (!lab || !lab.parentNode) return;
     var g = document.createElement('div'); g.id = 'form-novel-gal-wrap'; g.style.marginTop = '8px';
     g.innerHTML = '<label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" id="form-novel-gal" class="w-4 h-4 accent-emerald-600 rounded"><span class="text-xs sm:text-sm font-black text-emerald-800 dark:text-emerald-300">هل الرواية دي موجودة في المعرض؟</span></label>' +
       '<div id="form-novel-gal-box" class="hidden" style="margin-top:8px"><label class="text-[11px] font-black text-slate-600 dark:text-slate-300 block mb-1">سعر الرواية في المعرض (بالجنيه)</label>' +
       '<input type="number" min="0" step="1" inputmode="numeric" id="form-novel-galprice" placeholder="مثال: 150" class="w-full px-3 py-2 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 text-sm font-black"></div>';
-    lab.parentNode.insertBefore(g, w.nextSibling);
+    lab.parentNode.insertBefore(g, lab.nextSibling);
     var gc = $('form-novel-gal');
-    if (gc) gc.addEventListener('change', function () { var bx = $('form-novel-gal-box'); if (bx) bx.classList.toggle('hidden', !gc.checked); });
+    if (gc) gc.addEventListener('change', function () { var bx2 = $('form-novel-gal-box'); if (bx2) bx2.classList.toggle('hidden', !gc.checked); });
   }
   var oLoad = window.loadNovelIntoForm;
   if (typeof oLoad === 'function') window.loadNovelIntoForm = function (id) { var r = oLoad.apply(this, arguments); ensureBox(); var n = novelById(id), c = $('form-novel-paper'); if (c && n) c.checked = !!n.isPaper;
@@ -14011,7 +14015,7 @@ function actBox() {
     } catch (x) {}
     return r;
   };
-  var bx = setInterval(function () { ensureBox(); if ($('form-novel-paper')) clearInterval(bx); }, 1500);
+  var bx = setInterval(function () { ensureBox(); ensureGal(); if ($('form-novel-paper') && $('form-novel-gal-wrap')) clearInterval(bx); }, 1200);
 
   /* ---------- سعر الرواية في المعرض: بادج تحت الغلاف وفوق الزراير التلاتة ---------- */
   (function () {
@@ -14040,9 +14044,8 @@ function actBox() {
       var pr = rpGalOf(n), el = document.getElementById('rp-gal-price');
       if (!pr) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
       if (!el) {
-        var anchorEl = host.querySelector('[data-rp-pdf]') || host.querySelector('[data-rp-read]');
-        if (!anchorEl) return;
-        var box = anchorEl.closest('.rp-btns') || anchorEl.parentNode;
+        var box = host.querySelector('.rpnd-acts');
+        if (!box) { var anchorEl = host.querySelector('[data-rp-pdf]') || host.querySelector('[data-rp-read]'); if (!anchorEl) return; box = anchorEl.closest('.rp-btns') || anchorEl.parentNode; }
         if (!box || !box.parentNode) return;
         el = document.createElement('div'); el.id = 'rp-gal-price'; el.dir = 'rtl';
         el.innerHTML = '<div class="rp-gp"><span class="rp-gp-l">السعر في المعرض</span><span class="rp-gp-v"></span><span class="rp-gp-u">ج.م</span></div>';
