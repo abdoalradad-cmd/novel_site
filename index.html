@@ -10268,7 +10268,7 @@ document.addEventListener('click', function (e) {
       synopsis: esc(u.synopsis), coverGradient: u.grad || GRADS[0][0], accentIcon: u.icon || 'fa-book',
       price: u.price || 0, oldPrice: u.oldPrice || 0, uid: u.uid, publishedAt: u.publishedAt || 0, wheel: u.wheel ? 1 : 0, isPdfLocked: !!u.pdfLocked, pdfPassword: u.pdfLocked ? '•' : '',
       coverImg: httpsUrl(u.cover).replace(/&/g, '&amp;'), pdfUrl: httpsUrl(u.pdfUrl).replace(/&/g, '&amp;'), isLocked: !!u.locked, password: pw,
-      hasPromo: !!httpsUrl(u.promoUrl), promoUrl: httpsUrl(u.promoUrl).replace(/&/g, '&amp;'), allowDirectSharing: u.allowSharing !== false, isPaper: !!u.paper, isHidden: false,
+      hasPromo: !!httpsUrl(u.promoUrl), promoUrl: httpsUrl(u.promoUrl).replace(/&/g, '&amp;'), allowDirectSharing: u.allowSharing !== false, isPaper: !!u.paper, galPrice: +u.galPrice || 0, isHidden: false,
       chapters: (u.chapters || []).map(function (c) { return { title: esc(c.title), content: '', lazy: true, isLocked: !!c.locked, password: c.locked ? '•' : '', release: +c.release || 0 }; })
     };
   }
@@ -13969,19 +13969,90 @@ function actBox() {
     var w = document.createElement('label'); w.className = lab.className; w.style.marginTop = '8px';
     w.innerHTML = '<input type="checkbox" id="form-novel-paper" class="w-4 h-4 accent-amber-500 rounded"><span class="text-xs sm:text-sm font-black text-amber-800 dark:text-amber-300">📖 رواية ورقية (تظهر في صف «الروايات الورقية» ولا يمكن تحميلها PDF)</span>';
     lab.parentNode.insertBefore(w, lab.nextSibling);
+    /* سعر الرواية في المعرض */
+    var g = document.createElement('div'); g.id = 'form-novel-gal-wrap'; g.style.marginTop = '8px';
+    g.innerHTML = '<label class="flex items-center gap-2.5 cursor-pointer"><input type="checkbox" id="form-novel-gal" class="w-4 h-4 accent-emerald-600 rounded"><span class="text-xs sm:text-sm font-black text-emerald-800 dark:text-emerald-300">هل الرواية دي موجودة في المعرض؟</span></label>' +
+      '<div id="form-novel-gal-box" class="hidden" style="margin-top:8px"><label class="text-[11px] font-black text-slate-600 dark:text-slate-300 block mb-1">سعر الرواية في المعرض (بالجنيه)</label>' +
+      '<input type="number" min="0" step="1" inputmode="numeric" id="form-novel-galprice" placeholder="مثال: 150" class="w-full px-3 py-2 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 text-sm font-black"></div>';
+    lab.parentNode.insertBefore(g, w.nextSibling);
+    var gc = $('form-novel-gal');
+    if (gc) gc.addEventListener('change', function () { var bx = $('form-novel-gal-box'); if (bx) bx.classList.toggle('hidden', !gc.checked); });
   }
   var oLoad = window.loadNovelIntoForm;
-  if (typeof oLoad === 'function') window.loadNovelIntoForm = function (id) { var r = oLoad.apply(this, arguments); ensureBox(); var n = novelById(id), c = $('form-novel-paper'); if (c && n) c.checked = !!n.isPaper; return r; };
+  if (typeof oLoad === 'function') window.loadNovelIntoForm = function (id) { var r = oLoad.apply(this, arguments); ensureBox(); var n = novelById(id), c = $('form-novel-paper'); if (c && n) c.checked = !!n.isPaper;
+    var gc = $('form-novel-gal'), gi = $('form-novel-galprice'), gb = $('form-novel-gal-box');
+    if (gc) { gc.checked = !!(n && +n.galPrice > 0); if (gb) gb.classList.toggle('hidden', !gc.checked); }
+    if (gi) gi.value = (n && +n.galPrice > 0) ? String(+n.galPrice) : '';
+    return r; };
   var oReset = window.resetNovelFormToNew;
-  if (typeof oReset === 'function') window.resetNovelFormToNew = function () { var r = oReset.apply(this, arguments); ensureBox(); var c = $('form-novel-paper'); if (c) c.checked = false; return r; };
+  if (typeof oReset === 'function') window.resetNovelFormToNew = function () { var r = oReset.apply(this, arguments); ensureBox(); var c = $('form-novel-paper'); if (c) c.checked = false;
+    var gc = $('form-novel-gal'), gi = $('form-novel-galprice'), gb = $('form-novel-gal-box');
+    if (gc) gc.checked = false; if (gi) gi.value = ''; if (gb) gb.classList.add('hidden');
+    return r; };
   var oSave = window.handleSaveNovel;
   if (typeof oSave === 'function') window.handleSaveNovel = function (e) {
     var idEl = $('edit-novel-id'), existing = idEl ? idEl.value : '', c = $('form-novel-paper'), paper = !!(c && c.checked);
     var r = oSave.apply(this, arguments);
     try { var t = existing ? novelById(existing) : novels[0]; if (t && t.isPaper !== paper) { t.isPaper = paper; saveAllData(); if (window.rpRenderRows) window.rpRenderRows(); } } catch (x) {}
+    /* سعر المعرض: يتحفظ في الداتابيز مع الرواية */
+    try {
+      var gc = $('form-novel-gal'), gi = $('form-novel-galprice');
+      var on = !!(gc && gc.checked), val = on ? Math.max(0, Math.round(parseFloat((gi && gi.value) || '0') || 0)) : 0;
+      if (on && !val) { try { toast('اكتب سعر الرواية في المعرض أو شيل العلامة'); } catch (x1) {} }
+      var tv = existing ? novelById(existing) : novels[0];
+      if (tv) {
+        tv.galPrice = val; saveAllData();
+        var body = { price: val, on: on };
+        if (tv.siteId) body.siteId = String(tv.siteId); else if (tv.apiId) body.id = +tv.apiId;
+        if (body.siteId || body.id) { try { window.__rp.api('/api/admin/novel-price', { method: 'POST', body: body }).then(function (j) { if (j && j.ok) { try { toast(val ? ('✅ سعر المعرض اتحفظ: ' + val + ' جنيه') : '✅ اتشال سعر المعرض'); } catch (x2) {} } }).catch(function (e) { try { toast('مش قادر أحفظ السعر: ' + (e && e.message ? e.message : 'خطأ')); } catch (x3) {} }); } catch (x4) {} }
+        if (window.rpRenderRows) { try { window.rpRenderRows(); } catch (x5) {} }
+      }
+    } catch (x) {}
     return r;
   };
   var bx = setInterval(function () { ensureBox(); if ($('form-novel-paper')) clearInterval(bx); }, 1500);
+
+  /* ---------- سعر الرواية في المعرض: بادج تحت الغلاف وفوق الزراير التلاتة ---------- */
+  (function () {
+    try {
+      var st = document.createElement('style');
+      st.textContent = '#rp-gal-price{display:flex;justify-content:center;margin:14px 0 2px}' +
+        '#rp-gal-price .rp-gp{display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border-radius:18px;' +
+        'background:linear-gradient(135deg,rgba(16,185,129,.18),rgba(245,158,11,.18));border:1px solid rgba(16,185,129,.45);' +
+        'box-shadow:0 8px 22px rgba(16,185,129,.18),inset 0 1px 0 rgba(255,255,255,.55);font-weight:900;direction:rtl}' +
+        '#rp-gal-price .rp-gp-l{font-size:.92rem;color:#065f46;letter-spacing:.2px}' +
+        '#rp-gal-price .rp-gp-v{font-size:1.5rem;font-weight:900;color:#047857;line-height:1}' +
+        '#rp-gal-price .rp-gp-u{font-size:.9rem;font-weight:900;color:#065f46}' +
+        'html.dark #rp-gal-price .rp-gp{background:linear-gradient(135deg,rgba(16,185,129,.28),rgba(245,158,11,.22));border-color:rgba(52,211,153,.5);box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}' +
+        'html.dark #rp-gal-price .rp-gp-l,html.dark #rp-gal-price .rp-gp-u{color:#a7f3d0}' +
+        'html.dark #rp-gal-price .rp-gp-v{color:#6ee7b7}';
+      document.head.appendChild(st);
+    } catch (e) {}
+  })();
+  function rpGalOf(n) { var v = n ? parseFloat(n.galPrice) : 0; return (isFinite(v) && v > 0) ? v : 0; }
+  function rpGalPaint() {
+    try {
+      var host = document.getElementById('novel-details-content'); if (!host) return;
+      var id = (typeof currentNovelId !== 'undefined') ? currentNovelId : null; if (!id) return;
+      var n = null; try { n = novels.filter(function (x) { return String(x.id) === String(id); })[0] || null; } catch (e) {}
+      if (!n) return;
+      var pr = rpGalOf(n), el = document.getElementById('rp-gal-price');
+      if (!pr) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
+      if (!el) {
+        var anchorEl = host.querySelector('[data-rp-pdf]') || host.querySelector('[data-rp-read]');
+        if (!anchorEl) return;
+        var box = anchorEl.closest('.rp-btns') || anchorEl.parentNode;
+        if (!box || !box.parentNode) return;
+        el = document.createElement('div'); el.id = 'rp-gal-price'; el.dir = 'rtl';
+        el.innerHTML = '<div class="rp-gp"><span class="rp-gp-l">السعر في المعرض</span><span class="rp-gp-v"></span><span class="rp-gp-u">ج.م</span></div>';
+        box.parentNode.insertBefore(el, box);
+      }
+      var vEl = el.querySelector('.rp-gp-v'), txt = String(pr).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      if (vEl && vEl.textContent !== txt) vEl.textContent = txt;
+    } catch (e) {}
+  }
+  setInterval(rpGalPaint, 1200);
+  try { var oDetG = window.openNovelDetails; if (typeof oDetG === 'function') window.openNovelDetails = function () { var r = oDetG.apply(this, arguments); setTimeout(rpGalPaint, 250); return r; }; } catch (e) {}
 
   /* ---------- 3) حركة دخول الصفحات (الرئيسية / الرواية / القراءة) + تغيير الفصل ---------- */
   var oNav = window.navigateTo;
