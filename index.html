@@ -493,6 +493,18 @@ html.dark .rp-pf-st>div,html.dark .rp-pf-st>button{background:#0a1322}
 html.dark .rp-pf-st b{color:#6ee7b7}
 .rp-pf-st span{display:block;font-size:clamp(8px,2.6vw,.7rem);line-height:1.25;letter-spacing:-.2px;white-space:nowrap;color:#64748b;font-weight:800;margin:0;padding:0}
 .rp-fbtn{border:0;border-radius:14px;padding:13px 26px;font:900 .95rem Cairo,sans-serif;cursor:pointer;color:#fff;background:linear-gradient(135deg,#0f766e,#065f46);min-width:180px}
+/* زرار «تعديل بروفايلي»: إضاءة ناعمة بتعدّي كل ٦ ثواني + هالة ذهبية بتتنفس + القلم بيرفّ شوية. CSS بس. */
+.rp-fbtn.rp-editfx{position:relative;overflow:hidden;isolation:isolate;border:1.5px solid rgba(212,175,55,.55);background:linear-gradient(115deg,#0f766e 0%,#0a5c4a 34%,#12907a 50%,#0a5c4a 66%,#0f766e 100%);background-size:220% 100%;animation:rpEditFlow 9s ease-in-out infinite;box-shadow:0 14px 30px -16px rgba(15,118,110,.95),0 0 0 4px rgba(212,175,55,.09),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .22s ease,box-shadow .22s ease}
+.rp-fbtn.rp-editfx::before{content:"";position:absolute;inset:-45% -35%;z-index:-1;pointer-events:none;background:linear-gradient(100deg,transparent 36%,rgba(255,255,255,.30) 50%,transparent 64%);transform:translateX(-130%);animation:rpEditSheen 6s ease-in-out infinite}
+.rp-fbtn.rp-editfx::after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;border-radius:inherit;background:radial-gradient(125% 120% at 50% 125%,rgba(212,175,55,.38),transparent 62%);opacity:.45;animation:rpEditBreathe 6s ease-in-out infinite}
+.rp-fbtn.rp-editfx .fa-pen{display:inline-block;transform-origin:80% 20%;animation:rpEditPen 6s ease-in-out infinite;background:rgba(255,255,255,.13);border-radius:999px;padding:6px 7px;margin-inline-end:7px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.rp-fbtn.rp-editfx:hover{box-shadow:0 16px 30px -14px rgba(15,118,110,.95),inset 0 1px 0 rgba(255,255,255,.3)}
+.rp-fbtn.rp-editfx:active{transform:scale(.985)}
+@keyframes rpEditFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes rpEditSheen{0%,60%{transform:translateX(-130%)}82%{transform:translateX(130%)}100%{transform:translateX(130%)}}
+@keyframes rpEditBreathe{0%,100%{opacity:.32}50%{opacity:.72}}
+@keyframes rpEditPen{0%,60%{transform:rotate(0)}69%{transform:rotate(-13deg)}77%{transform:rotate(9deg)}86%,100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.rp-fbtn.rp-editfx,.rp-fbtn.rp-editfx::before,.rp-fbtn.rp-editfx::after,.rp-fbtn.rp-editfx .fa-pen{animation:none}}
 .rp-fbtn.on{background:#e6ebe8;color:#334155}
 html.dark .rp-fbtn.on{background:#1a2740;color:#cbd5e1}
 .rp-fbtn:disabled{opacity:.7}
@@ -10394,6 +10406,7 @@ document.addEventListener('click', function (e) {
     try { if (window.__appAfterOverlay) window.__appAfterOverlay(); } catch (e) {}
   }
   window.__rpBuyNovel = function (id) { try { window.rpOpenAccount(); } catch (e) {} S.view = 'buy'; S.buy = { nid: id }; S.buyStep = ''; S.payProof = ''; S.paySender = ''; S.payNote = ''; loadPremInfo(function () { if (S.view === 'buy') render(); }); render(); top(); };
+  window.__rpOpenSettings = function () { try { window.rpOpenAccount(); } catch (e) {} if (!token() || !me()) return; S.view = 'home'; S.tab = 'settings'; S.menu = false; S.err = ''; try { markSeen('settings'); } catch (e) {} render(); try { top(); } catch (e) {} };
   window.__rpOpenWallet = function () { try { window.rpOpenAccount(); } catch (e) {} if (!token() || !me()) return; S.view = 'home'; S.tab = 'wallet'; S.menu = false; S.err = ''; WL.open = false; WL.msg = ''; loadWallet(); render(); };
   window.__rpOpenNews = function () { S.view = 'home'; S.tab = 'news'; S.menu = false; NWX.pend = null; NWX._p = 0; render(); };
   window.__rpOpenMsgs = function () { if (!isAdmin()) return; S.view = 'home'; S.tab = 'msgs'; S.menu = false; markSeen('msgs'); render(); };
@@ -10722,7 +10735,7 @@ document.addEventListener('click', function (e) {
     if (S.myPts == null && !S._pt) { S._pt = 1; api('/api/me/points').then(function (d) { S.myPts = d.points || 0; if (S.view === 'home' && S.tab === 'about') render(); }).catch(function () {}); }
     hero += streakCard() + achCard() + premCard() + libraryCard() + earnCard() + ptsMini();
     var html = '';
-    var tabs = [['about', 'user', 'عني'], ['wallet', 'wallet', 'محفظتي'], ['novels', 'book-open', 'رواياتي'], ['settings', 'gear', 'الإعدادات'], ['contest', 'trophy', 'مسابقات بفلوس'], ['points', 'star', 'نقاط الفوز'], ['news', 'newspaper', 'الأخبار الأدبية', isAdmin() ? unseenN('news') : 0], ['quotes', 'quote-right', 'اقتباساتي'], ['contact', 'envelope', 'تواصل معنا']];
+    var tabs = [['about', 'user', 'عني'], ['settings', 'gear', 'الإعدادات'], ['wallet', 'wallet', 'محفظتي'], ['novels', 'book-open', 'رواياتي'], ['contest', 'trophy', 'مسابقات بفلوس'], ['points', 'star', 'نقاط الفوز'], ['news', 'newspaper', 'الأخبار الأدبية', isAdmin() ? unseenN('news') : 0], ['quotes', 'quote-right', 'اقتباساتي'], ['contact', 'envelope', 'تواصل معنا']];
     if (admin) tabs.push(['pending', 'inbox', 'الطلبات', unseenN('pending')], ['live', 'earth-africa', 'المنشورة'], ['users', 'users', 'المستخدمين'], ['sales', 'cart-shopping', 'المبيعات', unseenN('sales')], ['premium', 'crown', 'Premium', unseenN('premium')], ['bc', 'bullhorn', 'إشعارات'], ['msgs', 'inbox', 'رسائل التواصل', unseenN('msgs')], ['wd', 'money-bill-transfer', 'طلبات السحب', WL.list ? WL.list.filter(function (x) { return x.status === 'pending'; }).length : 0], ['actest', 'gavel', 'إدارة المسابقات'], ['rd1', 'microphone', 'أداة الرداد 1'], ['rd2', 'microphone', 'أداة الرداد 2'], ['rd3', 'microphone', 'أداة الرداد 3'], ['rd4', 'microphone', 'أداة الرداد 4'], ['rd5', 'microphone', 'أداة الرداد 5'], ['rd6', 'microphone', 'أداة الرداد 6'], ['vc', 'microphone', 'تحويل نص لصوت'], ['vlib', 'folder', 'تسجيلات الروايات'], ['soc', 'user-shield', 'تسجيل جوجل / فيسبوك'], ['backup', 'database', 'النسخ الاحتياطي'], ['applink', 'download', 'لينك تحميل التطبيق']);
     var MI = { applink: ['#0ea5e9', 'رابط تحميل التطبيق — للأدمن بس'], soc: ['#2563eb', 'إعداد الدخول بجوجل وفيسبوك'], rd1: ['#16a34a', 'مفاتيح وطابور وروايات حساب جوجل 1'], rd2: ['#ca8a04', 'مفاتيح وطابور وروايات حساب جوجل 2'], rd3: ['#ea580c', 'مفاتيح وطابور وروايات حساب جوجل 3'], rd4: ['#dc2626', 'مفاتيح وطابور وروايات حساب جوجل 4'], rd5: ['#9333ea', 'مفاتيح وطابور وروايات حساب جوجل 5'], rd6: ['#92400e', 'مفاتيح وطابور وروايات حساب جوجل 6'], wallet: ['#f59e0b', 'نقاطك الذهبية ورصيدك بالجنيه وسحب الأموال'], wd: ['#16a34a', 'اقبل أو ارفض طلبات سحب الأموال'], about: ['#0f766e', 'اللي يخصك: بياناتك ومحفظتك ومكتبتك'], novels: ['#7c3aed', 'اكتب وانشر رواياتك'], settings: ['#475569', 'الصوت، الأجهزة، الحساب'], contest: ['#d97706', 'اشترك واكسب جوايز'], points: ['#ca8a04', 'نقاطك وقرعة الأسبوع'], pending: ['#dc2626', 'روايات مستنية موافقتك'], live: ['#059669', 'اللي نزل من الناس'], users: ['#2563eb', 'الحسابات والزوار والـ IP'], sales: ['#db2777', 'الطلبات والأرباح'], premium: ['#9333ea', 'الاشتراكات والصوت'], bc: ['#ea580c', 'ابعت إشعار لكل الناس'], news: ['#0d9488', 'آخر أخبار عالم الأدب'], quotes: ['#e11d48', 'جمل حفظتها من الروايات'], contact: ['#4f46e5', 'استفسار أو شكوى أو اقتراح'], msgs: ['#7c3aed', 'رسائل المستخدمين'], actest: ['#0891b2', 'أسئلة وجوايز المسابقات'], backup: ['#64748b', 'نسخة احتياطية'] };
     if (S.menu) {
@@ -12873,7 +12886,7 @@ document.addEventListener('click', function (e) {
     var sh = sb(lk.facebook, 'fb', '<i class="fa-brands fa-facebook"></i>', 'فيسبوك') + sb(lk.wattpad, 'wp', '<b>W</b>', 'واتباد') + sb(lk.youtube, 'yt', '<i class="fa-brands fa-youtube"></i>', 'يوتيوب');
     var socials = sh ? '<div class="rp-pf-soc">' + sh + '</div>' : '';
     var btn;
-    if (a.self) btn = '<button type="button" class="rp-fbtn" data-rp-edit="1"><i class="fa-solid fa-pen"></i> تعديل بروفايلي</button>';
+    if (a.self) btn = '<button type="button" class="rp-fbtn rp-editfx" data-rp-edit="1"><i class="fa-solid fa-pen"></i> تعديل بروفايلي</button>';
     else if (!logged) btn = '<button type="button" class="rp-fbtn" data-rp-login="1"><i class="fa-solid fa-user-plus"></i> سجّل دخول للمتابعة</button>';
     else if (a.isAdmin) btn = '<button type="button" class="rp-fbtn on" disabled><i class="fa-solid fa-circle-check"></i> متابَع تلقائيًا</button>';
     else btn = '<button type="button" class="rp-fbtn ' + (a.following ? 'on' : '') + '" data-rp-follow="1">' + (a.following ? '<i class="fa-solid fa-check"></i> متابَع' : '<i class="fa-solid fa-plus"></i> متابعة') + '</button>';
@@ -12914,7 +12927,7 @@ document.addEventListener('click', function (e) {
     else if (t.hasAttribute('data-rp-fmt')) { ALL.fmt = t.getAttribute('data-rp-fmt'); ALL.cat = 'all'; renderAll(); }
     else if (t.hasAttribute('data-rp-follow')) doFollow(t);
     else if (t.hasAttribute('data-rp-login')) { closeP('rp-prof-page'); if (window.rpOpenAccount) window.rpOpenAccount(); }
-    else if (t.hasAttribute('data-rp-edit')) { closeP('rp-prof-page'); if (window.rpOpenAccount) window.rpOpenAccount(); }
+    else if (t.hasAttribute('data-rp-edit')) { closeP('rp-prof-page'); if (window.__rpOpenSettings) window.__rpOpenSettings(); else if (window.rpOpenAccount) window.rpOpenAccount(); }
     else if (t.hasAttribute('data-rp-share')) {
       var a = PF.data || {}, txt = 'صفحة ' + (a.name || 'الكاتب') + ' على RadPad';
       shareOut(txt, shareProfileUrl(PF.id));
