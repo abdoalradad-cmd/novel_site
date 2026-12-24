@@ -4032,7 +4032,7 @@ html.dark{--rp-note-ring:inset 0 1.2px 0 rgba(255,255,255,.18),inset 0 -1px 0 rg
             </div></div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
+                            <div style="display:none">
                                 <label class="block text-xs font-bold mb-1">رابط صورة غلاف مخصصة (اختياري)</label>
                                 <input type="url" id="form-novel-cover-img" placeholder="https://example.com/cover.jpg" class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm">
                             </div>
@@ -11474,8 +11474,7 @@ document.addEventListener('click', function (e) {
     } else if (S.edTab === 'cover') {
       var cld = !!base();
       h += '<div class="rp-card"><h3>' + ic('image') + ' غلاف الرواية</h3><div id="rp-cv-prev">' + coverBox({ cover: e.cover, grad: e.grad, icon: e.icon, title: e.title }, true) + '</div>' +
-        (cld ? '<input id="rp-cv-file" type="file" accept="image/*" style="display:none"><button type="button" class="rp-btn block" data-act="pickcover" style="margin-top:14px">' + ic('cloud-arrow-up') + ' ارفع صورة الغلاف من جهازك</button><div class="rp-prog" id="rp-cv-prog" style="display:none"><i></i></div><div class="rp-sub" id="rp-cv-msg" style="margin-top:6px">الصورة بتتصغّر وبتترفع لوحدها واللينك بيتحط تلقائي.</div>' : '<div class="rp-note">' + ic('circle-info') + '<div>رفع الصور مش متفعّل لسه. تقدر تلصق رابط صورة (https) تحت، أو الأدمن يفعّل الرفع التلقائي.</div></div>') +
-        '<label class="rp-lbl">أو الصق رابط صورة (https)</label><input class="rp-in" dir="ltr" data-f="cover" placeholder="https://..." value="' + esc(e.cover) + '">' +
+        (cld ? '<input id="rp-cv-file" type="file" accept="image/*" style="display:none"><button type="button" class="rp-btn block" data-act="pickcover" style="margin-top:14px">' + ic('cloud-arrow-up') + ' ارفع صورة الغلاف من جهازك</button><div class="rp-prog" id="rp-cv-prog" style="display:none"><i></i></div><div class="rp-sub" id="rp-cv-msg" style="margin-top:6px">الصورة بتتصغّر وبتترفع لوحدها.</div>' : '<div class="rp-note">' + ic('circle-info') + '<div>رفع الصور مش متفعّل دلوقتي. جرّب تاني بعد شوية أو كلّم الدعم.</div></div>') +
         (e.cover ? '<button type="button" class="rp-btn sm sec" data-act="rmcover" style="margin-top:8px">إزالة الصورة</button>' : '') + '</div>' +
         '<div class="rp-card"><h3>' + ic('palette') + ' شكل الغلاف (لو من غير صورة)</h3><label class="rp-lbl" style="margin-top:0">اللون</label><div class="rp-swatches">' + GRADS.map(function (g) { return '<div class="rp-swatch ' + (e.grad === g[0] ? 'on' : '') + '" style="background:' + g[1] + '" data-act="grad" data-v="' + g[0] + '"></div>'; }).join('') + '</div>' +
         '<label class="rp-lbl">الأيقونة</label><div class="rp-swatches">' + ICONS.map(function (i) { return '<button type="button" class="rp-ic ' + (e.icon === i ? 'on' : '') + '" data-act="icon" data-v="' + i + '">' + ic(i.replace('fa-', '')) + '</button>'; }).join('') + '</div></div>';
