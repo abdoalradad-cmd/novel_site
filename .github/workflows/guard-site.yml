@@ -1,0 +1,77 @@
+name: Guard Site (منع الرجوع)
+
+# حارس الموقع: أي رفعة بتتفحص قبل النشر، وبعد النشر بيتأكد إن النسخة اللايف فيها
+# كل العلامات. لو علامة واحدة ناقصة على اللايف، بيرجّع الكوميت اللي قبله أوتوماتيك.
+#
+# قاعدة المسار الواحد (إلزامية): أي تعديل على index.html يبدأ من أحدث نسخة على GitHub
+# لحظة الشغل (curl على raw.githubusercontent.com/main/index.html أو نسخة اللايف)،
+# وممنوع رفع ملف كامل مبني على نسخة محفوظة عند أي حد.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: guard-site-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GH_URL: https://abdoalradad-cmd.github.io/novel_site/index.html
+  CF_URL: https://radpad-novels.pages.dev/index.html
+
+jobs:
+  markers:
+    name: فحص علامات index.html قبل النشر
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: فحص العلامات
+        run: node .github/workflows/site-guard.mjs check index.html
+
+  live:
+    name: فحص النسخة اللايف بعد النشر
+    needs: markers
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: استنى النشر وافحص اللايف على الاستضافتين
+        id: live
+        run: |
+          set +e
+          node .github/workflows/site-guard.mjs live index.html
+          echo "live_exit=$?" >> "$GITHUB_OUTPUT"
+
+      - name: رجوع تلقائي لو العلامات ناقصة على اللايف
+        if: steps.live.outputs.live_exit != '0'
+        run: |
+          set -e
+          echo "::error::النسخة اللايف ناقصة علامات — بنرجّع الكوميت ${{ github.sha }}"
+          git config user.name "radpad-guard"
+          git config user.email "radpad-guard@users.noreply.github.com"
+          git revert --no-edit "${{ github.sha }}" || {
+            echo "::error::فشل الرجوع التلقائي — محتاج تدخل يدوي فورًا"
+            exit 1
+          }
+          git push origin HEAD:main
+          echo "::error::تم الرجوع للنسخة السابقة. الكوميت اللي اتشال: ${{ github.sha }}"
+          exit 1
