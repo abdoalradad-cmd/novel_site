@@ -13086,13 +13086,33 @@ document.addEventListener('click', function (e) {
   function allowCopy() { try { var n = (G('novels') || []).filter(function (x) { return x.id === G('currentNovelId'); })[0]; return !n || n.allowDirectSharing !== false; } catch (e) { return true; } }
   function loaded() { try { return !!(window.__fbLoadedKeys && window.__fbLoadedKeys[key()]); } catch (e) { return false; } }
   function loadCm() { try { return window.__fbLoadChapterComments ? window.__fbLoadChapterComments(key()) : Promise.resolve(false); } catch (e) { return Promise.resolve(false); } }
+  /* عدّادات الفصل من غير تحميل أي نص: طلب صغير واحد لكل فصل، أول ما الشريط يترسم */
+  var CMC = {};
+  function prefetchCounts() {
+    if (loaded()) return;
+    var k = apiKey(); if (!k || CMC[k]) return;
+    var nid = cmNid(), ch = cmCh();
+    if (!nid || ch < 0) return;
+    CMC[k] = { busy: 1 };
+    R.api('/api/pc?counts=1&agg=1&nid=' + encodeURIComponent(nid) + '&ch=' + ch)
+      .then(function (d) {
+        if (!d || !d.agg) { delete CMC[k]; return; }
+        CMC[k] = { agg: d.agg };
+        try { refreshBar(); } catch (e) {}
+      })
+      .catch(function () { delete CMC[k]; });
+  }
   function refreshBar() {
     var bar = buildBar(); if (!bar) return;
     var arr = entries(), votes = arr.filter(isVote), cms = arr.filter(function (c) { return !isVote(c); });
     var avg = votes.length ? votes.reduce(function (a, c) { return a + (Number(c.rating) || 5); }, 0) / votes.length : 0;
-    document.getElementById('rp-wp-sn').textContent = (loaded() && votes.length) ? (avg.toFixed(1) + ' (' + fnum(votes.length) + ')') : 'قيّم';
-    document.getElementById('rp-wp-cn').textContent = fnum(apiComments().length) || 'تعليق';
+    var cch = CMC[apiKey()]; var pre = (!loaded() && cch && cch.agg) ? cch.agg : null;
+    document.getElementById('rp-wp-sn').textContent = (loaded() && votes.length) ? (avg.toFixed(1) + ' (' + fnum(votes.length) + ')')
+      : (pre && pre.v ? ((pre.s / pre.v).toFixed(1) + ' (' + fnum(pre.v) + ')') : 'قيّم');
+    document.getElementById('rp-wp-cn').textContent = loaded() ? (fnum(apiComments().length) || 'تعليق')
+      : (pre ? (fnum(pre.c) || 'تعليق') : (fnum(apiComments().length) || 'تعليق'));
     var cp = document.getElementById('rp-wp-copy'); if (cp) cp.style.display = allowCopy() ? '' : 'none';
+    try { prefetchCounts(); } catch (e) {}
     var mine = logged() ? votes.filter(function (c) { return c.name === myName(); })[0] : null;
     document.getElementById('rp-wp-star').classList.toggle('rp-on', !!mine);
     var pill = document.getElementById('rp-wp-pill');
