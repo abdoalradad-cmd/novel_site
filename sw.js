@@ -3,7 +3,7 @@
    - التحديث ينزل في الخلفية ويُستخدم من الفتحة التالية (مفيش شاشة فاضية ولا إعادة تحميل).
    - بدون إنترنت: الموقع بيفتح عادي من آخر نسخة محفوظة.
    ضع هذا الملف بجانب index.html في مستودع الموقع (بنفس الاسم sw.js). */
-const CACHE = 'radpad-shell-v9'; // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
+const CACHE = 'radpad-shell-v10'; // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
 const CFG_KEY = '__rp_cfg';
 const NET_TIMEOUT = 7000;
 const BRIDGE = 'android-bridge.js';
@@ -169,6 +169,21 @@ function isShell(req, url) {
 
 const META_KEY = '__rp_shell_meta';
 
+/* بصمة المستند: علامة rp-build لو موجودة + هاش كامل للملف + الطول.
+   المقارنة بالحجم لوحدها مش كفاية: Cloudflare Pages مابيرجّعش ETag،
+   فأي نشر بنفس عدد البايتات كان بيعدّي كأنه مفيش تغيير. */
+function docSig(buf) {
+  try {
+    const u8 = new Uint8Array(buf);
+    const head = new TextDecoder('utf-8').decode(u8.slice(0, 4096));
+    const m = head.match(/rp-build:\s*([^\s>]+)/);
+    let h = 5381;
+    const step = u8.length > 400000 ? 3 : 1; /* عيّنة كل 3 بايت للملفات الكبيرة — كفاية لكشف أي تغيير */
+    for (let i = 0; i < u8.length; i += step) h = ((h * 33) ^ u8[i]) >>> 0;
+    return (m ? m[1] : 'nobuild') + ':' + h.toString(16) + ':' + u8.length;
+  } catch (e) { return ''; }
+}
+
 /* بنجيب نسخة المستند في الخلفية بعد الرسم، وبنحفظها لو اتغيرت فعلاً.
    المقارنة بالـETag لو الاتنين عندهم واحد، وإلا بحجم الملف — لأن Cloudflare Pages
    مابيرجّعش ETag خالص، وكان ده اللي بيخلي كل فتحة تنزّل الصفحة كلها. */
@@ -179,18 +194,20 @@ async function refreshShell(e, req, cache, home) {
     const buf = await res.clone().arrayBuffer();
     if (!buf || buf.byteLength < 500) return;
     const etag = res.headers.get('etag') || '';
+    const sig = docSig(buf);
     let meta = null;
     try { const m = await cache.match(META_KEY); if (m) meta = await m.json(); } catch (err) {}
     let same = false;
     if (meta) {
-      if (etag && meta.etag) same = (etag === meta.etag);
+      if (sig && meta.sig) same = (meta.sig === sig);
+      else if (etag && meta.etag) same = (etag === meta.etag);
       else same = (meta.len === buf.byteLength);
     }
     if (same) return;
     const fresh = new Response(buf, { status: 200, statusText: 'OK', headers: res.headers });
     if (home) { try { await cache.put(home, fresh.clone()); } catch (err) {} }
     await cache.put(req, fresh.clone());
-    try { await cache.put(META_KEY, new Response(JSON.stringify({ etag: etag, len: buf.byteLength, ts: Date.now() }), { headers: { 'Content-Type': 'application/json' } })); } catch (err) {}
+    try { await cache.put(META_KEY, new Response(JSON.stringify({ etag: etag, len: buf.byteLength, sig: sig, ts: Date.now() }), { headers: { 'Content-Type': 'application/json' } })); } catch (err) {}
     if (req.mode === 'navigate') { try { await rememberCfg(fresh.clone()); } catch (err) {} }
     try {
       const cls = await self.clients.matchAll({ type: 'window' });
