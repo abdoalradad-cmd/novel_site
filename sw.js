@@ -3,7 +3,7 @@
    - التحديث ينزل في الخلفية ويُستخدم من الفتحة التالية (مفيش شاشة فاضية ولا إعادة تحميل).
    - بدون إنترنت: الموقع بيفتح عادي من آخر نسخة محفوظة.
    ضع هذا الملف بجانب index.html في مستودع الموقع (بنفس الاسم sw.js). */
-const CACHE = 'radpad-shell-v10'; // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
+const CACHE = 'radpad-shell-v11'; // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
 const CFG_KEY = '__rp_cfg';
 const NET_TIMEOUT = 7000;
 const BRIDGE = 'android-bridge.js';
@@ -72,7 +72,7 @@ self.addEventListener('activate', (e) => {
         const fresh = await res.clone().text();
         docChanged = !!oldHead && fresh.slice(0, 512) !== oldHead;
         await cache0.put(home, new Response(fresh, { status: 200, statusText: 'OK', headers: res.headers }));
-        await cache0.put('__rp_shell_meta', new Response(JSON.stringify({ etag: '', len: fresh.length, ts: Date.now() }), { headers: { 'Content-Type': 'application/json' } })).catch(() => {});
+        await cache0.put('__rp_shell_meta', new Response(JSON.stringify({ etag: '', len: fresh.length, sig: sigText(fresh), ts: Date.now() }), { headers: { 'Content-Type': 'application/json' } })).catch(() => {});
       }
     } catch (err) {}
     await self.clients.claim();
@@ -172,15 +172,13 @@ const META_KEY = '__rp_shell_meta';
 /* بصمة المستند: علامة rp-build لو موجودة + هاش كامل للملف + الطول.
    المقارنة بالحجم لوحدها مش كفاية: Cloudflare Pages مابيرجّعش ETag،
    فأي نشر بنفس عدد البايتات كان بيعدّي كأنه مفيش تغيير. */
-function docSig(buf) {
+function sigText(t) {
   try {
-    const u8 = new Uint8Array(buf);
-    const head = new TextDecoder('utf-8').decode(u8.slice(0, 4096));
-    const m = head.match(/rp-build:\s*([^\s>]+)/);
+    const m = String(t).slice(0, 4096).match(/rp-build:\s*([^\s>]+)/);
     let h = 5381;
-    const step = u8.length > 400000 ? 3 : 1; /* عيّنة كل 3 بايت للملفات الكبيرة — كفاية لكشف أي تغيير */
-    for (let i = 0; i < u8.length; i += step) h = ((h * 33) ^ u8[i]) >>> 0;
-    return (m ? m[1] : 'nobuild') + ':' + h.toString(16) + ':' + u8.length;
+    const step = t.length > 400000 ? 3 : 1; /* عيّنة كل 3 حروف للملفات الكبيرة — كفاية لكشف أي تغيير */
+    for (let i = 0; i < t.length; i += step) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+    return (m ? m[1] : 'nobuild') + ':' + h.toString(16) + ':' + t.length;
   } catch (e) { return ''; }
 }
 
@@ -194,7 +192,8 @@ async function refreshShell(e, req, cache, home) {
     const buf = await res.clone().arrayBuffer();
     if (!buf || buf.byteLength < 500) return;
     const etag = res.headers.get('etag') || '';
-    const sig = docSig(buf);
+    let sig = '';
+    try { sig = sigText(new TextDecoder('utf-8').decode(new Uint8Array(buf))); } catch (err) {}
     let meta = null;
     try { const m = await cache.match(META_KEY); if (m) meta = await m.json(); } catch (err) {}
     let same = false;
