@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" class="scroll-smooth rp-rows" style="--brand-primary: #065f46; --brand-primary-dark: #022c22; --brand-primary-rgb: 6, 95, 70; --brand-accent: #f59e0b; --ui-font: 'Cairo', sans-serif; --card-radius: 1.5rem; " data-view="home"><head>
-<!-- rp-build: 2026-12-26-0000 -->
+<!-- rp-build: 2026-12-26-0012 -->
 <script id="rp-appmode-early">(function(){try{var w=(/; wv\)/.test(navigator.userAgent))||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());if(!w)return;var h=document.documentElement;h.classList.add("is-native-app");h.style.setProperty("--sat","28px");}catch(e){}})();</script><script id="rp-skel">
 (function () {
   var T0 = Date.now();
@@ -17230,7 +17230,21 @@ window.addEventListener('load', () => {
           refreshCache().then(function () { running = false; location.reload(); }, function () { running = false; });
         }).catch(function () { running = false; });
       }
-      setTimeout(function () { check(true); }, DELAY);
+      /* فحص متكرر محدود بعد الفتح: 3s ثم 10s ثم 30s ثم 60s ثم 120s وبعدها يقف.
+         بيغطي إن بناء GitHub Pages بيخلص بعد الرفعة بدقيقة، فالنسخة الجديدة تتلقط في نفس الفتحة. */
+      var SCHED = [3000, 10000, 30000, 60000, 120000], schedI = 0;
+      function scheduleChecks() {
+        if (schedI >= SCHED.length) return;
+        var wait = SCHED[schedI] - (schedI ? SCHED[schedI - 1] : 0);
+        setTimeout(function () {
+          if (schedI >= SCHED.length) return;
+          if (document.hidden) { setTimeout(scheduleChecks, 5000); return; }
+          schedI++;
+          try { check(true); } catch (e) {}
+          scheduleChecks();
+        }, wait);
+      }
+      scheduleChecks();
       document.addEventListener('visibilitychange', function () {
         if (document.hidden) { hiddenAt = Date.now(); return; }
         if (hiddenAt && Date.now() - hiddenAt >= HID) { hiddenAt = 0; setTimeout(function () { check(false); }, 800); }
