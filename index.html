@@ -818,6 +818,11 @@ html.dark .rp-btn.sec{background:#1a2740;color:#cbd5e1}
 .rp-btn.sm{padding:8px 13px;font-size:.74rem;border-radius:11px}
 .rp-btn.block{width:100%}
 .rp-btn:disabled{opacity:.55}
+.rp-resv-ok{display:none;align-items:center;gap:5px;font:900 .72rem Cairo,sans-serif;color:#065f46;background:#d1fae5;border-radius:999px;padding:6px 11px;line-height:1;opacity:0;transform:translateY(3px);transition:opacity .22s ease,transform .22s ease;pointer-events:none}
+.rp-resv-ok.on{opacity:1;transform:none}
+.rp-resv-ok.bad{color:#991b1b;background:#fee2e2}
+html.dark .rp-resv-ok{color:#a7f3d0;background:rgba(6,95,70,.42)}
+html.dark .rp-resv-ok.bad{color:#fecaca;background:rgba(153,27,27,.42)}
 .rp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .rp-seg{display:flex;background:#e6ebe8;border-radius:15px;padding:4px;gap:4px}
 html.dark .rp-seg{background:#16233a}
@@ -11297,6 +11302,34 @@ document.addEventListener('click', function (e) {
       if (n !== S.resvNew) { S.resvNew = n; if (S.view === 'home' && S.menu) render(); }
     }).catch(function () {});
   }
+  function resvCopyAddr(r) {
+    var txt = String((r && r.address) == null ? '' : r.address).trim();
+    var pill = $('rp-resv-ok-' + (r && r.id));
+    function show(ok) {
+      if (!pill) { flash(ok ? 'تم نسخ العنوان' : 'مقدرتش أنسخ'); return; }
+      pill.innerHTML = ic(ok ? 'check' : 'triangle-exclamation') + ' ' + (ok ? 'تم نسخ العنوان' : 'مقدرتش أنسخ');
+      if (ok) pill.classList.remove('bad'); else pill.classList.add('bad');
+      pill.style.display = 'inline-flex';
+      pill.classList.add('on');
+      clearTimeout(pill.__t1); clearTimeout(pill.__t2);
+      pill.__t1 = setTimeout(function () { pill.classList.remove('on'); pill.__t2 = setTimeout(function () { pill.style.display = 'none'; }, 240); }, 1700);
+    }
+    function fb() {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta); return ok;
+    }
+    if (!txt) { show(false); return; }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { show(true); }, function () { show(fb()); });
+        return;
+      }
+    } catch (e) {}
+    show(fb());
+  }
   function resvTab() {
     if (S.resvMsg) return '<div class="rp-card"><div class="rp-err">' + esc(S.resvMsg) + '</div></div>';
     if (!S.resvLoaded) return '<div class="rp-card"><div class="rp-sub">جاري تحميل الحجوزات…</div></div>';
@@ -11313,7 +11346,7 @@ document.addEventListener('click', function (e) {
           '<div class="rp-row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0"><b style="font-size:.92rem">' + esc(r.name) + '</b><div class="rp-sub" style="margin:2px 0">' + esc(r.title || '') + (when ? ' · ' + esc(when) : '') + '</div></div>' +
           '<span class="rp-pill" style="background:' + st[1] + ';color:' + st[2] + ';white-space:nowrap">' + esc(st[0]) + '</span></div>' +
           '<div class="rp-sub" style="margin:8px 0;line-height:2">📞 <b dir="ltr">' + esc(r.phone) + '</b> · واتساب <b dir="ltr">' + esc(r.whatsapp) + '</b><br>📍 ' + esc(r.address) + '<br>السعر ' + r.price + ' + شحن ' + r.shipping + ' = <b>' + r.total + ' ج.م</b></div>' +
-          '<div class="rp-row">' + btns + '<a class="rp-btn sm sec" dir="ltr" href="https://wa.me/2' + esc(r.whatsapp) + '" target="_blank" rel="noopener">' + ic('comment') + ' واتساب</a></div></div>';
+          '<div class="rp-row">' + btns + '<a class="rp-btn sm sec" dir="ltr" href="https://wa.me/2' + esc(r.whatsapp) + '" target="_blank" rel="noopener">' + ic('comment') + ' واتساب</a><button type="button" class="rp-btn sm sec" data-act="resvcopy" data-id="' + r.id + '">' + ic('copy') + ' نسخ العنوان</button><span class="rp-resv-ok" id="rp-resv-ok-' + r.id + '" aria-live="polite">' + ic('check') + ' تم نسخ العنوان</span></div></div>';
       }).join('') + '</div>';
   }
   function tabBody() {
@@ -12669,6 +12702,7 @@ document.addEventListener('click', function (e) {
     else if (a === 'submit') api('/api/my/novels/' + id + '/submit', { method: 'POST' }).then(function () { flash('اتبعتت للمراجعة ✅'); refresh(); }).catch(function (x) { flash(x.message); });
     else if (a === 'del') { if (confirm('تمسح الرواية دي نهائيًا؟ (لو منشورة هتختفي من الموقع)')) api('/api/my/novels/' + id, { method: 'DELETE' }).then(function () { flash('تم الحذف'); refresh(); }).catch(function (x) { flash(x.message); }); }
     else if (a === 'resvst') { api('/api/my/reservations/' + id + '/status', { method: 'POST', body: { status: v } }).then(function () { flash('اتحدّثت الحالة ✅'); loadResv(); }).catch(function (x) { flash(x.message); }); }
+    else if (a === 'resvcopy') { var rv = null; (S.resv || []).forEach(function (q) { if (String(q.id) === String(id)) rv = q; }); if (rv) resvCopyAddr(rv); }
     else if (a === 'edtab') { S.edTab = b.getAttribute('data-t'); renderEditor(); top(); }
     else if (a === 'nstat') { e.novelStatus = v; markDirty(); renderEditor(); }
     else if (a === 'grad') { e.grad = v; markDirty(); renderEditor(); }
