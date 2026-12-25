@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" class="scroll-smooth rp-rows" style="--brand-primary: #065f46; --brand-primary-dark: #022c22; --brand-primary-rgb: 6, 95, 70; --brand-accent: #f59e0b; --ui-font: 'Cairo', sans-serif; --card-radius: 1.5rem; " data-view="home"><head>
-<!-- rp-build: etag-proof-1 -->
+<!-- rp-build: 2026-12-25-0542 -->
 <script id="rp-appmode-early">(function(){try{var w=(/; wv\)/.test(navigator.userAgent))||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());if(!w)return;var h=document.documentElement;h.classList.add("is-native-app");h.style.setProperty("--sat","28px");}catch(e){}})();</script><script id="rp-skel">
 (function () {
   var T0 = Date.now();
@@ -16817,6 +16817,105 @@ window.addEventListener('load', () => {
     }
   } catch (e) {}
 })();
+
+  /* ---------- فحص نسخة المستند: يقارن أول 512 بايت من الملف على السيرفر بالنسخة المحفوظة،
+     ولو اختلفت بيجيب الملف كامل (بطلب Range بيفلت من السيرفس وركر) ويحدّث الكاش ويعيد التحميل مرة واحدة.
+     الفحص بيشتغل بعد الرسم وبعد الرجوع للتاب، ومابيستناش الشبكة قبل ما الصفحة تظهر. ---------- */
+  (function () {
+    try {
+      if (!('caches' in window) || !window.fetch || !window.AbortController) return;
+      var HEAD = 512, MS = 1500, HID = 60000, GAP = 300000, DELAY = 4000;
+      var hiddenAt = 0, lastRun = 0, running = false;
+      function headOf(buf) {
+        try { return new TextDecoder('utf-8').decode(buf.slice(0, HEAD)); } catch (e) { return ''; }
+      }
+      function join(parts, got) {
+        var a = new Uint8Array(got), k = 0;
+        for (var i = 0; i < parts.length; i++) { a.set(parts[i], k); k += parts[i].length; }
+        return a;
+      }
+      function hash(t) {
+        var h = 0;
+        for (var i = 0; i < t.length; i++) { h = (h * 31 + t.charCodeAt(i)) | 0; }
+        return String(h);
+      }
+      function homeUrl() { return new URL('./', location.href).href; }
+      function cachedHead() {
+        return caches.match(homeUrl(), { ignoreSearch: true }).then(function (r) {
+          return r ? r.clone().arrayBuffer() : null;
+        }).then(function (b) { return b ? headOf(b) : ''; }).catch(function () { return ''; });
+      }
+      function serverHead() {
+        var ctl = new AbortController();
+        var to = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, MS);
+        function done(v) { clearTimeout(to); return v; }
+        return fetch(homeUrl(), {
+          cache: 'no-store', credentials: 'same-origin',
+          headers: { Range: 'bytes=0-' + (HEAD - 1) }, signal: ctl.signal
+        }).then(function (res) {
+          if (!res || !res.ok || !res.body || !res.body.getReader) return '';
+          var reader = res.body.getReader(), parts = [], got = 0;
+          return (function pump() {
+            return reader.read().then(function (x) {
+              if (x.done) return done(headOf(join(parts, got)));
+              parts.push(x.value); got += x.value.length;
+              if (got >= HEAD) { try { reader.cancel(); } catch (e) {} return done(headOf(join(parts, got))); }
+              return pump();
+            });
+          })();
+        }).catch(function () { return done(''); });
+      }
+      /* بنجيب المستند كامل (الطلب فيه Range فالسيرفس وركر مابيعترضهوش) وبنكتبه في كاش القشرة */
+      function refreshCache() {
+        var ctl = new AbortController();
+        var to = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 20000);
+        return fetch(homeUrl(), {
+          cache: 'no-store', credentials: 'same-origin',
+          headers: { Range: 'bytes=0-' }, signal: ctl.signal
+        }).then(function (res) {
+          if (!res || !res.ok) throw new Error('net');
+          return res.arrayBuffer();
+        }).then(function (buf) {
+          clearTimeout(to);
+          if (!buf || buf.byteLength < 5000) throw new Error('small');
+          var fresh = new Response(buf, { status: 200, statusText: 'OK', headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+          return caches.keys().then(function (ks) {
+            return Promise.all(ks.map(function (k) {
+              return caches.open(k).then(function (c) {
+                return c.match(homeUrl(), { ignoreSearch: true }).then(function (hit) {
+                  if (!hit) return null;
+                  return c.put(homeUrl(), fresh.clone()).then(function () {
+                    var meta = new Response(JSON.stringify({ etag: '', len: buf.byteLength, ts: Date.now() }), { headers: { 'Content-Type': 'application/json' } });
+                    return c.put('__rp_shell_meta', meta).catch(function () {});
+                  }).catch(function () {});
+                });
+              }).catch(function () {});
+            }));
+          });
+        }).catch(function () { clearTimeout(to); throw new Error('fail'); });
+      }
+      function check(force) {
+        if (running || !navigator.onLine) return;
+        var now = Date.now();
+        if (!force && now - lastRun < GAP) return;
+        running = true; lastRun = now;
+        Promise.all([cachedHead(), serverHead()]).then(function (r) {
+          var c = r[0], sv = r[1];
+          if (!c || !sv || c === sv) { running = false; return; }
+          var key = 'rp_head_' + hash(sv), seen = false;
+          try { seen = !!sessionStorage.getItem(key); } catch (e) {}
+          if (seen) { running = false; return; }
+          try { sessionStorage.setItem(key, '1'); } catch (e) {}
+          refreshCache().then(function () { running = false; location.reload(); }, function () { running = false; });
+        }).catch(function () { running = false; });
+      }
+      setTimeout(function () { check(true); }, DELAY);
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { hiddenAt = Date.now(); return; }
+        if (hiddenAt && Date.now() - hiddenAt >= HID) { hiddenAt = 0; setTimeout(function () { check(false); }, 800); }
+      });
+    } catch (e) {}
+  })();
 
   /* المصحف والأذكار: كارت جوه حسابي (بدل زر الهيدر اللي اتشال) */
   (function quranAccountCard() {
