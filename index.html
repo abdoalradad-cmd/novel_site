@@ -51,7 +51,7 @@
   var iv = setInterval(function () { paint(); hero(); if (Date.now() - T0 > 20000) { clearInterval(iv); handoff(); } }, 150);
 })();
 </script>
-<script id="rp-fetchcache">(function(){try{var of=window.fetch,c={},TTL=10000;window.fetch=function(i,o){try{var u=typeof i==="string"?i:(i&&i.url)||"",m=(((o&&o.method)||(i&&i.method))||"GET").toUpperCase();if(u.indexOf("/api/")<0)return of.apply(window,arguments);if(m!=="GET"){c={};return of.apply(window,arguments)}var h=c[u];if(h&&Date.now()-h.t<TTL)return h.p.then(function(r){return r.clone()});var p=of.apply(window,arguments);c[u]={t:Date.now(),p:p};p.catch(function(){if(c[u]&&c[u].p===p)delete c[u]});return p.then(function(r){return r.clone()})}catch(e){}return of.apply(window,arguments)}}catch(e){}})();</script><script id="rp-nolink">try{var u=new URL(location.href);if(u.searchParams.has("chapter")){u.searchParams.delete("novel");u.searchParams.delete("chapter");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}</script>
+<script id="rp-fetchcache">(function(){try{var of=window.fetch,c={},TTL=10000;window.fetch=function(i,o){try{var u=typeof i==="string"?i:(i&&i.url)||"",m=(((o&&o.method)||(i&&i.method))||"GET").toUpperCase();if(u.indexOf("/api/")<0)return of.apply(window,arguments);if(m!=="GET"){c={};return of.apply(window,arguments)}var h=c[u];if(h&&Date.now()-h.t<TTL)return h.p.then(function(r){return r.clone()});var p=of.apply(window,arguments);c[u]={t:Date.now(),p:p};p.catch(function(){if(c[u]&&c[u].p===p)delete c[u]});return p.then(function(r){return r.clone()})}catch(e){}return of.apply(window,arguments)}}catch(e){}})();</script><script id="rp-nolink">/* اتشال: كان بيمسح ?novel=&chapter= من العنوان قبل أي كود — بقى rp-url-nav هو المسؤول */</script>
     <meta charset="UTF-8">
     <meta id="main-viewport" name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="RadPad — منصة الروايات العربية: اقرأ واستمع وحمّل أحدث الروايات والأعمال الأدبية، واكتب روايتك بنفسك.">
@@ -7607,7 +7607,7 @@ html.dark{--rp-note-ring:inset 0 1.2px 0 rgba(255,255,255,.18),inset 0 -1px 0 rg
             newUrl += `&chapter=${chapterIdx}`;
         }
         if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, '', newUrl);
+            window.history.replaceState(window.history.state, '', newUrl);
         }
     };
 
@@ -7689,6 +7689,7 @@ html.dark{--rp-note-ring:inset 0 1.2px 0 rgba(255,255,255,.18),inset 0 -1px 0 rg
 
     // مراقبة الشاشات لتحديث الروابط والزر تلقائياً
     setInterval(() => {
+        if (document.documentElement.classList.contains('lib-open') || document.documentElement.classList.contains('search-open')) return;
         const readerView = document.getElementById('view-reader');
         const detailsView = document.getElementById('view-novel-details');
         
@@ -7754,7 +7755,7 @@ html.dark{--rp-note-ring:inset 0 1.2px 0 rgba(255,255,255,.18),inset 0 -1px 0 rg
             newUrl += `&chapter=${chapterIdx}`;
         }
         if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, '', newUrl);
+            window.history.replaceState(window.history.state, '', newUrl);
         }
     };
 
@@ -7958,6 +7959,7 @@ html.dark{--rp-note-ring:inset 0 1.2px 0 rgba(255,255,255,.18),inset 0 -1px 0 rg
     };
 
     setInterval(() => {
+        if (document.documentElement.classList.contains('lib-open') || document.documentElement.classList.contains('search-open')) return;
         injectNovelShareControlUI();
         const readerView = document.getElementById('view-reader');
         const detailsView = document.getElementById('view-novel-details');
@@ -14234,7 +14236,7 @@ function actBox() {
   };
   window.easyCopyLink = window.rpShareChapter;
   window.updateBlogUrl = function () {};
-  try { var u0 = new URL(location.href); if (u0.searchParams.has('chapter')) { u0.searchParams.delete('novel'); u0.searchParams.delete('chapter'); history.replaceState(null, '', u0.pathname + (u0.search || '') + u0.hash); } } catch (e) {}
+  /* اتشال: كان بيمسح ?novel=&chapter= من العنوان أول ما الصفحة تفتح — بقى المسؤولية دي على rp-url-nav */
 
   /* اختيار الاقتباس: ضغطة مطوّلة (أو لمستين) على أي جملة */
   function sentencesOf(txt) {
@@ -18273,4 +18275,116 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
 })();
 </script>
 
+
+<!-- ==================== روابط الروايات/الفصول في العنوان + زر الرجوع ==================== -->
+<script id="rp-url-nav">
+(function () {
+  if (window.__rpUrlNav) return; window.__rpUrlNav = 1;
+  var QUIET = false;
+  function base() { return location.pathname + location.hash; }
+  function novelUrl(id, idx) {
+    var u = location.pathname + '?novel=' + encodeURIComponent(String(id));
+    if (idx !== null && idx !== undefined && idx !== '' && !isNaN(Number(idx))) u += '&chapter=' + encodeURIComponent(String(Number(idx)));
+    return u;
+  }
+  function viewNow() {
+    var r = document.getElementById('view-reader'), d = document.getElementById('view-novel-details');
+    if (r && !r.classList.contains('hidden')) return 'reader';
+    if (d && !d.classList.contains('hidden')) return 'novel';
+    return 'home';
+  }
+  function curId() { try { return (typeof currentNovelId !== 'undefined') ? currentNovelId : null; } catch (e) { return null; } }
+  function curIdx() { try { return (typeof currentChapterIndex !== 'undefined') ? currentChapterIndex : null; } catch (e) { return null; } }
+  function viewUrl() {
+    var v = viewNow(), id = curId();
+    if (v === 'reader' && id) return novelUrl(id, curIdx());
+    if (v === 'novel' && id) return novelUrl(id);
+    return base();
+  }
+  var LAST = '';
+  function sync(mode) {
+    if (QUIET) return;
+    var u = viewUrl(), v = viewNow();
+    if (u === LAST) { try { history.replaceState({ rpNav: v }, '', u); } catch (e) {} return; }
+    LAST = u;
+    try { (mode === 'replace' ? history.replaceState : history.pushState).call(history, { rpNav: v }, '', u); } catch (e) {}
+  }
+  window.__rpUrlSync = sync;
+  try { LAST = location.pathname + location.search + location.hash; } catch (e) {}
+
+  var nav = window.navigateTo;
+  if (typeof nav === 'function') {
+    window.navigateTo = function (v) {
+      var r = nav.apply(this, arguments);
+      try { setTimeout(function () { sync('push'); }, 0); } catch (e) {}
+      return r;
+    };
+  }
+
+  function clickChapterRow(id, idx) {
+    var tries = 0, done = false;
+    var t = setInterval(function () {
+      if (done) { clearInterval(t); return; }
+      tries++;
+      var sel = '[onclick="requestChapterAccess(\'' + id + '\', ' + idx + ')"]';
+      var row = null;
+      try { row = document.querySelector(sel); } catch (e) { row = null; }
+      if (row) { done = true; clearInterval(t); try { row.click(); } catch (e) {} return; }
+      if (tries === 10) { try { if (typeof requestChapterAccess === 'function') requestChapterAccess(id, idx); } catch (e) {} }
+      if (tries > 26) { done = true; clearInterval(t); }
+    }, 300);
+  }
+  function openTarget(id, idx) {
+    var has = false;
+    try { has = (typeof novels !== 'undefined') && novels && novels.some(function (n) { return String(n.id) === String(id); }); } catch (e) { has = false; }
+    if (!has) return false;
+    if (typeof openNovelDetails === 'function') openNovelDetails(id, true);
+    if (idx !== null && idx !== undefined && idx !== '' && !isNaN(Number(idx))) clickChapterRow(id, Number(idx));
+    return true;
+  }
+  function params() { try { return new URLSearchParams(location.search); } catch (e) { return null; } }
+  function openFromUrl() {
+    var q = params(); if (!q) return;
+    var id = q.get('novel'), ch = q.get('chapter');
+    QUIET = true;
+    try {
+      if (!id) { if (typeof window.navigateTo === 'function') window.navigateTo('home'); }
+      else openTarget(id, ch);
+    } catch (e) {} finally {
+      setTimeout(function () { QUIET = false; try { sync('replace'); } catch (e) {} }, 2600);
+    }
+  }
+  window.addEventListener('popstate', function (e) {
+    if (e && e.state && e.state.rpOv) return;
+    try { openFromUrl(); } catch (err) {}
+  });
+
+  function modalOpen() { try { var m = document.getElementById('content-password-modal'); if (!m) return false; return !!(m.offsetWidth || m.offsetHeight); } catch (e) { return false; } }
+  function deepRun(id, ch) {
+    var tries = 0, openSeen = 0, iv = null;
+    function tick() {
+      if (modalOpen()) { clearInterval(iv); return; }
+      if (viewNow() === 'home') {
+        openSeen = 0;
+        if (tries < 6) { tries++; try { openTarget(id, ch); } catch (e) {} }
+        else clearInterval(iv);
+        return;
+      }
+      openSeen++;
+      if (openSeen >= 2) clearInterval(iv);
+    }
+    setTimeout(function () { tick(); iv = setInterval(tick, 1300); }, 3200);
+  }
+  var q0 = params();
+  var dId = q0 && q0.get('novel'), dCh = q0 && q0.get('chapter');
+  if (dId) {
+    try { history.replaceState({ rpNav: 'home' }, '', base()); } catch (e) {}
+    try { LAST = base(); } catch (e) {}
+    deepRun(dId, dCh);
+  } else {
+    try { history.replaceState({ rpNav: 'home' }, '', location.href); } catch (e) {}
+    try { LAST = location.pathname + location.search + location.hash; } catch (e) {}
+  }
+})();
+</script>
 </body></html>
