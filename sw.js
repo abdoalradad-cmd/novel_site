@@ -3,7 +3,7 @@
    - التحديث ينزل في الخلفية ويُستخدم من الفتحة التالية (مفيش شاشة فاضية ولا إعادة تحميل).
    - بدون إنترنت: الموقع بيفتح عادي من آخر نسخة محفوظة.
    ضع هذا الملف بجانب index.html في مستودع الموقع (بنفس الاسم sw.js). */
-const CACHE = 'radpad-shell-v11'; // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
+const CACHE = 'radpad-shell-v12'; // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
 const CFG_KEY = '__rp_cfg';
 const NET_TIMEOUT = 7000;
 const BRIDGE = 'android-bridge.js';
@@ -176,8 +176,7 @@ function sigText(t) {
   try {
     const m = String(t).slice(0, 4096).match(/rp-build:\s*([^\s>]+)/);
     let h = 5381;
-    const step = t.length > 400000 ? 3 : 1; /* عيّنة كل 3 حروف للملفات الكبيرة — كفاية لكشف أي تغيير */
-    for (let i = 0; i < t.length; i += step) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+    for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; /* كل الحروف — أي تغيير بكسل واحد لازم يتكشف */
     return (m ? m[1] : 'nobuild') + ':' + h.toString(16) + ':' + t.length;
   } catch (e) { return ''; }
 }
