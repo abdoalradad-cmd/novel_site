@@ -14021,7 +14021,7 @@ function actBox() {
         if (!box) { var anchorEl = host.querySelector('[data-rp-pdf]') || host.querySelector('[data-rp-read]'); if (!anchorEl) return; box = anchorEl.closest('.rp-btns') || anchorEl.parentNode; }
         if (!box || !box.parentNode) return;
         el = document.createElement('div'); el.id = 'rp-gal-price'; el.dir = 'rtl';
-        el.innerHTML = '<div class="rp-gp"><span class="rp-gp-l">السعر في المعرض</span><span class="rp-gp-v"></span><span class="rp-gp-u">ج.م</span></div>';
+        el.innerHTML = '<div class="rp-gp"><span class="rp-gp-l">السعر في معرض الكتاب</span><span class="rp-gp-v"></span><span class="rp-gp-u">ج.م</span></div>';
         box.parentNode.insertBefore(el, box);
       }
       var vEl = el.querySelector('.rp-gp-v'), txt = String(pr).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
