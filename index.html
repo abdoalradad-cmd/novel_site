@@ -18287,7 +18287,10 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     if (idx !== null && idx !== undefined && idx !== '' && !isNaN(Number(idx))) u += '&chapter=' + encodeURIComponent(String(Number(idx)));
     return u;
   }
+  var PROF = null;
+  function profOpen() { try { var pg = document.getElementById('rp-prof-page'); return !!(pg && pg.classList.contains('open')); } catch (e) { return false; } }
   function viewNow() {
+    if (profOpen()) return 'profile';
     var r = document.getElementById('view-reader'), d = document.getElementById('view-novel-details');
     if (r && !r.classList.contains('hidden')) return 'reader';
     if (d && !d.classList.contains('hidden')) return 'novel';
@@ -18297,6 +18300,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   function curIdx() { try { return (typeof currentChapterIndex !== 'undefined') ? currentChapterIndex : null; } catch (e) { return null; } }
   function viewUrl() {
     var v = viewNow(), id = curId();
+    if (v === 'profile' && PROF !== null && PROF !== undefined && String(PROF) !== '') return location.pathname + '?author=' + encodeURIComponent(String(PROF));
     if (v === 'reader' && id) return novelUrl(id, curIdx());
     if (v === 'novel' && id) return novelUrl(id);
     return base();
@@ -18311,6 +18315,24 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   }
   window.__rpUrlSync = sync;
   try { LAST = location.pathname + location.search + location.hash; } catch (e) {}
+
+  var __op = window.rpOpenProfile;
+  if (typeof __op === 'function') {
+    window.rpOpenProfile = function (key) {
+      try { if (key !== undefined && key !== null) PROF = key; } catch (e) {}
+      var r = __op.apply(this, arguments);
+      try { setTimeout(function () { sync('push'); }, 0); } catch (e) {}
+      return r;
+    };
+  }
+  var __cl = window.rpCloseProfile;
+  if (typeof __cl === 'function') {
+    window.rpCloseProfile = function () {
+      var r = __cl.apply(this, arguments);
+      try { PROF = null; setTimeout(function () { sync('push'); }, 0); } catch (e) {}
+      return r;
+    };
+  }
 
   var nav = window.navigateTo;
   if (typeof nav === 'function') {
@@ -18345,10 +18367,14 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   function params() { try { return new URLSearchParams(location.search); } catch (e) { return null; } }
   function openFromUrl() {
     var q = params(); if (!q) return;
-    var id = q.get('novel'), ch = q.get('chapter');
+    var id = q.get('novel'), ch = q.get('chapter'), au = q.get('author');
     QUIET = true;
     try {
-      if (!id) { if (typeof window.navigateTo === 'function') window.navigateTo('home'); }
+      if (au) { if (typeof window.rpOpenProfile === 'function') { PROF = au; window.rpOpenProfile(au); } }
+      else if (!id) {
+        if (profOpen() && typeof window.rpCloseProfile === 'function') { try { window.rpCloseProfile(); } catch (e) {} }
+        if (typeof window.navigateTo === 'function') window.navigateTo('home');
+      }
       else openTarget(id, ch);
     } catch (e) {} finally {
       setTimeout(function () { QUIET = false; try { sync('replace'); } catch (e) {} }, 2600);
