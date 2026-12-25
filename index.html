@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" class="scroll-smooth rp-rows" style="--brand-primary: #065f46; --brand-primary-dark: #022c22; --brand-primary-rgb: 6, 95, 70; --brand-accent: #f59e0b; --ui-font: 'Cairo', sans-serif; --card-radius: 1.5rem; " data-view="home"><head>
-<!-- rp-build: 2026-12-25-0559 -->
+<!-- rp-build: 2026-12-25-1757 -->
 <script id="rp-appmode-early">(function(){try{var w=(/; wv\)/.test(navigator.userAgent))||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());if(!w)return;var h=document.documentElement;h.classList.add("is-native-app");h.style.setProperty("--sat","28px");}catch(e){}})();</script><script id="rp-skel">
 (function () {
   var T0 = Date.now();
@@ -10269,7 +10269,7 @@ document.addEventListener('click', function (e) {
       synopsis: esc(u.synopsis), coverGradient: u.grad || GRADS[0][0], accentIcon: u.icon || 'fa-book',
       price: u.price || 0, oldPrice: u.oldPrice || 0, uid: u.uid, publishedAt: u.publishedAt || 0, wheel: u.wheel ? 1 : 0, isPdfLocked: !!u.pdfLocked, pdfPassword: u.pdfLocked ? '•' : '',
       coverImg: httpsUrl(u.cover).replace(/&/g, '&amp;'), pdfUrl: httpsUrl(u.pdfUrl).replace(/&/g, '&amp;'), isLocked: !!u.locked, password: pw,
-      hasPromo: !!httpsUrl(u.promoUrl), promoUrl: httpsUrl(u.promoUrl).replace(/&/g, '&amp;'), allowDirectSharing: u.allowSharing !== false, isPaper: !!u.paper, galPrice: +u.galPrice || 0, isHidden: false,
+      hasPromo: !!httpsUrl(u.promoUrl), promoUrl: httpsUrl(u.promoUrl).replace(/&/g, '&amp;'), allowDirectSharing: u.allowSharing !== false, isPaper: !!u.paper, galPrice: +u.galPrice || 0, bookOpen: +u.bookOpen || 0, shippingFee: +u.shippingFee || 0, isHidden: false,
       chapters: (u.chapters || []).map(function (c) { return { title: esc(c.title), content: '', lazy: true, isLocked: !!c.locked, password: c.locked ? '•' : '', release: +c.release || 0 }; })
     };
   }
@@ -11212,9 +11212,9 @@ document.addEventListener('click', function (e) {
     if (S.myPts == null && !S._pt) { S._pt = 1; api('/api/me/points').then(function (d) { S.myPts = d.points || 0; if (S.view === 'home' && S.tab === 'about') render(); }).catch(function () {}); }
     hero += streakCard() + achCard() + premCard() + libraryCard() + earnCard() + ptsMini();
     var html = '';
-    var tabs = [['about', 'user', 'عني'], ['settings', 'gear', 'الإعدادات'], ['wallet', 'wallet', 'محفظتي'], ['novels', 'book-open', 'رواياتي'], ['contest', 'trophy', 'مسابقات بفلوس'], ['points', 'star', 'نقاط الفوز'], ['news', 'newspaper', 'الأخبار الأدبية', isAdmin() ? unseenN('news') : 0], ['quotes', 'quote-right', 'اقتباساتي'], ['contact', 'envelope', 'تواصل معنا']];
+    var tabs = [['about', 'user', 'عني'], ['settings', 'gear', 'الإعدادات'], ['wallet', 'wallet', 'محفظتي'], ['novels', 'book-open', 'رواياتي'], ['resv', 'ticket', 'حجوزات معرض الكتاب', S.resvNew || 0], ['contest', 'trophy', 'مسابقات بفلوس'], ['points', 'star', 'نقاط الفوز'], ['news', 'newspaper', 'الأخبار الأدبية', isAdmin() ? unseenN('news') : 0], ['quotes', 'quote-right', 'اقتباساتي'], ['contact', 'envelope', 'تواصل معنا']];
     if (admin) tabs.push(['pending', 'inbox', 'الطلبات', unseenN('pending')], ['live', 'earth-africa', 'المنشورة'], ['users', 'users', 'المستخدمين'], ['sales', 'cart-shopping', 'المبيعات', unseenN('sales')], ['premium', 'crown', 'Premium', unseenN('premium')], ['bc', 'bullhorn', 'إشعارات'], ['msgs', 'inbox', 'رسائل التواصل', unseenN('msgs')], ['wd', 'money-bill-transfer', 'طلبات السحب', WL.list ? WL.list.filter(function (x) { return x.status === 'pending'; }).length : 0], ['actest', 'gavel', 'إدارة المسابقات'], ['rd1', 'microphone', 'أداة الرداد 1'], ['rd2', 'microphone', 'أداة الرداد 2'], ['rd3', 'microphone', 'أداة الرداد 3'], ['rd4', 'microphone', 'أداة الرداد 4'], ['rd5', 'microphone', 'أداة الرداد 5'], ['rd6', 'microphone', 'أداة الرداد 6'], ['vc', 'microphone', 'تحويل نص لصوت'], ['vlib', 'folder', 'تسجيلات الروايات'], ['soc', 'user-shield', 'تسجيل جوجل / فيسبوك'], ['backup', 'database', 'النسخ الاحتياطي'], ['applink', 'download', 'لينك تحميل التطبيق']);
-    var MI = { applink: ['#0ea5e9', 'رابط تحميل التطبيق — للأدمن بس'], soc: ['#2563eb', 'إعداد الدخول بجوجل وفيسبوك'], rd1: ['#16a34a', 'مفاتيح وطابور وروايات حساب جوجل 1'], rd2: ['#ca8a04', 'مفاتيح وطابور وروايات حساب جوجل 2'], rd3: ['#ea580c', 'مفاتيح وطابور وروايات حساب جوجل 3'], rd4: ['#dc2626', 'مفاتيح وطابور وروايات حساب جوجل 4'], rd5: ['#9333ea', 'مفاتيح وطابور وروايات حساب جوجل 5'], rd6: ['#92400e', 'مفاتيح وطابور وروايات حساب جوجل 6'], wallet: ['#f59e0b', 'نقاطك الذهبية ورصيدك بالجنيه وسحب الأموال'], wd: ['#16a34a', 'اقبل أو ارفض طلبات سحب الأموال'], about: ['#0f766e', 'اللي يخصك: بياناتك ومحفظتك ومكتبتك'], novels: ['#7c3aed', 'اكتب وانشر رواياتك'], settings: ['#475569', 'الصوت، الأجهزة، الحساب'], contest: ['#d97706', 'اشترك واكسب جوايز'], points: ['#ca8a04', 'نقاطك وقرعة الأسبوع'], pending: ['#dc2626', 'روايات مستنية موافقتك'], live: ['#059669', 'اللي نزل من الناس'], users: ['#2563eb', 'الحسابات والزوار والـ IP'], sales: ['#db2777', 'الطلبات والأرباح'], premium: ['#9333ea', 'الاشتراكات والصوت'], bc: ['#ea580c', 'ابعت إشعار لكل الناس'], news: ['#0d9488', 'آخر أخبار عالم الأدب'], quotes: ['#e11d48', 'جمل حفظتها من الروايات'], contact: ['#4f46e5', 'استفسار أو شكوى أو اقتراح'], msgs: ['#7c3aed', 'رسائل المستخدمين'], actest: ['#0891b2', 'أسئلة وجوايز المسابقات'], backup: ['#64748b', 'نسخة احتياطية'] };
+    var MI = { resv: ['#b45309', 'الحجوزات اللي جات على رواياتك في معرض الكتاب'], applink: ['#0ea5e9', 'رابط تحميل التطبيق — للأدمن بس'], soc: ['#2563eb', 'إعداد الدخول بجوجل وفيسبوك'], rd1: ['#16a34a', 'مفاتيح وطابور وروايات حساب جوجل 1'], rd2: ['#ca8a04', 'مفاتيح وطابور وروايات حساب جوجل 2'], rd3: ['#ea580c', 'مفاتيح وطابور وروايات حساب جوجل 3'], rd4: ['#dc2626', 'مفاتيح وطابور وروايات حساب جوجل 4'], rd5: ['#9333ea', 'مفاتيح وطابور وروايات حساب جوجل 5'], rd6: ['#92400e', 'مفاتيح وطابور وروايات حساب جوجل 6'], wallet: ['#f59e0b', 'نقاطك الذهبية ورصيدك بالجنيه وسحب الأموال'], wd: ['#16a34a', 'اقبل أو ارفض طلبات سحب الأموال'], about: ['#0f766e', 'اللي يخصك: بياناتك ومحفظتك ومكتبتك'], novels: ['#7c3aed', 'اكتب وانشر رواياتك'], settings: ['#475569', 'الصوت، الأجهزة، الحساب'], contest: ['#d97706', 'اشترك واكسب جوايز'], points: ['#ca8a04', 'نقاطك وقرعة الأسبوع'], pending: ['#dc2626', 'روايات مستنية موافقتك'], live: ['#059669', 'اللي نزل من الناس'], users: ['#2563eb', 'الحسابات والزوار والـ IP'], sales: ['#db2777', 'الطلبات والأرباح'], premium: ['#9333ea', 'الاشتراكات والصوت'], bc: ['#ea580c', 'ابعت إشعار لكل الناس'], news: ['#0d9488', 'آخر أخبار عالم الأدب'], quotes: ['#e11d48', 'جمل حفظتها من الروايات'], contact: ['#4f46e5', 'استفسار أو شكوى أو اقتراح'], msgs: ['#7c3aed', 'رسائل المستخدمين'], actest: ['#0891b2', 'أسئلة وجوايز المسابقات'], backup: ['#64748b', 'نسخة احتياطية'] };
     if (S.menu) {
       var av = u.avatar ? '<img loading="lazy" decoding="async" src="' + esc(u.avatar) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '<span>' + esc((u.name || '؟').trim().charAt(0)) + '</span>';
       var sub = isPremium0() ? '<span class="rp-mh-chip">👑 Premium</span>' : '<span class="rp-mh-chip dim">حساب عادي</span>';
@@ -11271,8 +11271,46 @@ document.addEventListener('click', function (e) {
       })
       .catch(function (e) { AL.msg = '❌ ' + (e && e.message ? e.message : 'مقدرناش نحفظ'); render(); });
   };
+  /* ---------- حجوزات معرض الكتاب (للكاتب) ---------- */
+  var RST = { new: ['جديد', '#fef3c7', '#92400e'], confirmed: ['مؤكد', '#d1fae5', '#065f46'], shipped: ['تم الشحن', '#dbeafe', '#1e40af'], cancelled: ['ملغي', '#fee2e2', '#b91c1c'] };
+  function loadResv() {
+    if (!token()) return;
+    S.resvMsg = '';
+    api('/api/my/reservations').then(function (d) {
+      S.resv = d.reservations || []; S.resvLoaded = true; S.resvNew = d.newCount || 0;
+      if (S.view === 'home' && S.tab === 'resv') render();
+      try { api('/api/my/reservations/seen', { method: 'POST' }).then(function () { S.resvNew = 0; }).catch(function () {}); } catch (e) {}
+    }).catch(function (x) { S.resvLoaded = true; S.resvMsg = x.message; if (S.view === 'home' && S.tab === 'resv') render(); });
+  }
+  function loadResvCount() {
+    if (!token() || !me()) return;
+    api('/api/my/reservations/count').then(function (d) {
+      var n = d.n || 0;
+      if (n !== S.resvNew) { S.resvNew = n; if (S.view === 'home' && S.menu) render(); }
+    }).catch(function () {});
+  }
+  function resvTab() {
+    if (S.resvMsg) return '<div class="rp-card"><div class="rp-err">' + esc(S.resvMsg) + '</div></div>';
+    if (!S.resvLoaded) return '<div class="rp-card"><div class="rp-sub">جاري تحميل الحجوزات…</div></div>';
+    var L = S.resv || [];
+    if (!L.length) return '<div class="rp-empty">' + ic('ticket') + 'مفيش حجوزات لسه. لما قارئ يحجز رواية فاتح عليها الحجز، الطلب هيظهر هنا.</div>';
+    return '<div class="rp-card"><h3>' + ic('ticket') + ' حجوزات معرض الكتاب (' + L.length + ')</h3><p class="rp-sub">بيانات القارئ والسعر وقت الحجز. غيّر الحالة علشان تتابع الطلب.</p>' +
+      L.map(function (r) {
+        var st = RST[r.status] || [r.status, '#e5e7eb', '#374151'], when = '';
+        try { when = new Date(r.createdAt).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch (e) {}
+        var btns = [['confirmed', 'مؤكد'], ['shipped', 'تم الشحن'], ['cancelled', 'ملغي']].filter(function (x) { return x[0] !== r.status; }).map(function (x) {
+          return '<button type="button" class="rp-btn sm ' + (x[0] === 'cancelled' ? 'red' : 'sec') + '" data-act="resvst" data-id="' + r.id + '" data-v="' + x[0] + '">' + x[1] + '</button>';
+        }).join('');
+        return '<div class="rp-item" style="margin-top:10px">' +
+          '<div class="rp-row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0"><b style="font-size:.92rem">' + esc(r.name) + '</b><div class="rp-sub" style="margin:2px 0">' + esc(r.title || '') + (when ? ' · ' + esc(when) : '') + '</div></div>' +
+          '<span class="rp-pill" style="background:' + st[1] + ';color:' + st[2] + ';white-space:nowrap">' + esc(st[0]) + '</span></div>' +
+          '<div class="rp-sub" style="margin:8px 0;line-height:2">📞 <b dir="ltr">' + esc(r.phone) + '</b> · واتساب <b dir="ltr">' + esc(r.whatsapp) + '</b><br>📍 ' + esc(r.address) + '<br>السعر ' + r.price + ' + شحن ' + r.shipping + ' = <b>' + r.total + ' ج.م</b></div>' +
+          '<div class="rp-row">' + btns + '<a class="rp-btn sm sec" dir="ltr" href="https://wa.me/2' + esc(r.whatsapp) + '" target="_blank" rel="noopener">' + ic('comment') + ' واتساب</a></div></div>';
+      }).join('') + '</div>';
+  }
   function tabBody() {
     var t = S.tab;
+    if (t === 'resv') return resvTab();
     if (t === 'applink' && isAdmin()) return applinkTab();
     if (t === 'settings') return settingsTab();
     if (t === 'vc' && isAdmin()) return vcTab();
@@ -11429,11 +11467,11 @@ document.addEventListener('click', function (e) {
 
   /* ---------- المحرر ---------- */
   var EDK = function () { return 'rp_draft_' + ((me() || {}).id || 0) + '_' + (S.ed && S.ed.id ? S.ed.id : 'new'); };
-  function blankEd() { return { id: null, title: '', subtitle: '', author: (me() || {}).name || '', genre: 'عام', novelStatus: 'مستمرة', tags: '', synopsis: '', cover: '', grad: GRADS[0][0], icon: 'fa-book', promoUrl: '', pdfUrl: '', allowSharing: true, paper: false, lockPdf: true, lockMode: 'none', password: '', price: '', oldPrice: '', open: 0, chapters: [{ title: 'الفصل الأول', content: '', locked: false }] }; }
+  function blankEd() { return { id: null, title: '', subtitle: '', author: (me() || {}).name || '', genre: 'عام', novelStatus: 'مستمرة', tags: '', synopsis: '', cover: '', grad: GRADS[0][0], icon: 'fa-book', promoUrl: '', pdfUrl: '', allowSharing: true, paper: false, lockPdf: true, lockMode: 'none', password: '', price: '', oldPrice: '', bookOn: false, shippingFee: '', open: 0, chapters: [{ title: 'الفصل الأول', content: '', locked: false }] }; }
   function fromApi(n) {
     var some = !n.lockAll && n.chapters.some(function (c) { return c.locked; });
     return { id: n.id, title: n.title, subtitle: n.subtitle || '', author: n.author, genre: n.genre || 'عام', novelStatus: n.novelStatus || 'مستمرة', tags: (n.tags || []).join('، '), synopsis: n.synopsis, cover: n.cover, grad: n.grad, icon: n.icon, promoUrl: n.promoUrl || '', pdfUrl: n.pdfUrl || '', allowSharing: n.allowSharing !== false, paper: !!n.paper, lockPdf: n.lockPdf !== false,
-      lockMode: n.lockAll ? 'all' : (some ? 'some' : 'none'), password: n.password || '', price: n.price || '', oldPrice: n.oldPrice || '', galPrice: +n.galPrice || 0, galOn: (+n.galPrice || 0) > 0, open: 0, chapters: n.chapters.length ? n.chapters : [{ title: 'الفصل الأول', content: '', locked: false }] };
+      lockMode: n.lockAll ? 'all' : (some ? 'some' : 'none'), password: n.password || '', price: n.price || '', oldPrice: n.oldPrice || '', galPrice: +n.galPrice || 0, galOn: (+n.galPrice || 0) > 0, bookOn: !!n.bookOpen, shippingFee: (+n.shippingFee || '') , open: 0, chapters: n.chapters.length ? n.chapters : [{ title: 'الفصل الأول', content: '', locked: false }] };
   }
   var EDTABS = [['basic', 'file-lines', 'الأساسيات'], ['cover', 'image', 'الغلاف'], ['chapters', 'list-ol', 'الفصول'], ['extras', 'lock', 'الحماية']];
   function sw(act, on, title, sub) { return '<div class="rp-sw ' + (on ? 'on' : '') + '" data-act="' + act + '"><div><b style="font-size:.88rem">' + title + '</b><div class="rp-sub" style="margin:0">' + sub + '</div></div><span class="tg"></span></div>'; }
@@ -11471,7 +11509,10 @@ document.addEventListener('click', function (e) {
         '<div class="rp-card"><h3>' + ic('tags') + ' المعرض</h3>' +
         sw('galon', !!e.galOn, 'هل الرواية دي موجودة في المعرض؟', 'لو علّمت، اكتب سعر النسخة في المعرض. ده عرض سعر بس — مفيش شراء ولا دفع من الموقع.') +
         (e.galOn ? '<label class="rp-lbl">سعر الرواية في المعرض (جنيه)</label><input class="rp-in" data-f="galPrice" inputmode="numeric" value="' + esc(e.galPrice || '') + '" placeholder="مثال: 150">' : '') +
-        '</div>';
+        '</div>' +
+        '<div class="rp-card"><h3>' + ic('ticket') + ' الحجز</h3><label class="rp-chk" style="margin-top:0"><input type="checkbox" data-f="bookOn"' + (e.bookOn ? ' checked' : '') + '> افتح الحجز</label>' +
+        (e.bookOn ? '<label class="rp-lbl">سعر مصاريف الشحن (جنيه)</label><input class="rp-in" data-f="shippingFee" inputmode="numeric" value="' + esc(e.shippingFee || '') + '" placeholder="مثال: 50"><p class="rp-sub" style="margin:4px 0 0">لو سيبته فاضي، فورم الحجز هيقول للقارئ إن الشحن تقريبي من 40 لـ 60 جنيه.</p>' : '') +
+        '<p class="rp-sub" style="margin:8px 0 0">' + (e.bookOn ? 'هيظهر مستطيل «احجز الرواية» تحت شارة السعر في صفحة الرواية.' : 'لو علّمت، هيظهر مستطيل «احجز الرواية» تحت شارة السعر في صفحة الرواية.') + '</p></div>';
     } else if (S.edTab === 'cover') {
       var cld = !!base();
       h += '<div class="rp-card"><h3>' + ic('image') + ' غلاف الرواية</h3><div id="rp-cv-prev">' + coverBox({ cover: e.cover, grad: e.grad, icon: e.icon, title: e.title }, true) + '</div>' +
@@ -11518,6 +11559,8 @@ document.addEventListener('click', function (e) {
     return { title: e.title, subtitle: e.subtitle, author: e.author, genre: e.genre, novelStatus: e.novelStatus, tags: String(e.tags).split(/[,،]/).map(function (t) { return t.trim(); }).filter(Boolean), synopsis: e.synopsis, cover: e.cover, grad: e.grad, icon: e.icon,
       promoUrl: e.promoUrl, pdfUrl: e.pdfUrl, allowSharing: e.allowSharing, paper: !!e.paper, lockPdf: e.lockPdf !== false, lockAll: lm === 'all', password: '', price: lm === 'none' && !e.pdfUrl ? '' : e.price, oldPrice: lm === 'none' && !e.pdfUrl ? '' : e.oldPrice,
       galPrice: e.galOn ? Math.max(0, Math.round(parseFloat(e.galPrice) || 0)) : 0,
+      bookOpen: e.bookOn ? 1 : 0,
+      shippingFee: e.bookOn ? Math.max(0, Math.round(parseFloat(e.shippingFee) || 0)) : 0,
       chapters: e.chapters.map(function (c) { return { title: c.title, content: c.content, locked: lm === 'some' && !!c.locked, release: c.release > Date.now() ? c.release : 0 }; }) };
   }
   function saveEd(submit) {
@@ -12600,7 +12643,7 @@ document.addEventListener('click', function (e) {
     else if (a === 'resetdev') { if (confirm('تفرّغ أجهزة ' + b.getAttribute('data-e') + ' علشان يقدر يسجّل من جهاز جديد؟')) api('/api/admin/users/' + id + '/devices/reset', { method: 'POST' }).then(function () { flash('اتفرّغت الأجهزة ✅'); }).catch(function (x) { flash(x.message); }); }
     else if (a === 'logout') { try { api('/api/logout', { method: 'POST', body: {} }).catch(function () {}); } catch (x) {} dropTopics(); window.__rpFeed = []; try { window.__rpPaintBell && window.__rpPaintBell(); } catch (x) {} lsSet(TOKEN_KEY, ''); lsSet(USER_KEY, ''); S = fresh(); render(); flash('تم تسجيل الخروج'); }
     else if (a === 'menu') { S.menu = true; S.err = ''; render(); top(); }
-    else if (a === 'tab') { S.tab = b.getAttribute('data-t'); S.menu = false; S.err = ''; if (S.tab === 'wallet') { WL.open = false; WL.msg = ''; loadWallet(); } else if (S.tab === 'wd') loadWd(); markSeen(S.tab); if (S.tab === 'msgs' && isAdmin()) api('/api/admin/contact').then(function (d) { CTX.list = d.items || []; markSeen('msgs'); if (S.view === 'home' && S.tab === 'msgs') render(); }).catch(function () {}); render(); if (S.tab === 'sales') loadSales(); if (S.tab === 'contest') loadContest(); if (S.tab === 'points') loadPoints(); if (S.tab === 'actest') { loadCA(CA.week); loadCP(); } if (S.tab === 'about') { loadLibrary(function () { if (S.view === 'home' && S.tab === 'about') render(); }); loadEarn(); } if (S.tab === 'premium') { loadTts(); loadPremInfo(function () { if (S.tab === 'premium' && S.view === 'home') render(); }); loadPays(); } if (S.tab === 'premium') syncVault().then(function () { if (S.tab === 'premium' && S.view === 'home') render(); }); }
+    else if (a === 'tab') { S.tab = b.getAttribute('data-t'); S.menu = false; S.err = ''; if (S.tab === 'wallet') { WL.open = false; WL.msg = ''; loadWallet(); } else if (S.tab === 'wd') loadWd(); markSeen(S.tab); if (S.tab === 'resv') loadResv(); if (S.tab === 'msgs' && isAdmin()) api('/api/admin/contact').then(function (d) { CTX.list = d.items || []; markSeen('msgs'); if (S.view === 'home' && S.tab === 'msgs') render(); }).catch(function () {}); render(); if (S.tab === 'sales') loadSales(); if (S.tab === 'contest') loadContest(); if (S.tab === 'points') loadPoints(); if (S.tab === 'actest') { loadCA(CA.week); loadCP(); } if (S.tab === 'about') { loadLibrary(function () { if (S.view === 'home' && S.tab === 'about') render(); }); loadEarn(); } if (S.tab === 'premium') { loadTts(); loadPremInfo(function () { if (S.tab === 'premium' && S.view === 'home') render(); }); loadPays(); } if (S.tab === 'premium') syncVault().then(function () { if (S.tab === 'premium' && S.view === 'home') render(); }); }
     else if (a === 'qpaper') { var pv = b.getAttribute('data-v') === '1'; api('/api/my/novels/' + id + '/paper', { method: 'PUT', body: { paper: pv } }).then(function () { flash(pv ? 'اتنقلت لصف الروايات الورقية 📖' : 'اتنقلت للروايات الإلكترونية 📱'); refresh(); try { loadUserNovels(); } catch (x) {} }).catch(function (x) { flash(x.message); }); }
     else if (a === 'vis') { var hide = v === '1'; if (hide && !confirm('تخفي الرواية؟ مش هتظهر لأي حد في الموقع ولا التطبيق لحد ما تظهرها تاني.')) return; api('/api/my/novels/' + id + '/visibility', { method: 'PUT', body: { hidden: hide } }).then(function () { flash(hide ? 'الرواية اتخبّت عن الناس 🙈' : 'الرواية ظهرت للناس ✅'); refresh(); try { loadUserNovels(); } catch (x) {} }).catch(function (x) { flash(x.message); }); }
     else if (a === 'siteread') { close(); try { requestNovelAccess(id, 'details'); } catch (x) {} }
@@ -12617,6 +12660,7 @@ document.addEventListener('click', function (e) {
     else if (a === 'dropdraft') { try { localStorage.removeItem(EDK()); } catch (x) {} S.draftBanner = false; renderEditor(); }
     else if (a === 'submit') api('/api/my/novels/' + id + '/submit', { method: 'POST' }).then(function () { flash('اتبعتت للمراجعة ✅'); refresh(); }).catch(function (x) { flash(x.message); });
     else if (a === 'del') { if (confirm('تمسح الرواية دي نهائيًا؟ (لو منشورة هتختفي من الموقع)')) api('/api/my/novels/' + id, { method: 'DELETE' }).then(function () { flash('تم الحذف'); refresh(); }).catch(function (x) { flash(x.message); }); }
+    else if (a === 'resvst') { api('/api/my/reservations/' + id + '/status', { method: 'POST', body: { status: v } }).then(function () { flash('اتحدّثت الحالة ✅'); loadResv(); }).catch(function (x) { flash(x.message); }); }
     else if (a === 'edtab') { S.edTab = b.getAttribute('data-t'); renderEditor(); top(); }
     else if (a === 'nstat') { e.novelStatus = v; markDirty(); renderEditor(); }
     else if (a === 'grad') { e.grad = v; markDirty(); renderEditor(); }
@@ -12880,6 +12924,7 @@ document.addEventListener('click', function (e) {
     if (!t || !S.ed) return;
     if (t.id === 'rp-u-q') { S.uq = t.value; var l = $('rp-u-list'); if (l) { var q = S.uq.toLowerCase(); l.innerHTML = usersList(S.users.filter(function (u) { return !q || (u.name + ' ' + u.email).toLowerCase().indexOf(q) > -1; })); } return; }
     var f = t.getAttribute && t.getAttribute('data-f'), ci = t.getAttribute && t.getAttribute('data-ci');
+    if (f === 'bookOn') { S.ed.bookOn = !!t.checked; markDirty(); try { renderEditor(); } catch (e) {} return; }
     if (f) { S.ed[f] = t.value; markDirty(); if (f === 'cover') { var p = $('rp-cv-prev'); if (p) p.innerHTML = coverBox({ cover: httpsUrl(t.value.trim()), grad: S.ed.grad, icon: S.ed.icon, title: S.ed.title }, true); } }
     else if (ci !== null && ci !== undefined && t.getAttribute('data-cf')) { var cf = t.getAttribute('data-cf'); if (cf === 'releaseL') { var ms = t.value ? new Date(t.value).getTime() : 0; S.ed.chapters[+ci].release = ms > 1e12 ? ms : 0; } else S.ed.chapters[+ci][cf] = t.value; markDirty(); }
   }
@@ -12918,7 +12963,7 @@ document.addEventListener('click', function (e) {
       pg.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.target.id === 'rp-f-pass' || e.target.id === 'rp-f-email' || e.target.id === 'rp-f-name')) doAuth(); });
     }
     try { if (window.RadPadSecure) window.RadPadSecure.set(!isAdmin()); } catch (e) {}
-    if (!boot.done) { boot.done = 1; setTimeout(pingNow, 2500); setInterval(pingNow, 150000); document.addEventListener('visibilitychange', function () { if (!document.hidden) pingNow(); }); loadUserNovels(); loadPremInfo(); setTimeout(refreshMe, 1500); setTimeout(function () { loadFeed(); syncTopics(); }, 2500); }
+    if (!boot.done) { boot.done = 1; setTimeout(pingNow, 2500); setInterval(pingNow, 150000); setTimeout(loadResvCount, 7000); setInterval(loadResvCount, 150000); document.addEventListener('visibilitychange', function () { if (!document.hidden) pingNow(); }); loadUserNovels(); loadPremInfo(); setTimeout(refreshMe, 1500); setTimeout(function () { loadFeed(); syncTopics(); }, 2500); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 700); });
   else setTimeout(boot, 700);
@@ -12941,6 +12986,8 @@ document.addEventListener('click', function (e) {
   /* بيانات السيرفر (العنوان/النبذة/التصنيف...) بتحل محل البيانات المدفونة في الموقع لنفس الرواية */
   function applyMeta() { try { novels.forEach(function (n) { if (n.isUser) return; var m = META[n.id]; if (!m) return;
     if (m.gp !== undefined) n.galPrice = +m.gp || 0;
+    if (m.bo !== undefined) n.bookOpen = +m.bo || 0;
+    if (m.sf !== undefined) n.shippingFee = +m.sf || 0;
     if (m.t) n.title = m.t; if (m.s !== undefined && m.s !== null) n.subtitle = m.s; if (m.a) n.author = m.a; if (m.g) n.genre = m.g; if (m.y) n.synopsis = m.y; if (m.st) n.status = m.st; }); } catch (e) {} }
   function applySC() { applyMeta(); try { novels.forEach(function (n) { if (!n.isUser && SC[n.id]) { if (n._cv0 === undefined) n._cv0 = n.coverImg; n.coverImg = (/^https:\/\/[^\s<>"']+$/i.test(SC[n.id]) ? SC[n.id] : n.coverImg).replace(/&amp;/g, '&').replace(/&/g, '&amp;'); } }); } catch (e) {} }
   var scBusy = false;
@@ -14004,11 +14051,67 @@ function actBox() {
         '#rp-gal-price .rp-gp-u{font-size:clamp(11px,3.67vw,.9rem);font-weight:900;color:#065f46;white-space:nowrap}' +
         'html.dark #rp-gal-price .rp-gp{background:linear-gradient(135deg,rgba(16,185,129,.28),rgba(245,158,11,.22));border-color:rgba(52,211,153,.5);box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}' +
         'html.dark #rp-gal-price .rp-gp-l,html.dark #rp-gal-price .rp-gp-u{color:#a7f3d0}' +
-        'html.dark #rp-gal-price .rp-gp-v{color:#6ee7b7}';
+        'html.dark #rp-gal-price .rp-gp-v{color:#6ee7b7}' +
+        '#rp-book-pill{display:flex;justify-content:center;margin:10px 0 2px}' +
+        '#rp-book-pill .rp-bkw{display:inline-flex;align-items:center;justify-content:center;padding:9px clamp(13px,5.2vw,22px);border-radius:16px;white-space:nowrap;' +
+        'background:linear-gradient(135deg,rgba(245,158,11,.22),rgba(217,119,6,.16));border:1px solid rgba(217,119,6,.5);' +
+        'box-shadow:0 8px 20px rgba(217,119,6,.16),inset 0 1px 0 rgba(255,255,255,.6);direction:rtl}' +
+        '#rp-book-pill .rp-bkw-t{font-size:clamp(12.5px,4vw,.95rem);font-weight:900;color:#92400e;letter-spacing:.2px;white-space:nowrap;line-height:1}' +
+        'html.dark #rp-book-pill .rp-bkw{background:linear-gradient(135deg,rgba(245,158,11,.3),rgba(180,83,9,.24));border-color:rgba(251,191,36,.5);box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}' +
+        'html.dark #rp-book-pill .rp-bkw-t{color:#fde68a}' +
+        '#rp-bk-sheet{position:fixed;inset:0;z-index:2147483002;display:none;align-items:flex-end;justify-content:center;background:rgba(4,20,14,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);direction:rtl;font-family:Cairo,system-ui,sans-serif}' +
+        '#rp-bk-sheet.open{display:flex}' +
+        '#rp-bk-sheet .rp-bk-wrap{width:100%;max-width:470px;max-height:92vh;overflow:auto;background:#f7fbf8;color:#0f172a;border-radius:24px 24px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -14px 44px rgba(4,40,28,.3);box-sizing:border-box}' +
+        '@media(min-width:641px){#rp-bk-sheet{align-items:center;padding:20px}#rp-bk-sheet .rp-bk-wrap{border-radius:24px}}' +
+        'html.dark #rp-bk-sheet{background:rgba(1,8,5,.7)}' +
+        'html.dark #rp-bk-sheet .rp-bk-wrap{background:#0d1a15;color:#e8f4ee;box-shadow:0 -14px 44px rgba(0,0,0,.55)}' +
+        '#rp-bk-sheet .rp-bk-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}' +
+        '#rp-bk-sheet .rp-bk-ttl{font-weight:900;font-size:1.06rem;color:#065f46}' +
+        'html.dark #rp-bk-sheet .rp-bk-ttl{color:#a7f3d0}' +
+        '#rp-bk-sheet .rp-bk-nv{font-size:.8rem;font-weight:700;color:#0f766e;margin-top:3px;opacity:.9}' +
+        'html.dark #rp-bk-sheet .rp-bk-nv{color:#6ee7b7}' +
+        '#rp-bk-sheet .rp-bk-x{width:34px;height:34px;border-radius:50%;border:1px solid #cfe3d8;background:#fff;color:#0f766e;font-size:1.15rem;font-weight:900;line-height:1;cursor:pointer;flex:0 0 auto}' +
+        'html.dark #rp-bk-sheet .rp-bk-x{background:#12241d;border-color:#22453a;color:#a7f3d0}' +
+        '#rp-bk-sheet .rp-bk-l{display:block;font-size:.78rem;font-weight:900;color:#0f766e;margin:10px 0 5px}' +
+        'html.dark #rp-bk-sheet .rp-bk-l{color:#6ee7b7}' +
+        '#rp-bk-sheet .rp-bk-i{width:100%;box-sizing:border-box;border:1px solid #cfe3d8;background:#fff;color:#0f172a;border-radius:13px;padding:11px 12px;font-family:inherit;font-size:16px;font-weight:700;outline:none}' +
+        '#rp-bk-sheet .rp-bk-i:focus{border-color:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.16)}' +
+        'html.dark #rp-bk-sheet .rp-bk-i{background:#0b1512;border-color:#22453a;color:#e8f4ee}' +
+        '#rp-bk-sheet textarea.rp-bk-i{resize:vertical;line-height:1.7}' +
+        '#rp-bk-sheet .rp-bk-fe{font-size:.72rem;font-weight:800;color:#dc2626;margin:4px 2px 0;display:none}' +
+        '#rp-bk-sheet .rp-bk-fe.on{display:block}' +
+        'html.dark #rp-bk-sheet .rp-bk-fe{color:#fca5a5}' +
+        '#rp-bk-sheet .rp-bk-ag{display:flex;align-items:flex-start;gap:9px;margin:14px 0 0;font-size:.8rem;font-weight:800;line-height:1.65;color:#134e4a;cursor:pointer}' +
+        'html.dark #rp-bk-sheet .rp-bk-ag{color:#cbd5e1}' +
+        '#rp-bk-sheet .rp-bk-ag input{width:19px;height:19px;margin-top:2px;accent-color:#059669;flex:0 0 auto}' +
+        '#rp-bk-sheet .rp-bk-send{width:100%;margin-top:14px;border:0;border-radius:14px;padding:13px;font-family:inherit;font-size:.95rem;font-weight:900;color:#fff;background:linear-gradient(135deg,#059669,#047857);box-shadow:0 10px 24px rgba(5,150,105,.28);cursor:pointer}' +
+        '#rp-bk-sheet .rp-bk-send.off,#rp-bk-sheet .rp-bk-send:disabled{background:#cbd5d1;color:#fff;box-shadow:none;cursor:not-allowed}' +
+        'html.dark #rp-bk-sheet .rp-bk-send.off,html.dark #rp-bk-sheet .rp-bk-send:disabled{background:#1e2f29;color:#6b7f77}' +
+        '#rp-bk-sheet .rp-bk-tot{margin-top:8px;font-size:.82rem;font-weight:900;color:#0f766e}' +
+        'html.dark #rp-bk-sheet .rp-bk-tot{color:#6ee7b7}' +
+        '#rp-bk-sheet .rp-bk-ok-ic{width:56px;height:56px;border-radius:50%;margin:6px auto 10px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:900;color:#fff;background:linear-gradient(135deg,#10b981,#047857);box-shadow:0 10px 24px rgba(5,150,105,.32)}' +
+        '#rp-bk-sheet .rp-bk-ok-t{display:block;text-align:center;font-size:1rem;font-weight:900;color:#065f46}' +
+        'html.dark #rp-bk-sheet .rp-bk-ok-t{color:#a7f3d0}' +
+        '#rp-bk-sheet .rp-bk-ok-p{margin:8px 0 4px;text-align:center;font-size:.82rem;font-weight:700;line-height:1.8;color:#334155}' +
+        'html.dark #rp-bk-sheet .rp-bk-ok-p{color:#cbd5e1}' +
+        '#rp-bk-sheet .rp-bk-g-ic{font-size:1.9rem;text-align:center;margin:10px 0 6px}' +
+        '#rp-bk-sheet .rp-bk-g-t{display:block;text-align:center;font-size:.98rem;font-weight:900;color:#065f46;line-height:1.6}' +
+        'html.dark #rp-bk-sheet .rp-bk-g-t{color:#a7f3d0}' +
+        '#rp-bk-sheet .rp-bk-g-p{margin:8px 0 2px;text-align:center;font-size:.8rem;font-weight:700;line-height:1.8;color:#334155}' +
+        'html.dark #rp-bk-sheet .rp-bk-g-p{color:#cbd5e1}' +
+        '#rp-book-pill .rp-bkw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}' +
+        '#rp-bk-sheet .rp-bk-note{margin-top:9px;text-align:center;font-size:.72rem;font-weight:800;color:#64748b}' +
+        'html.dark #rp-bk-sheet .rp-bk-note{color:#7f948c}';
       document.head.appendChild(st);
     } catch (e) {}
   })();
   function rpGalOf(n) { var v = n ? parseFloat(n.galPrice) : 0; return (isFinite(v) && v > 0) ? v : 0; }
+  function rpBookOf(n) { return !!(n && (+n.bookOpen || 0)); }
+  function rpActsAnchor(host) {
+    var box = host.querySelector('.rpnd-acts');
+    if (!box) { var a = host.querySelector('[data-rp-pdf]') || host.querySelector('[data-rp-read]'); if (!a) return null; box = a.closest('.rp-btns') || a.parentNode; }
+    return (box && box.parentNode) ? box : null;
+  }
   function rpGalPaint() {
     try {
       var host = document.getElementById('novel-details-content'); if (!host) return;
@@ -14016,19 +14119,185 @@ function actBox() {
       var n = null; try { n = novels.filter(function (x) { return String(x.id) === String(id); })[0] || null; } catch (e) {}
       if (!n) return;
       var pr = rpGalOf(n), el = document.getElementById('rp-gal-price');
-      if (!pr) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
-      if (!el) {
-        var box = host.querySelector('.rpnd-acts');
-        if (!box) { var anchorEl = host.querySelector('[data-rp-pdf]') || host.querySelector('[data-rp-read]'); if (!anchorEl) return; box = anchorEl.closest('.rp-btns') || anchorEl.parentNode; }
-        if (!box || !box.parentNode) return;
-        el = document.createElement('div'); el.id = 'rp-gal-price'; el.dir = 'rtl';
-        el.innerHTML = '<div class="rp-gp"><span class="rp-gp-l">السعر في معرض الكتاب</span><span class="rp-gp-v"></span><span class="rp-gp-u">ج.م</span></div>';
-        box.parentNode.insertBefore(el, box);
+      if (!pr) { if (el && el.parentNode) el.parentNode.removeChild(el); }
+      else {
+        if (!el) {
+          var box = rpActsAnchor(host); if (!box) return;
+          el = document.createElement('div'); el.id = 'rp-gal-price'; el.dir = 'rtl';
+          el.innerHTML = '<div class="rp-gp"><span class="rp-gp-l">السعر في معرض الكتاب</span><span class="rp-gp-v"></span><span class="rp-gp-u">ج.م</span></div>';
+          box.parentNode.insertBefore(el, box);
+        }
+        var vEl = el.querySelector('.rp-gp-v'), txt = String(pr).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        if (vEl && vEl.textContent !== txt) vEl.textContent = txt;
       }
-      var vEl = el.querySelector('.rp-gp-v'), txt = String(pr).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-      if (vEl && vEl.textContent !== txt) vEl.textContent = txt;
+      /* مستطيل «احجز الرواية» تحت شارة السعر مباشرة — علامة عرض بس دلوقتي */
+      var bk = rpBookOf(n), pel = document.getElementById('rp-book-pill');
+      if (!bk) { if (pel && pel.parentNode) pel.parentNode.removeChild(pel); return; }
+      if (!pel) {
+        pel = document.createElement('div'); pel.id = 'rp-book-pill'; pel.dir = 'rtl';
+        pel.innerHTML = '<div class="rp-bkw"><span class="rp-bkw-t">احجز الرواية</span></div>';
+        var bkBtn = pel.querySelector('.rp-bkw');
+        if (bkBtn) {
+          bkBtn.setAttribute('role', 'button'); bkBtn.setAttribute('tabindex', '0'); bkBtn.style.cursor = 'pointer';
+          var lpT = null, lpDone = false;
+          var lpStart = function () { lpDone = false; clearTimeout(lpT); lpT = setTimeout(function () { lpDone = true; var nn = bkNovelNow(); if (nn) bkCopy(bkBookUrl(nn.id)); }, 600); };
+          var lpEnd = function () { clearTimeout(lpT); };
+          bkBtn.addEventListener('pointerdown', lpStart); bkBtn.addEventListener('pointerup', lpEnd); bkBtn.addEventListener('pointerleave', lpEnd); bkBtn.addEventListener('pointercancel', lpEnd);
+          bkBtn.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+          bkBtn.addEventListener('click', function () { if (lpDone) { lpDone = false; return; } bkOpen(); });
+          bkBtn.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); bkOpen(); } });
+        }
+        var gp = document.getElementById('rp-gal-price');
+        if (gp && gp.parentNode) { gp.parentNode.insertBefore(pel, gp.nextSibling); }
+        else { var box2 = rpActsAnchor(host); if (!box2) return; box2.parentNode.insertBefore(pel, box2); }
+      }
     } catch (e) {}
   }
+  /* ---------- فورم الحجز: شيت عرض بس، مفيش إرسال فعلي ---------- */
+  var BKN = null;
+  function bkBase() { try { var r = window.__rp; return (r && r.base) ? r.base() : ''; } catch (e) { return ''; } }
+  function bkTok() { try { return localStorage.getItem('rp_token') || ''; } catch (e) { return ''; } }
+  function bkMe() { try { return JSON.parse(localStorage.getItem('rp_user') || 'null'); } catch (e) { return null; } }
+  function bkLogged() { var u = bkMe(); return !!(bkTok() && u && u.id); }
+  function bkBookUrl(id) { return location.origin + location.pathname + '?novel=' + encodeURIComponent(String(id)) + '&book=1'; }
+  function bkToast(m) {
+    try {
+      var d = document.getElementById('rp-bk-toast');
+      if (d && d.parentNode) d.parentNode.removeChild(d);
+      d = document.createElement('div'); d.id = 'rp-bk-toast'; d.textContent = m;
+      d.style.cssText = 'position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483003;background:#065f46;color:#fff;font:800 .82rem Cairo,system-ui,sans-serif;padding:11px 16px;border-radius:14px;box-shadow:0 12px 30px rgba(4,40,28,.35);max-width:88vw;text-align:center;line-height:1.6';
+      document.body.appendChild(d);
+      setTimeout(function () { if (d && d.parentNode) d.parentNode.removeChild(d); }, 2600);
+    } catch (e) {}
+  }
+  function bkCopy(url) {
+    var txt = url + '\n' + 'لينك صفحة حجز الرواية — افتحه علشان تحجز.';
+    var done = function () { bkToast('اتنسخ لينك صفحة الحجز ✅'); };
+    var fail = function () { bkToast('مش قادرين ننسخ، جرّب تاني'); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(done, function () { bkCopyFallback(txt, done, fail); }); return; }
+    } catch (e) {}
+    bkCopyFallback(txt, done, fail);
+  }
+  function bkCopyFallback(txt, done, fail) {
+    try {
+      var ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-1000px;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+      var ok = document.execCommand('copy'); document.body.removeChild(ta);
+      ok ? done() : fail();
+    } catch (e) { fail(); }
+  }
+  function bkNovelNow() {
+    try { var id = (typeof currentNovelId !== 'undefined') ? String(currentNovelId || '') : ''; if (!id) return null;
+      return novels.filter(function (x) { return String(x.id) === id; })[0] || null; } catch (e) { return null; }
+  }
+  function bkPhoneOk(v) { return /^01[0125][0-9]{8}$/.test(String(v || '').replace(/[\s-]/g, '')); }
+  function bkErr(id, msg) { var el = document.getElementById(id); if (!el) return; el.textContent = msg || ''; el.className = 'rp-bk-fe' + (msg ? ' on' : ''); }
+  function bkSheet() {
+    var s = document.getElementById('rp-bk-sheet'); if (s) return s;
+    s = document.createElement('div'); s.id = 'rp-bk-sheet'; s.dir = 'rtl';
+    s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-label', 'احجز الرواية');
+    s.innerHTML = '<div class="rp-bk-wrap"><div class="rp-bk-head"><div class="rp-bk-ttl">احجز الرواية<div class="rp-bk-nv" id="rp-bk-nv"></div></div><button type="button" class="rp-bk-x" id="rp-bk-x" aria-label="إغلاق">&#215;</button></div>' +
+      '<div class="rp-bk-body"><div id="rp-bk-guest" style="display:none"><div class="rp-bk-g-ic">🔒</div><b class="rp-bk-g-t">سجل دخول علشان تقدر تحجز الرواية</b><p class="rp-bk-g-p">الحجز بيتسجل باسم حسابك، والكاتب بيتواصل معاك على رقمك.</p><button type="button" class="rp-bk-send" id="rp-bk-login">تسجيل الدخول</button></div><div id="rp-bk-form">' +
+      '<label class="rp-bk-l" for="rp-bk-name">اسمك</label><input class="rp-bk-i" id="rp-bk-name" autocomplete="name" maxlength="60" placeholder="الاسم بالكامل"><div class="rp-bk-fe" id="rp-bk-name-e"></div>' +
+      '<label class="rp-bk-l" for="rp-bk-phone">رقم تليفونك</label><input class="rp-bk-i" id="rp-bk-phone" inputmode="tel" dir="ltr" maxlength="13" placeholder="01xxxxxxxxx"><div class="rp-bk-fe" id="rp-bk-phone-e"></div>' +
+      '<label class="rp-bk-l" for="rp-bk-wa">رقم الواتساب</label><input class="rp-bk-i" id="rp-bk-wa" inputmode="tel" dir="ltr" maxlength="13" placeholder="01xxxxxxxxx"><div class="rp-bk-fe" id="rp-bk-wa-e"></div>' +
+      '<label class="rp-bk-l" for="rp-bk-addr">العنوان بالكامل</label><textarea class="rp-bk-i" id="rp-bk-addr" rows="3" maxlength="300" placeholder="المحافظة، المدينة، الشارع، رقم العمارة، الدور، علامة مميزة"></textarea><div class="rp-bk-fe" id="rp-bk-addr-e"></div>' +
+      '<label class="rp-bk-ag"><input type="checkbox" id="rp-bk-agree"><span id="rp-bk-agtxt"></span></label><div class="rp-bk-fe" id="rp-bk-agree-e"></div>' +
+      '<div class="rp-bk-tot" id="rp-bk-tot"></div>' +
+      '<button type="button" class="rp-bk-send off" id="rp-bk-send" disabled>ابعت طلب الحجز</button>' +
+      '<div class="rp-bk-note">الكاتب هيتواصل معاك على الواتساب لتأكيد الشحن والدفع.</div>' +
+      '</div>' +
+      '<div id="rp-bk-ok" style="display:none"><div class="rp-bk-ok-ic">&#10003;</div><b class="rp-bk-ok-t">تم إرسال طلب الحجز</b><p class="rp-bk-ok-p" id="rp-bk-ok-p"></p><button type="button" class="rp-bk-send" id="rp-bk-okb">تمام</button></div>' +
+      '</div></div>';
+    document.body.appendChild(s);
+    s.addEventListener('click', function (ev) { if (ev.target === s) bkClose(); });
+    var xb = s.querySelector('#rp-bk-x'); if (xb) xb.addEventListener('click', bkClose);
+    ['rp-bk-name', 'rp-bk-phone', 'rp-bk-wa', 'rp-bk-addr'].forEach(function (id) {
+      var el = document.getElementById(id); if (!el) return;
+      el.addEventListener('input', function () { bkCheck(1); });
+      el.addEventListener('blur', function () { bkCheck(1); });
+    });
+    var ag = document.getElementById('rp-bk-agree'); if (ag) ag.addEventListener('change', function () { bkCheck(1); });
+    var sd = document.getElementById('rp-bk-send');
+    if (sd) sd.addEventListener('click', function () {
+      if (sd.getAttribute('data-busy')) return;
+      if (!bkCheck(1)) return;
+      var n = BKN || bkNovelNow();
+      if (!n) { bkErr('rp-bk-agree-e', 'الرواية مش موجودة، اقفل الصفحة وافتحها تاني'); return; }
+      var v = function (id) { var e = document.getElementById(id); return e ? e.value : ''; };
+      var payload = { novelId: String(n.id), name: v('rp-bk-name').trim(), phone: v('rp-bk-phone').trim(), whatsapp: v('rp-bk-wa').trim(), address: v('rp-bk-addr').trim(), agree: true };
+      sd.setAttribute('data-busy', '1'); sd.disabled = true; sd.textContent = 'جاري الإرسال…'; bkErr('rp-bk-agree-e', '');
+      var hd = { 'Content-Type': 'application/json' }; if (bkTok()) hd.Authorization = 'Bearer ' + bkTok();
+      fetch(bkBase() + '/api/reservations', { method: 'POST', headers: hd, body: JSON.stringify(payload) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'مش عارفين نرسل الطلب دلوقتي، جرّب تاني'); return j; }); })
+        .then(function (j) {
+          var f = document.getElementById('rp-bk-form'), ok = document.getElementById('rp-bk-ok'), p = document.getElementById('rp-bk-ok-p');
+          if (p) p.textContent = 'طلبك رقم ' + (j.id || '') + ' وصل لـ' + ((n && n.author) || 'الكاتب') + '. هيتواصل معاك على واتساب ' + payload.whatsapp + ' لتأكيد الشحن والدفع.';
+          if (f) f.style.display = 'none';
+          if (ok) ok.style.display = 'block';
+        })
+        .catch(function (e) { sd.removeAttribute('data-busy'); sd.disabled = false; sd.textContent = 'ابعت طلب الحجز'; bkErr('rp-bk-agree-e', e.message || 'مش عارفين نرسل الطلب دلوقتي'); });
+    });
+    var okb = document.getElementById('rp-bk-okb'); if (okb) okb.addEventListener('click', bkClose);
+    var lgb = document.getElementById('rp-bk-login');
+    if (lgb) lgb.addEventListener('click', function () { bkClose(); try { if (window.rpOpenAccount) window.rpOpenAccount(); } catch (e) {} });
+    return s;
+  }
+  function bkCheck(show) {
+    var nmEl = document.getElementById('rp-bk-name'), phEl = document.getElementById('rp-bk-phone'), waEl = document.getElementById('rp-bk-wa'), adEl = document.getElementById('rp-bk-addr'), agEl = document.getElementById('rp-bk-agree');
+    if (!nmEl) return false;
+    var nm = nmEl.value || '', ph = phEl ? phEl.value || '' : '', wa = waEl ? waEl.value || '' : '', ad = adEl ? adEl.value || '' : '';
+    var nmOk = nm.trim().length >= 3, phOk = bkPhoneOk(ph), waOk = bkPhoneOk(wa), adOk = ad.trim().length >= 15, agOk = !!(agEl && agEl.checked);
+    if (show) {
+      bkErr('rp-bk-name-e', nm.trim() ? (nmOk ? '' : 'اكتب اسمك بالكامل (3 حروف على الأقل)') : '');
+      bkErr('rp-bk-phone-e', ph.trim() ? (phOk ? '' : 'رقم مصري صحيح زي 01012345678') : '');
+      bkErr('rp-bk-wa-e', wa.trim() ? (waOk ? '' : 'رقم مصري صحيح زي 01012345678') : '');
+      bkErr('rp-bk-addr-e', ad.trim() ? (adOk ? '' : 'العنوان لازم يكون 15 حرف على الأقل') : '');
+    }
+    var ok = nmOk && phOk && waOk && adOk && agOk;
+    var sd = document.getElementById('rp-bk-send');
+    if (sd) { sd.disabled = !ok; sd.className = 'rp-bk-send' + (ok ? '' : ' off'); }
+    return ok;
+  }
+  function bkOpen() {
+    var n = bkNovelNow(); BKN = n || null;
+    var s = bkSheet();
+    var nv = document.getElementById('rp-bk-nv'); if (nv) nv.textContent = (n && n.title) ? String(n.title) : '';
+    var pr = n ? rpGalOf(n) : 0, sf = n ? (+n.shippingFee || 0) : 0;
+    var t = document.getElementById('rp-bk-agtxt');
+    var shipTxt = sf > 0 ? ('مصاريف الشحن ' + sf + ' ج.م') : 'مصاريف الشحن (تقريبية من 40 لـ 60 جنيه لحد ما تتحدد)';
+    if (t) t.textContent = pr ? ('أنا موافق إن سعر الرواية ' + pr + ' ج.م (سعر المعرض) و' + shipTxt) : ('أنا موافق على حجز الرواية و' + shipTxt);
+    var tot = document.getElementById('rp-bk-tot');
+    if (tot) tot.textContent = (pr && sf > 0) ? ('الإجمالي المتوقع: ' + (pr + sf) + ' ج.م') : (pr ? ('السعر: ' + pr + ' ج.م + الشحن') : '');
+    var fv = document.getElementById('rp-bk-form'), ov = document.getElementById('rp-bk-ok'), sb = document.getElementById('rp-bk-send'), gv = document.getElementById('rp-bk-guest');
+    var lg = bkLogged(), uu = bkMe();
+    if (fv) fv.style.display = lg ? '' : 'none';
+    if (gv) gv.style.display = lg ? 'none' : 'block';
+    if (ov) ov.style.display = 'none';
+    if (lg) { var nmEl = document.getElementById('rp-bk-name'); if (nmEl && !nmEl.value && uu && uu.name) nmEl.value = uu.name; }
+    if (sb) { sb.removeAttribute('data-busy'); sb.textContent = 'ابعت طلب الحجز'; }
+    ['rp-bk-name-e', 'rp-bk-phone-e', 'rp-bk-wa-e', 'rp-bk-addr-e', 'rp-bk-agree-e'].forEach(function (id) { bkErr(id, ''); });
+    bkCheck(0);
+    s.classList.add('open'); document.documentElement.style.overflow = 'hidden';
+  }
+  function bkClose() { var s = document.getElementById('rp-bk-sheet'); if (s) s.classList.remove('open'); document.documentElement.style.overflow = ''; }
+
+  (function bkDeep() {
+    try {
+      var q = null; try { q = new URLSearchParams(location.search); } catch (e) { q = null; }
+      if (!q || !q.get('book')) return;
+      var want = String(q.get('novel') || ''), tries = 0;
+      var t = setInterval(function () {
+        tries++;
+        var cur = ''; try { cur = (typeof currentNovelId !== 'undefined' && currentNovelId) ? String(currentNovelId) : ''; } catch (e) {}
+        var host = document.getElementById('novel-details-content');
+        if (cur && host && (!want || cur === want)) { clearInterval(t); bkOpen(); return; }
+        if (tries > 60) clearInterval(t);
+      }, 500);
+    } catch (e) {}
+  })();
   setInterval(rpGalPaint, 1200);
   try { var oDetG = window.openNovelDetails; if (typeof oDetG === 'function') window.openNovelDetails = function () { var r = oDetG.apply(this, arguments); setTimeout(rpGalPaint, 250); return r; }; } catch (e) {}
 
