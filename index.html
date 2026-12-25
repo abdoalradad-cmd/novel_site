@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" class="scroll-smooth rp-rows" style="--brand-primary: #065f46; --brand-primary-dark: #022c22; --brand-primary-rgb: 6, 95, 70; --brand-accent: #f59e0b; --ui-font: 'Cairo', sans-serif; --card-radius: 1.5rem; " data-view="home"><head>
-<!-- rp-build: 2026-12-25-0556 -->
+<!-- rp-build: 2026-12-25-0557 -->
 <script id="rp-appmode-early">(function(){try{var w=(/; wv\)/.test(navigator.userAgent))||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());if(!w)return;var h=document.documentElement;h.classList.add("is-native-app");h.style.setProperty("--sat","28px");}catch(e){}})();</script><script id="rp-skel">
 (function () {
   var T0 = Date.now();
@@ -16902,12 +16902,11 @@ window.addEventListener('load', () => {
           var fresh = new Response(buf, { status: 200, statusText: 'OK', headers: { 'Content-Type': 'text/html; charset=utf-8' } });
           var sig = '';
           try {
-            var u8 = new Uint8Array(buf);
-            var head = new TextDecoder('utf-8').decode(u8.slice(0, 4096));
-            var mm = head.match(/rp-build:\s*([^\s>]+)/);
-            var hh = 5381, st = u8.length > 400000 ? 3 : 1;
-            for (var ii = 0; ii < u8.length; ii += st) hh = ((hh * 33) ^ u8[ii]) >>> 0;
-            sig = (mm ? mm[1] : 'nobuild') + ':' + hh.toString(16) + ':' + u8.length;
+            var txtAll = new TextDecoder('utf-8').decode(new Uint8Array(buf));
+            var mm = txtAll.slice(0, 4096).match(/rp-build:\s*([^\s>]+)/);
+            var hh = 5381, st = txtAll.length > 400000 ? 3 : 1;
+            for (var ii = 0; ii < txtAll.length; ii += st) hh = ((hh * 33) ^ txtAll.charCodeAt(ii)) >>> 0;
+            sig = (mm ? mm[1] : 'nobuild') + ':' + hh.toString(16) + ':' + txtAll.length;
           } catch (e) {}
           return caches.keys().then(function (ks) {
             return Promise.all(ks.map(function (k) {
