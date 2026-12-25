@@ -3,7 +3,7 @@
    - التحديث ينزل في الخلفية ويُستخدم من الفتحة التالية (مفيش شاشة فاضية ولا إعادة تحميل).
    - بدون إنترنت: الموقع بيفتح عادي من آخر نسخة محفوظة.
    ضع هذا الملف بجانب index.html في مستودع الموقع (بنفس الاسم sw.js). */
-const CACHE = 'radpad-shell-v8'; // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
+const CACHE = 'radpad-shell-v9'; // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
 const CFG_KEY = '__rp_cfg';
 const NET_TIMEOUT = 7000;
 const BRIDGE = 'android-bridge.js';
@@ -61,12 +61,28 @@ self.addEventListener('activate', (e) => {
         if (!keep) { try { await caches.delete(k); } catch (err) {} }
       }
     } catch (err) {}
+    let docChanged = false;
     try {
       const home = scopeUrl('./');
+      const cache0 = await caches.open(CACHE);
+      let oldHead = '';
+      try { const hit = await cache0.match(home, { ignoreSearch: true }); if (hit) oldHead = (await (await hit.clone().text())).slice(0, 512); } catch (err) {}
       const res = await fetch('./', { cache: 'reload' });
-      if (res && res.ok && home) { const cache = await caches.open(CACHE); await cache.put(home, res.clone()); }
+      if (res && res.ok && home) {
+        const fresh = await res.clone().text();
+        docChanged = !!oldHead && fresh.slice(0, 512) !== oldHead;
+        await cache0.put(home, new Response(fresh, { status: 200, statusText: 'OK', headers: res.headers }));
+        await cache0.put('__rp_shell_meta', new Response(JSON.stringify({ etag: '', len: fresh.length, ts: Date.now() }), { headers: { 'Content-Type': 'application/json' } })).catch(() => {});
+      }
     } catch (err) {}
     await self.clients.claim();
+    /* المستند اتغيّر: بنودّي كل تاب مفتوح على النسخة الجديدة مرة واحدة */
+    if (docChanged) {
+      try {
+        const cls = await self.clients.matchAll({ type: 'window' });
+        for (const c of cls) { try { await c.navigate(c.url); } catch (err) {} }
+      } catch (err) {}
+    }
     /* أي صفحة مفتوحة مستندها مش HTML (نسخة قديمة بايظة) بنعيد تحميلها مرة واحدة بس لكل إصدار */
     try {
       const cache = await caches.open(CACHE);
