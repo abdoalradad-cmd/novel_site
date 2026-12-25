@@ -1,0 +1,14 @@
+/sw.js
+  Cache-Control: no-cache, must-revalidate
+
+/index.html
+  Cache-Control: no-cache, must-revalidate
+
+/
+  Cache-Control: no-cache, must-revalidate
+
+/version.json
+  Cache-Control: no-cache, must-revalidate
+
+/android-bridge.js
+  Cache-Control: no-cache, must-revalidate
