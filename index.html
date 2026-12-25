@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" class="scroll-smooth rp-rows" style="--brand-primary: #065f46; --brand-primary-dark: #022c22; --brand-primary-rgb: 6, 95, 70; --brand-accent: #f59e0b; --ui-font: 'Cairo', sans-serif; --card-radius: 1.5rem; " data-view="home"><head>
-<!-- rp-build: 2026-12-25-1757 -->
+<!-- rp-build: 2026-12-25-1810 -->
 <script id="rp-appmode-early">(function(){try{var w=(/; wv\)/.test(navigator.userAgent))||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());if(!w)return;var h=document.documentElement;h.classList.add("is-native-app");h.style.setProperty("--sat","28px");}catch(e){}})();</script><script id="rp-skel">
 (function () {
   var T0 = Date.now();
@@ -10298,7 +10298,7 @@ document.addEventListener('click', function (e) {
     data.novels.forEach(function (u) {
       var nv = mapNovel(u), st = null;
       for (var k = 0; k < base0.length; k++) { var c = base0[k]; if (!rm.has(c) && (c.srcUserNovel === u.id || (u.siteId && String(c.id) === String(u.siteId)))) { st = c; break; } }
-      if (st) { nv.id = st.id; nv.dupOf = st.id; if (st.views) nv.views = st.views; rm.add(st); SHADOW.push({ i: pos.get(st), n: st }); }
+      if (st) { nv.id = st.id; nv.dupOf = st.id; if (st.views) nv.views = st.views; nv.bookOpen = +u.bookOpen || 0; nv.shippingFee = +u.shippingFee || 0; if (+u.galPrice > 0) nv.galPrice = +u.galPrice; rm.add(st); SHADOW.push({ i: pos.get(st), n: st }); }
       twins.push(nv);
     });
     /* القائمة الجديدة بتتبني على جنب وبتتحط مرة واحدة في الآخر: أي خطأ في النص ما بيسيبش الرئيسية فاضية */
@@ -10339,6 +10339,9 @@ document.addEventListener('click', function (e) {
       mergeNovels(d);
       try { localStorage.setItem(CACHE_KEY, sig); } catch (e) {}
       lastNvSig = sig;
+      /* أي تعديل في extra (سعر المعرض / فتح الحجز / مصاريف الشحن) لازم يبان فورًا على الصفحة المفتوحة */
+      try { applyMeta(); } catch (e) {}
+      try { if (window.__rpGalPaint) window.__rpGalPaint(); } catch (e) {}
       /* لو صفحة رواية مفتوحة: نعيد رسمها علشان الفصل الجديد يظهر على طول */
       try {
         var v = document.getElementById('view-novel-details');
@@ -14298,6 +14301,7 @@ function actBox() {
       }, 500);
     } catch (e) {}
   })();
+  try { window.__rpGalPaint = rpGalPaint; } catch (e) {}
   setInterval(rpGalPaint, 1200);
   try { var oDetG = window.openNovelDetails; if (typeof oDetG === 'function') window.openNovelDetails = function () { var r = oDetG.apply(this, arguments); setTimeout(rpGalPaint, 250); return r; }; } catch (e) {}
 
