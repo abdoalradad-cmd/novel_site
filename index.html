@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" class="scroll-smooth rp-rows" style="--brand-primary: #065f46; --brand-primary-dark: #022c22; --brand-primary-rgb: 6, 95, 70; --brand-accent: #f59e0b; --ui-font: 'Cairo', sans-serif; --card-radius: 1.5rem; " data-view="home"><head>
-<!-- rp-build: 2026-12-25-1810 -->
+<!-- rp-build: 2026-12-25-1812 -->
 <script id="rp-appmode-early">(function(){try{var w=(/; wv\)/.test(navigator.userAgent))||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());if(!w)return;var h=document.documentElement;h.classList.add("is-native-app");h.style.setProperty("--sat","28px");}catch(e){}})();</script><script id="rp-skel">
 (function () {
   var T0 = Date.now();
@@ -11474,7 +11474,7 @@ document.addEventListener('click', function (e) {
   function fromApi(n) {
     var some = !n.lockAll && n.chapters.some(function (c) { return c.locked; });
     return { id: n.id, title: n.title, subtitle: n.subtitle || '', author: n.author, genre: n.genre || 'عام', novelStatus: n.novelStatus || 'مستمرة', tags: (n.tags || []).join('، '), synopsis: n.synopsis, cover: n.cover, grad: n.grad, icon: n.icon, promoUrl: n.promoUrl || '', pdfUrl: n.pdfUrl || '', allowSharing: n.allowSharing !== false, paper: !!n.paper, lockPdf: n.lockPdf !== false,
-      lockMode: n.lockAll ? 'all' : (some ? 'some' : 'none'), password: n.password || '', price: n.price || '', oldPrice: n.oldPrice || '', galPrice: +n.galPrice || 0, galOn: (+n.galPrice || 0) > 0, bookOn: !!n.bookOpen, shippingFee: (+n.shippingFee || '') , open: 0, chapters: n.chapters.length ? n.chapters : [{ title: 'الفصل الأول', content: '', locked: false }] };
+      lockMode: n.lockAll ? 'all' : (some ? 'some' : 'none'), password: n.password || '', price: n.price || '', oldPrice: n.oldPrice || '', galPrice: +n.galPrice || 0, galOn: (+n.galPrice || 0) > 0, bookOn: !!n.bookOpen, shippingFee: (+n.shippingFee || ''), siteId: n.siteId || '', open: 0, chapters: n.chapters.length ? n.chapters : [{ title: 'الفصل الأول', content: '', locked: false }] };
   }
   var EDTABS = [['basic', 'file-lines', 'الأساسيات'], ['cover', 'image', 'الغلاف'], ['chapters', 'list-ol', 'الفصول'], ['extras', 'lock', 'الحماية']];
   function sw(act, on, title, sub) { return '<div class="rp-sw ' + (on ? 'on' : '') + '" data-act="' + act + '"><div><b style="font-size:.88rem">' + title + '</b><div class="rp-sub" style="margin:0">' + sub + '</div></div><span class="tg"></span></div>'; }
@@ -11577,7 +11577,7 @@ document.addEventListener('click', function (e) {
     var req = e.id ? api('/api/my/novels/' + e.id, { method: 'PUT', body: edPayload() }).then(function () { return e.id; })
                    : api('/api/my/novels', { method: 'POST', body: edPayload() }).then(function (d) { var old = EDK(); try { localStorage.removeItem(old); } catch (x) {} e.id = d.id; return d.id; });
     req.then(function (id) { return submit ? api('/api/my/novels/' + id + '/submit', { method: 'POST' }) : null; })
-      .then(function () { try { localStorage.removeItem(EDK()); } catch (x) {} flash(submit ? 'اتبعتت للمراجعة ✅' : 'تم حفظ المسودة ✅'); S.dirty = false; S.view = 'home'; S.tab = 'novels'; render(); top(); refresh(); try { window.__rp && window.__rp.refreshSiteData && window.__rp.refreshSiteData(); } catch (x) {} })
+      .then(function () { try { localStorage.removeItem(EDK()); } catch (x) {} try { localStorage.setItem('rp_gal_hint', JSON.stringify({ id: e.id ? ('u' + e.id) : '', apiId: e.id || 0, siteId: e.siteId || '', gp: e.galOn ? Math.max(0, Math.round(parseFloat(e.galPrice) || 0)) : 0, bo: e.bookOn ? 1 : 0, sf: e.bookOn ? Math.max(0, Math.round(parseFloat(e.shippingFee) || 0)) : 0, ts: Date.now() })); } catch (x) {} flash(submit ? 'اتبعتت للمراجعة ✅' : 'تم حفظ المسودة ✅'); S.dirty = false; S.view = 'home'; S.tab = 'novels'; render(); top(); refresh(); try { window.__rp && window.__rp.refreshSiteData && window.__rp.refreshSiteData(); } catch (x) {} })
       .catch(function (x) { edErr(x.message); });
   }
 
@@ -14301,6 +14301,19 @@ function actBox() {
       }, 500);
     } catch (e) {}
   })();
+  function rpGalApplyHint() {
+    try {
+      var h = JSON.parse(localStorage.getItem('rp_gal_hint') || 'null'); if (!h) return;
+      var ids = [String(h.id || ''), h.apiId ? ('u' + h.apiId) : '', String(h.siteId || '')].filter(function (x) { return !!x; });
+      if (!ids.length) return;
+      var hit = 0;
+      novels.forEach(function (n) { if (ids.indexOf(String(n.id)) < 0) return; n.galPrice = h.gp || 0; n.bookOpen = h.bo ? 1 : 0; n.shippingFee = h.sf || 0; hit++; });
+      if (hit) rpGalPaint();
+    } catch (e) {}
+  }
+  window.__rpGalHint = rpGalApplyHint;
+  try { window.addEventListener('storage', function (ev) { if (ev && ev.key === 'rp_gal_hint') rpGalApplyHint(); }); } catch (e) {}
+  setTimeout(rpGalApplyHint, 1500);
   try { window.__rpGalPaint = rpGalPaint; } catch (e) {}
   setInterval(rpGalPaint, 1200);
   try { var oDetG = window.openNovelDetails; if (typeof oDetG === 'function') window.openNovelDetails = function () { var r = oDetG.apply(this, arguments); setTimeout(rpGalPaint, 250); return r; }; } catch (e) {}
