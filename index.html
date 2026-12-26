@@ -14322,7 +14322,9 @@ function actBox() {
             nwb.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); nwheelOpen(nid); } });
           }
           var anc = document.getElementById('rp-book-pill') || document.getElementById('rp-gal-price');
+          if (!anc) { try { anc = rpActsAnchor(host); } catch (e2) {} }
           if (anc && anc.parentNode) anc.parentNode.insertBefore(nwp, anc.nextSibling);
+          else { try { var boxNw = rpActsAnchor(host); if (boxNw && boxNw.parentNode) boxNw.parentNode.insertBefore(nwp, boxNw); } catch (e3) {} }
         }
       } catch (e) {}
       /* مستطيل «احجز الرواية» تحت شارة السعر مباشرة — علامة عرض بس دلوقتي */
