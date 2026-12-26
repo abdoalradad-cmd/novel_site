@@ -830,6 +830,7 @@ html.dark .rp-btn.sec{background:#1a2740;color:#cbd5e1}
 html.dark .rp-resv-ok{color:#a7f3d0;background:rgba(6,95,70,.42)}
 html.dark .rp-resv-ok.bad{color:#fecaca;background:rgba(153,27,27,.42)}
 .rp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rp-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
 .rp-seg{display:flex;background:#e6ebe8;border-radius:15px;padding:4px;gap:4px}
 html.dark .rp-seg{background:#16233a}
 .rp-seg button{flex:1;border:0;border-radius:12px;padding:10px 8px;font:900 .84rem Cairo,sans-serif;background:none;color:#64748b;cursor:pointer;white-space:nowrap}
@@ -11231,7 +11232,9 @@ document.addEventListener('click', function (e) {
     if (S.myPts == null && !S._pt) { S._pt = 1; api('/api/me/points').then(function (d) { S.myPts = d.points || 0; if (S.view === 'home' && S.tab === 'about') render(); }).catch(function () {}); }
     hero += streakCard() + achCard() + premCard() + libraryCard() + earnCard() + ptsMini();
     var html = '';
+    nwLoad();
     var tabs = [['about', 'user', 'عني'], ['settings', 'gear', 'الإعدادات'], ['wallet', 'wallet', 'محفظتي'], ['novels', 'book-open', 'رواياتي'], ['resv', 'ticket', 'حجوزات معرض الكتاب', S.resvNew || 0], ['contest', 'trophy', 'مسابقات بفلوس'], ['points', 'star', 'نقاط الفوز'], ['news', 'newspaper', 'الأخبار الأدبية', isAdmin() ? unseenN('news') : 0], ['quotes', 'quote-right', 'اقتباساتي'], ['contact', 'envelope', 'تواصل معنا']];
+    if (S.nwAny) tabs.push(['nwheel', 'dice', 'مسابقة الحروف']);
     if (admin) tabs.push(['pending', 'inbox', 'الطلبات', unseenN('pending')], ['live', 'earth-africa', 'المنشورة'], ['users', 'users', 'المستخدمين'], ['sales', 'cart-shopping', 'المبيعات', unseenN('sales')], ['premium', 'crown', 'Premium', unseenN('premium')], ['bc', 'bullhorn', 'إشعارات'], ['msgs', 'inbox', 'رسائل التواصل', unseenN('msgs')], ['wd', 'money-bill-transfer', 'طلبات السحب', WL.list ? WL.list.filter(function (x) { return x.status === 'pending'; }).length : 0], ['actest', 'gavel', 'إدارة المسابقات'], ['rd1', 'microphone', 'أداة الرداد 1'], ['rd2', 'microphone', 'أداة الرداد 2'], ['rd3', 'microphone', 'أداة الرداد 3'], ['rd4', 'microphone', 'أداة الرداد 4'], ['rd5', 'microphone', 'أداة الرداد 5'], ['rd6', 'microphone', 'أداة الرداد 6'], ['vc', 'microphone', 'تحويل نص لصوت'], ['vlib', 'folder', 'تسجيلات الروايات'], ['soc', 'user-shield', 'تسجيل جوجل / فيسبوك'], ['backup', 'database', 'النسخ الاحتياطي'], ['applink', 'download', 'لينك تحميل التطبيق']);
     var MI = { resv: ['#b45309', 'الحجوزات اللي جات على رواياتك في معرض الكتاب'], applink: ['#0ea5e9', 'رابط تحميل التطبيق — للأدمن بس'], soc: ['#2563eb', 'إعداد الدخول بجوجل وفيسبوك'], rd1: ['#16a34a', 'مفاتيح وطابور وروايات حساب جوجل 1'], rd2: ['#ca8a04', 'مفاتيح وطابور وروايات حساب جوجل 2'], rd3: ['#ea580c', 'مفاتيح وطابور وروايات حساب جوجل 3'], rd4: ['#dc2626', 'مفاتيح وطابور وروايات حساب جوجل 4'], rd5: ['#9333ea', 'مفاتيح وطابور وروايات حساب جوجل 5'], rd6: ['#92400e', 'مفاتيح وطابور وروايات حساب جوجل 6'], wallet: ['#f59e0b', 'نقاطك الذهبية ورصيدك بالجنيه وسحب الأموال'], wd: ['#16a34a', 'اقبل أو ارفض طلبات سحب الأموال'], about: ['#0f766e', 'اللي يخصك: بياناتك ومحفظتك ومكتبتك'], novels: ['#7c3aed', 'اكتب وانشر رواياتك'], settings: ['#475569', 'الصوت، الأجهزة، الحساب'], contest: ['#d97706', 'اشترك واكسب جوايز'], points: ['#ca8a04', 'نقاطك وقرعة الأسبوع'], pending: ['#dc2626', 'روايات مستنية موافقتك'], live: ['#059669', 'اللي نزل من الناس'], users: ['#2563eb', 'الحسابات والزوار والـ IP'], sales: ['#db2777', 'الطلبات والأرباح'], premium: ['#9333ea', 'الاشتراكات والصوت'], bc: ['#ea580c', 'ابعت إشعار لكل الناس'], news: ['#0d9488', 'آخر أخبار عالم الأدب'], quotes: ['#e11d48', 'جمل حفظتها من الروايات'], contact: ['#4f46e5', 'استفسار أو شكوى أو اقتراح'], msgs: ['#7c3aed', 'رسائل المستخدمين'], actest: ['#0891b2', 'أسئلة وجوايز المسابقات'], backup: ['#64748b', 'نسخة احتياطية'] };
     if (S.menu) {
@@ -11355,6 +11358,111 @@ document.addEventListener('click', function (e) {
           '<div class="rp-row">' + btns + '<a class="rp-btn sm sec" dir="ltr" href="https://wa.me/2' + esc(r.whatsapp) + '" target="_blank" rel="noopener">' + ic('comment') + ' واتساب</a><button type="button" class="rp-btn sm sec" data-act="resvcopy" data-id="' + r.id + '">' + ic('copy') + ' نسخ العنوان</button><span class="rp-resv-ok" id="rp-resv-ok-' + r.id + '" aria-live="polite">' + ic('check') + ' تم نسخ العنوان</span></div></div>';
       }).join('') + '</div>';
   }
+  /* ===== مسابقة الحروف لكل رواية ===== */
+  function nwLoad() {
+    if (S.nwAny != null || S._nw) return;
+    S._nw = 1;
+    api('/api/nwheel/mine').then(function (d) { S.nwAny = !!(d && d.any); S.nwMine = (d && d.novels) || []; if (S.view === 'home') { try { render(); } catch (e) {} } }).catch(function () { S.nwAny = false; });
+  }
+  function nwheelTab() {
+    var L = S.nwMine || [];
+    if (!L.length) return '<div class="rp-card"><h3>' + ic('dice') + ' مسابقة الحروف</h3><p class="rp-sub">مفيش رواية مسابقتها مفتوحة دلوقتي. افتح «مسابقة الحروف» من شاشة تعديل أي رواية، والتاب ده هيظهرلك.</p></div>';
+    return '<div class="rp-card"><h3>' + ic('dice') + ' مسابقة الحروف</h3><p class="rp-sub">كل رواية ليها مسابقتها لوحدها. الصناديق بتتكوّن من حروف عنوان الرواية.</p></div>' +
+      L.map(function (n) {
+        return '<div class="rp-card" data-nw="' + esc(n.nid) + '"><div class="rp-row" style="justify-content:space-between"><b>' + esc(n.title || '') + '</b><span class="rp-sub">' + n.boxes + ' صندوق — ' + n.winners + '/' + n.max + ' فايز</span></div>' +
+          '<div class="rp-row2" style="margin-top:10px"><div><label class="rp-lbl">عدد الفايزين</label><input class="rp-in" data-nf="max" inputmode="numeric" value="' + esc(n.max) + '"></div>' +
+          '<div><label class="rp-lbl">نسبة ظهور الحرف (%)</label><input class="rp-in" data-nf="chance" inputmode="numeric" value="' + esc(n.chance) + '"></div></div>' +
+          '<label class="rp-lbl">وقت الانتظار بين اللفات (ساعات)</label><input class="rp-in" data-nf="hours" inputmode="numeric" value="' + esc(n.hours) + '">' +
+          '<button type="button" class="rp-btn block" style="margin-top:10px" data-act="nwsave" data-id="' + n.id + '">' + ic('floppy-disk') + ' احفظ إعدادات المسابقة</button></div>';
+      }).join('');
+  }
+  function nwheelSave(id, box) {
+    var g = function (k) { var x = box.querySelector('[data-nf="' + k + '"]'); return x ? +x.value || 0 : 0; };
+    api('/api/nwheel/mine/save', { method: 'POST', body: { id: +id, max: g('max'), chance: g('chance'), hours: g('hours') } })
+      .then(function (d) { flash('تم حفظ إعدادات المسابقة ✅'); (S.nwMine || []).forEach(function (n) { if (n.id === +id) { n.max = d.max; n.chance = d.chance; n.hours = d.hours; } }); try { render(); } catch (e) {} })
+      .catch(function (x) { flash(x.message || 'مش عارف أحفظ دلوقتي'); });
+  }
+  function nwheelOpen(nid) {
+    var old = $('rp-nw-ov'); if (old) old.remove();
+    var ov = document.createElement('div');
+    ov.id = 'rp-nw-ov';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(3,20,15,.55);display:flex;align-items:flex-end;justify-content:center;padding:0';
+    ov.innerHTML = '<div id="rp-nw-bx" style="width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--rp-card,#fff);border-radius:22px 22px 0 0;padding:16px"><div class="rp-sub">جاري التحميل…</div></div>';
+    ov.addEventListener('click', function (ev) { if (ev.target === ov) ov.remove(); });
+    document.body.appendChild(ov);
+    nwPaint(nid);
+  }
+  function nwPlayers(st) {
+    var ps = st.players || [], n = (st.letters || []).length;
+    if (!ps.length) return '';
+    var rows = ps.map(function (p, i) {
+      var bx = '';
+      for (var j = 0; j < n; j++) {
+        var g = p.got && p.got[j], ch = (st.letters[j] || {}).ch || '';
+        bx += '<span class="rpw-mbox' + (g ? ' on' : '') + '">' + (g ? esc(ch) : '') + '</span>';
+      }
+      var av = p.avatar ? '<img class="rpw-pav" src="' + esc(p.avatar) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
+        : '<span class="rpw-pav rpw-pav0">' + esc(String(p.name || '?').slice(0, 1)) + '</span>';
+      return '<div class="rpw-prow' + (p.rank ? ' win' : '') + '"><span class="rpw-rank">' + (p.rank ? '🏆' : (i + 1)) + '</span>' + av +
+        '<div class="rpw-pinfo"><b>' + esc(p.name) + '</b><small>' + (p.n || 0) + ' من ' + n + '</small><div class="rpw-mboxes">' + bx + '</div></div></div>';
+    }).join('');
+    return '<div class="rpw-h" style="margin-top:14px">المشاركين (' + (st.playersTotal || ps.length) + ')</div>' + rows;
+  }
+  function nwPaintWheel(st) {
+    var w = $('rpw-nw-wheel'); if (!w) return;
+    var a = (st && st.wheel) || [], n = a.length;
+    if (!n) { w.innerHTML = ''; return; }
+    var cols = ['#0b7a5c', '#0f3d2e', '#146b52', '#0a3527', '#17805f', '#0d4535'], stops = [];
+    for (var i = 0; i < n; i++) { var c = (i === n - 1) ? '#b45309' : cols[i % cols.length]; stops.push(c + ' ' + (i * 360 / n) + 'deg ' + ((i + 1) * 360 / n) + 'deg'); }
+    w.style.background = 'conic-gradient(' + stops.join(',') + ')';
+    var html = '';
+    for (var j = 0; j < n; j++) {
+      var th = j * 360 / n + (360 / n) / 2;
+      html += '<span class="rpw-seg" style="transform:rotate(' + th + 'deg)"><b style="transform:translateX(-50%) rotate(' + (-th) + 'deg)">' + esc(a[j]) + '</b></span>';
+    }
+    w.innerHTML = html;
+    w.__rot = 0; w.style.transition = 'none'; w.style.transform = 'rotate(0deg)';
+    setTimeout(function () { if (w) w.style.transition = ''; }, 40);
+  }
+  function nwPaint(nid) {
+    var bx = $('rp-nw-bx'); if (!bx) return;
+    api('/api/nwheel/' + encodeURIComponent(nid) + '/state').then(function (st) {
+      var me = st.me || {};
+      var boxes = (st.letters || []).map(function (x) { return '<div class="rpw-box' + (x.got ? ' on' : '') + '">' + (x.got ? esc(x.ch) : '·') + '</div>'; }).join('');
+      var msg = '';
+      if (!st.on) msg = 'المسابقة مش مفتوحة على الرواية دي.';
+      else if (st.stopped) msg = 'المسابقة خلصت — كسب ' + st.maxWinners + ' خلاص.';
+      else if (me.blocked === 'wait') msg = 'فاضل ' + Math.ceil((me.left || 0) / 60000) + ' دقيقة على اللفة الجاية.';
+      else if (me.full) msg = 'جمعت كل الحروف ✅';
+      bx.innerHTML = '<div class="rp-row" style="justify-content:space-between"><h3 style="margin:0">' + ic('dice') + ' مسابقة الحروف</h3><button type="button" class="rp-orb" data-nwclose="1" aria-label="إغلاق">✕</button></div>' +
+        '<p class="rp-sub" style="margin:6px 0 0">اجمع حروف عنوان «' + esc(st.title || '') + '» من اللفة. كل حرف بيقعد في مكانه.</p>' +
+        '<div class="rpw-wheel-wrap"><div class="rpw-ptr"></div><div class="rpw-wheel" id="rpw-nw-wheel"></div><div class="rpw-hub">لف</div></div>' +
+        '<div class="rpw-letters">' + boxes + '</div>' +
+        (st.me ? '<div class="rp-sub">عندك ' + me.have + ' من ' + me.need + '</div>' : '<div class="rp-sub">سجّل دخولك علشان تشارك وتجمع الحروف.</div>') +
+        (msg ? '<div class="rp-note" style="margin-top:8px">' + ic('circle-info') + '<div>' + esc(msg) + '</div></div>' : '') +
+        (st.me && !me.blocked && !me.full ? '<button type="button" class="rpw-spin" style="margin:12px auto 0" data-nwspin="' + esc(nid) + '" data-tk="' + esc(me.ticket || '') + '">لف البكرة</button>' : '') +
+        '<div class="rpw-timer" id="rpw-nw-timer" style="text-align:center"></div>' +
+        '<div class="rp-sub" style="margin-top:10px">الفايزين: ' + ((st.winners || []).length ? st.winners.map(function (w) { return w.name; }).join('، ') : 'لسه محدش كسب') + '</div>' +
+        (st.me ? '<div class="rpw-timer" style="text-align:center">لفّيت ' + (me.spins || 0) + ' مرة — عندك ' + me.have + ' من ' + me.need + ' حرف</div>' : '') +
+        nwPlayers(st);
+      bx.querySelector('[data-nwclose]').onclick = function () { var o = $('rp-nw-ov'); if (o) o.remove(); };
+      nwPaintWheel(st);
+      var tm = $('rpw-nw-timer'); if (tm && me.blocked === 'wait') tm.textContent = 'اللفة الجاية بعد ' + Math.ceil((me.left || 0) / 60000) + ' دقيقة';
+      var sp = bx.querySelector('[data-nwspin]');
+      if (sp) sp.onclick = function () {
+        sp.disabled = true; sp.textContent = 'بيلف…';
+        var w0 = $('rpw-nw-wheel'); if (w0) { w0.__rot = (w0.__rot || 0) + 1440 + Math.floor(Math.random() * 360); w0.style.transition = 'transform 3.6s cubic-bezier(.15,.72,.12,1)'; w0.style.transform = 'rotate(' + w0.__rot + 'deg)'; }
+        api('/api/nwheel/' + encodeURIComponent(nid) + '/spin', { method: 'POST', body: { ticket: sp.getAttribute('data-tk') } })
+          .then(function (r) {
+            if (r.won) flash('🎉 مبروك! كسبت — رقم ' + r.won);
+            else if (r.result === 'letter') flash('طلع لك حرف ' + r.letter + ' 🎁');
+            else flash('معلش، المرة دي مفيش حرف. جرّب تاني بعدين.');
+            nwPaint(nid);
+          })
+          .catch(function (x) { flash(x.message || 'مش عارف يلف دلوقتي'); nwPaint(nid); });
+      };
+    }).catch(function (x) { bx.innerHTML = '<div class="rp-err">' + esc(x.message || 'مش عارف يفتح المسابقة') + '</div>'; });
+  }
   function tabBody() {
     var t = S.tab;
     if (t === 'resv') return resvTab();
@@ -11364,6 +11472,7 @@ document.addEventListener('click', function (e) {
     if (t === 'vlib' && isAdmin()) return vlTab();
     if (t === 'soc' && isAdmin()) return socTab();
     if (t === 'contest') return contestTab();
+    if (t === 'nwheel') return nwheelTab();
     if (t === 'points') return pointsTab();
     if (t === 'wallet') return walletTab();
     if (t === 'wd' && isAdmin()) return wdAdminTab();
@@ -11518,7 +11627,7 @@ document.addEventListener('click', function (e) {
   function fromApi(n) {
     var some = !n.lockAll && n.chapters.some(function (c) { return c.locked; });
     return { id: n.id, title: n.title, subtitle: n.subtitle || '', author: n.author, genre: n.genre || 'عام', novelStatus: n.novelStatus || 'مستمرة', tags: (n.tags || []).join('، '), synopsis: n.synopsis, cover: n.cover, grad: n.grad, icon: n.icon, promoUrl: n.promoUrl || '', pdfUrl: n.pdfUrl || '', allowSharing: n.allowSharing !== false, paper: !!n.paper, lockPdf: n.lockPdf !== false,
-      lockMode: n.lockAll ? 'all' : (some ? 'some' : 'none'), password: n.password || '', price: n.price || '', oldPrice: n.oldPrice || '', galPrice: +n.galPrice || 0, galOn: (+n.galPrice || 0) > 0, bookOn: !!n.bookOpen, shippingFee: (+n.shippingFee || ''), siteId: n.siteId || '', open: 0, chapters: n.chapters.length ? n.chapters : [{ title: 'الفصل الأول', content: '', locked: false }] };
+      lockMode: n.lockAll ? 'all' : (some ? 'some' : 'none'), password: n.password || '', price: n.price || '', oldPrice: n.oldPrice || '', galPrice: +n.galPrice || 0, contestOn: !!n.contestOn, contestMax: +n.contestMax || 2, contestChance: +n.contestChance || 25, contestHours: +n.contestHours || 12, galOn: (+n.galPrice || 0) > 0, bookOn: !!n.bookOpen, shippingFee: (+n.shippingFee || ''), siteId: n.siteId || '', open: 0, chapters: n.chapters.length ? n.chapters : [{ title: 'الفصل الأول', content: '', locked: false }] };
   }
   var EDTABS = [['basic', 'file-lines', 'الأساسيات'], ['cover', 'image', 'الغلاف'], ['chapters', 'list-ol', 'الفصول'], ['extras', 'lock', 'الحماية']];
   function sw(act, on, title, sub) { return '<div class="rp-sw ' + (on ? 'on' : '') + '" data-act="' + act + '"><div><b style="font-size:.88rem">' + title + '</b><div class="rp-sub" style="margin:0">' + sub + '</div></div><span class="tg"></span></div>'; }
@@ -11559,7 +11668,12 @@ document.addEventListener('click', function (e) {
         '</div>' +
         '<div class="rp-card"><h3>' + ic('ticket') + ' الحجز</h3><label class="rp-chk" style="margin-top:0"><input type="checkbox" data-f="bookOn"' + (e.bookOn ? ' checked' : '') + '> افتح الحجز</label>' +
         (e.bookOn ? '<label class="rp-lbl">سعر مصاريف الشحن (جنيه)</label><input class="rp-in" data-f="shippingFee" inputmode="numeric" value="' + esc(e.shippingFee || '') + '" placeholder="مثال: 50"><p class="rp-sub" style="margin:4px 0 0">لو سيبته فاضي، فورم الحجز هيقول للقارئ إن الشحن تقريبي من 40 لـ 60 جنيه.</p>' : '') +
-        '<p class="rp-sub" style="margin:8px 0 0">' + (e.bookOn ? 'هيظهر مستطيل «احجز الرواية» تحت شارة السعر في صفحة الرواية.' : 'لو علّمت، هيظهر مستطيل «احجز الرواية» تحت شارة السعر في صفحة الرواية.') + '</p></div>';
+        '<p class="rp-sub" style="margin:8px 0 0">' + (e.bookOn ? 'هيظهر مستطيل «احجز الرواية» تحت شارة السعر في صفحة الرواية.' : 'لو علّمت، هيظهر مستطيل «احجز الرواية» تحت شارة السعر في صفحة الرواية.') + '</p></div>' +
+        '<div class="rp-card"><h3>' + ic('ticket') + ' مسابقة الحروف</h3><label class="rp-chk" style="margin-top:0"><input type="checkbox" data-f="contestOn"' + (e.contestOn ? ' checked' : '') + '> افتح مسابقة الحروف</label>' +
+        (e.contestOn ? '<div class="rp-row2"><div><label class="rp-lbl">عدد الفايزين</label><input class="rp-in" data-f="contestMax" inputmode="numeric" value="' + esc(e.contestMax || 2) + '" placeholder="2"></div>' +
+          '<div><label class="rp-lbl">نسبة ظهور الحرف (%)</label><input class="rp-in" data-f="contestChance" inputmode="numeric" value="' + esc(e.contestChance || 25) + '" placeholder="25"></div></div>' +
+          '<label class="rp-lbl">وقت الانتظار بين اللفات (بالساعات)</label><input class="rp-in" data-f="contestHours" inputmode="numeric" value="' + esc(e.contestHours || 12) + '" placeholder="12">' : '') +
+        '<p class="rp-sub" style="margin:8px 0 0">' + (e.contestOn ? 'الصناديق بتتكوّن من حروف عنوان الرواية نفسه، والمسابقة بتظهر على الرواية دي بس. إعدادات المسابقة في تاب «حسابي» بتتظبط من هنا برضه.' : 'لو علّمت، هيظهر في صفحة الرواية قسم «مسابقة الحروف» بصناديق من حروف عنوانها، والقارئ بيجمعها.') + '</p></div>';
     } else if (S.edTab === 'cover') {
       var cld = !!base();
       h += '<div class="rp-card"><h3>' + ic('image') + ' غلاف الرواية</h3><div id="rp-cv-prev">' + coverBox({ cover: e.cover, grad: e.grad, icon: e.icon, title: e.title }, true) + '</div>' +
@@ -11607,6 +11721,10 @@ document.addEventListener('click', function (e) {
       promoUrl: e.promoUrl, pdfUrl: e.pdfUrl, allowSharing: e.allowSharing, paper: !!e.paper, lockPdf: e.lockPdf !== false, lockAll: lm === 'all', password: '', price: lm === 'none' && !e.pdfUrl ? '' : e.price, oldPrice: lm === 'none' && !e.pdfUrl ? '' : e.oldPrice,
       galPrice: e.galOn ? Math.max(0, Math.round(parseFloat(e.galPrice) || 0)) : 0,
       bookOpen: e.bookOn ? 1 : 0,
+      contestOn: e.contestOn ? 1 : 0,
+      contestMax: Math.min(10, Math.max(1, Math.round(+e.contestMax || 2))),
+      contestChance: Math.min(100, Math.max(1, Math.round(+e.contestChance || 25))),
+      contestHours: Math.min(168, Math.max(1, Math.round(+e.contestHours || 12))),
       shippingFee: e.bookOn ? Math.max(0, Math.round(parseFloat(e.shippingFee) || 0)) : 0,
       chapters: e.chapters.map(function (c) { return { title: c.title, content: c.content, locked: lm === 'some' && !!c.locked, release: c.release > Date.now() ? c.release : 0 }; }) };
   }
@@ -12690,6 +12808,7 @@ document.addEventListener('click', function (e) {
     else if (a === 'resetdev') { if (confirm('تفرّغ أجهزة ' + b.getAttribute('data-e') + ' علشان يقدر يسجّل من جهاز جديد؟')) api('/api/admin/users/' + id + '/devices/reset', { method: 'POST' }).then(function () { flash('اتفرّغت الأجهزة ✅'); }).catch(function (x) { flash(x.message); }); }
     else if (a === 'logout') { try { api('/api/logout', { method: 'POST', body: {} }).catch(function () {}); } catch (x) {} dropTopics(); window.__rpFeed = []; try { window.__rpPaintBell && window.__rpPaintBell(); } catch (x) {} lsSet(TOKEN_KEY, ''); lsSet(USER_KEY, ''); S = fresh(); render(); flash('تم تسجيل الخروج'); }
     else if (a === 'menu') { S.menu = true; S.err = ''; render(); top(); }
+    else if (a === 'nwsave') { var _nb = b.closest('[data-nw]'); if (_nb) nwheelSave(b.getAttribute('data-id'), _nb); return; }
     else if (a === 'tab') { S.tab = b.getAttribute('data-t'); S.menu = false; S.err = ''; if (S.tab === 'wallet') { WL.open = false; WL.msg = ''; loadWallet(); } else if (S.tab === 'wd') loadWd(); markSeen(S.tab); if (S.tab === 'resv') loadResv(); if (S.tab === 'msgs' && isAdmin()) api('/api/admin/contact').then(function (d) { CTX.list = d.items || []; markSeen('msgs'); if (S.view === 'home' && S.tab === 'msgs') render(); }).catch(function () {}); render(); if (S.tab === 'sales') loadSales(); if (S.tab === 'contest') loadContest(); if (S.tab === 'points') loadPoints(); if (S.tab === 'actest') { loadCA(CA.week); loadCP(); } if (S.tab === 'about') { loadLibrary(function () { if (S.view === 'home' && S.tab === 'about') render(); }); loadEarn(); } if (S.tab === 'premium') { loadTts(); loadPremInfo(function () { if (S.tab === 'premium' && S.view === 'home') render(); }); loadPays(); } if (S.tab === 'premium') syncVault().then(function () { if (S.tab === 'premium' && S.view === 'home') render(); }); }
     else if (a === 'qpaper') { var pv = b.getAttribute('data-v') === '1'; api('/api/my/novels/' + id + '/paper', { method: 'PUT', body: { paper: pv } }).then(function () { flash(pv ? 'اتنقلت لصف الروايات الورقية 📖' : 'اتنقلت للروايات الإلكترونية 📱'); refresh(); try { loadUserNovels(); } catch (x) {} }).catch(function (x) { flash(x.message); }); }
     else if (a === 'vis') { var hide = v === '1'; if (hide && !confirm('تخفي الرواية؟ مش هتظهر لأي حد في الموقع ولا التطبيق لحد ما تظهرها تاني.')) return; api('/api/my/novels/' + id + '/visibility', { method: 'PUT', body: { hidden: hide } }).then(function () { flash(hide ? 'الرواية اتخبّت عن الناس 🙈' : 'الرواية ظهرت للناس ✅'); refresh(); try { loadUserNovels(); } catch (x) {} }).catch(function (x) { flash(x.message); }); }
@@ -12973,6 +13092,7 @@ document.addEventListener('click', function (e) {
     if (t.id === 'rp-u-q') { S.uq = t.value; var l = $('rp-u-list'); if (l) { var q = S.uq.toLowerCase(); l.innerHTML = usersList(S.users.filter(function (u) { return !q || (u.name + ' ' + u.email).toLowerCase().indexOf(q) > -1; })); } return; }
     var f = t.getAttribute && t.getAttribute('data-f'), ci = t.getAttribute && t.getAttribute('data-ci');
     if (f === 'bookOn') { S.ed.bookOn = !!t.checked; markDirty(); try { renderEditor(); } catch (e) {} return; }
+    if (f === 'contestOn') { S.ed.contestOn = !!t.checked; markDirty(); try { renderEditor(); } catch (e) {} return; }
     if (f) { S.ed[f] = t.value; markDirty(); if (f === 'cover') { var p = $('rp-cv-prev'); if (p) p.innerHTML = coverBox({ cover: httpsUrl(t.value.trim()), grad: S.ed.grad, icon: S.ed.icon, title: S.ed.title }, true); } }
     else if (ci !== null && ci !== undefined && t.getAttribute('data-cf')) { var cf = t.getAttribute('data-cf'); if (cf === 'releaseL') { var ms = t.value ? new Date(t.value).getTime() : 0; S.ed.chapters[+ci].release = ms > 1e12 ? ms : 0; } else S.ed.chapters[+ci][cf] = t.value; markDirty(); }
   }
@@ -14188,6 +14308,23 @@ function actBox() {
         var vEl = el.querySelector('.rp-gp-v'), txt = String(pr).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         if (vEl && vEl.textContent !== txt) vEl.textContent = txt;
       }
+      /* مستطيل «مسابقة الحروف» — بيظهر بس لو صاحب الرواية فتحها على الرواية دي */
+      try {
+        var nwp = document.getElementById('rp-nw-pill'), nid = /^u\d+$/.test(String(n.id)) ? String(n.id) : ('u' + n.id);
+        if (!(+n.contestOn || 0)) { if (nwp && nwp.parentNode) nwp.parentNode.removeChild(nwp); }
+        else if (!nwp) {
+          nwp = document.createElement('div'); nwp.id = 'rp-nw-pill'; nwp.dir = 'rtl';
+          nwp.innerHTML = '<div class="rp-bkw"><span class="rp-bkw-t">مسابقة الحروف</span></div>';
+          var nwb = nwp.querySelector('.rp-bkw');
+          if (nwb) {
+            nwb.setAttribute('role', 'button'); nwb.setAttribute('tabindex', '0'); nwb.style.cursor = 'pointer';
+            nwb.addEventListener('click', function () { nwheelOpen(nid); });
+            nwb.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); nwheelOpen(nid); } });
+          }
+          var anc = document.getElementById('rp-book-pill') || document.getElementById('rp-gal-price');
+          if (anc && anc.parentNode) anc.parentNode.insertBefore(nwp, anc.nextSibling);
+        }
+      } catch (e) {}
       /* مستطيل «احجز الرواية» تحت شارة السعر مباشرة — علامة عرض بس دلوقتي */
       var bk = rpBookOf(n), pel = document.getElementById('rp-book-pill');
       if (!bk) { if (pel && pel.parentNode) pel.parentNode.removeChild(pel); return; }
