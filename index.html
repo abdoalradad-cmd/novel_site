@@ -11383,6 +11383,7 @@ document.addEventListener('click', function (e) {
       .then(function (d) { flash('تم حفظ إعدادات المسابقة ✅'); (S.nwMine || []).forEach(function (n) { if (n.id === +id) { n.max = d.max; n.chance = d.chance; n.hours = d.hours; } }); try { render(); } catch (e) {} })
       .catch(function (x) { flash(x.message || 'مش عارف أحفظ دلوقتي'); });
   }
+  try { window.__nwOpen = nwheelOpen; } catch (e) {}
   function nwheelOpen(nid) {
     var old = $('rp-nw-ov'); if (old) old.remove();
     var ov = document.createElement('div');
@@ -14307,7 +14308,7 @@ function actBox() {
     } catch (e) {}
   }
   try { window.__rpNwSync = rpNwSync; } catch (e) {}
-  try { window.__rpNwOpen = function () { try { nwheelOpen(window.__rpNwId); } catch (e) {} }; } catch (e) {}
+  try { window.__rpNwOpen = function () { try { (window.__nwOpen || nwheelOpen)(window.__rpNwId); } catch (e) {} }; } catch (e) {}
   function rpGalPaint() {
     try {
       var host = document.getElementById('novel-details-content'); if (!host) return;
