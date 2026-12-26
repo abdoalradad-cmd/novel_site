@@ -11466,6 +11466,14 @@ document.addEventListener('click', function (e) {
     w.__rot = 0; w.style.transition = 'none'; w.style.transform = 'rotate(0deg)';
     setTimeout(function () { if (w) w.style.transition = ''; }, 40);
   }
+  function an(s) { return String(s == null ? '' : s).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function anDigits(root) {
+    try {
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
+      while ((n = w.nextNode())) { if (n.nodeValue && /[0-9]/.test(n.nodeValue)) list.push(n); }
+      list.forEach(function (x) { x.nodeValue = an(x.nodeValue); });
+    } catch (e) {}
+  }
   function nwPaint(nid) {
     var bx = $('rp-nw-bx'); if (!bx) return;
     api('/api/nwheel/' + encodeURIComponent(nid) + '/state?_=' + Date.now()).then(function (st) {
@@ -11476,6 +11484,7 @@ document.addEventListener('click', function (e) {
       else if (st.stopped) msg = 'المسابقة خلصت — كسب ' + st.maxWinners + ' خلاص.';
       else if (me.blocked === 'wait') msg = 'فاضل ' + Math.ceil((me.left || 0) / 60000) + ' دقيقة على اللفة الجاية.';
       else if (me.full) msg = 'جمعت كل الحروف ✅';
+      msg = an(msg);
       var gotN = (st.letters || []).filter(function (x) { return x.got; }).length, tot = (st.letters || []).length;
       var winHtml = (st.winners && st.winners.length)
         ? st.winners.map(function (w) { return '<div class="rpw-wrow ' + (w.rank === 1 ? 'first' : 'second') + '"><span class="rpw-medal">' + (w.rank === 1 ? '١' : '٢') + '</span><div><b>' + esc(w.name) + '</b><small>' + (w.rank === 1 ? 'الفايز الأول' : 'الفايز التاني') + '</small></div></div>'; }).join('')
@@ -11495,6 +11504,7 @@ document.addEventListener('click', function (e) {
         '<div class="rpw-card"><h3 class="rpw-h">' + ic('trophy') + ' الفايزين</h3>' + winHtml + '</div>' +
         nwPlayers(st);
 
+      anDigits(bx);
       bx.querySelector('[data-nwclose]').onclick = function () { var o = $('rp-nw-ov'); if (o) o.remove(); };
       nwPaintWheel(st);
       try {
@@ -11510,7 +11520,7 @@ document.addEventListener('click', function (e) {
         }
         window.__nwWinLetter = '';
       } catch (e) {}
-      var tm = $('rpw-nw-timer'); if (tm && me.blocked === 'wait') tm.textContent = 'اللفة الجاية بعد ' + Math.ceil((me.left || 0) / 60000) + ' دقيقة';
+      var tm = $('rpw-nw-timer'); if (tm && me.blocked === 'wait') tm.textContent = 'اللفة الجاية بعد ' + an(Math.ceil((me.left || 0) / 60000)) + ' دقيقة';
       var sp = bx.querySelector('[data-nwspin]');
       if (sp) sp.onclick = function () {
         if (!st.me) {
@@ -11526,7 +11536,7 @@ document.addEventListener('click', function (e) {
         var w0 = $('rpw-nw-wheel'); if (w0) { w0.__rot = (w0.__rot || 0) + 1440 + Math.floor(Math.random() * 360); w0.style.transition = 'transform 3.6s cubic-bezier(.15,.72,.12,1)'; w0.style.transform = 'rotate(' + w0.__rot + 'deg)'; }
         api('/api/nwheel/' + encodeURIComponent(nid) + '/spin', { method: 'POST', body: { ticket: sp.getAttribute('data-tk') } })
           .then(function (r) {
-            if (r.won) flash('🎉 مبروك! كسبت — رقم ' + r.won);
+            if (r.won) flash('🎉 مبروك! كسبت — رقم ' + an(r.won));
             else if (r.result === 'letter') flash('طلع لك حرف ' + r.letter + ' 🎁');
             else flash('معلش، المرة دي مفيش حرف. جرّب تاني بعدين.');
             window.__nwWinLetter = r.result === 'letter' ? (r.letter || '') : '__luck__';
