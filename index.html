@@ -11388,7 +11388,7 @@ document.addEventListener('click', function (e) {
     var old = $('rp-nw-ov'); if (old) old.remove();
     var ov = document.createElement('div');
     ov.id = 'rp-nw-ov';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(3,20,15,.55);display:flex;align-items:flex-end;justify-content:center;padding:0';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(3,20,15,.55);display:flex;align-items:flex-end;justify-content:center;padding:0';
     if (!document.getElementById('rp-nw-css')) {
       var stn = document.createElement('style'); stn.id = 'rp-nw-css';
       stn.textContent = '#rp-nw-bx{background:#f6f8f7;scrollbar-width:none;-ms-overflow-style:none}html.dark #rp-nw-bx{background:#070d18}#rp-nw-bx::-webkit-scrollbar{display:none;width:0;height:0}'
@@ -11401,6 +11401,10 @@ document.addEventListener('click', function (e) {
         + 'html.dark #rp-nw-bx .rpw-grow{color:#e2e8f0;border-bottom-color:rgba(226,232,240,.1)}'
         + 'html.dark #rp-nw-bx .rpw-grow a{color:#34d399}'
         + 'html.dark #rp-nw-bx .rpw-gdot{background:rgba(52,211,153,.15);color:#34d399}'
+        + '#rp-nw-bx .nw-x{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid rgba(15,23,42,.12);background:#fff;color:#0f172a;font-size:1rem;font-weight:900;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 10px -6px rgba(2,44,34,.5)}'
+        + 'html.dark #rp-nw-bx .nw-x{background:#0d1522;border-color:rgba(226,232,240,.16);color:#e2e8f0}'
+        + '#rp-nw-bx .nw-head{position:sticky;top:0;z-index:5;background:#f6f8f7;padding:6px 2px 10px;border-bottom:1px solid rgba(15,23,42,.06)}'
+        + 'html.dark #rp-nw-bx .nw-head{background:#070d18;border-bottom-color:rgba(226,232,240,.08)}'
         + '#rp-nw-bx .rpw-letters{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}'
         + '#rp-nw-bx .rpw-box{aspect-ratio:1/1.15;border-radius:10px;font-size:1.05rem}'
         + '#rp-nw-bx .rpw-card{margin-bottom:10px;padding:12px;border-radius:16px}'
@@ -11411,7 +11415,7 @@ document.addEventListener('click', function (e) {
         + 'html.dark #rp-nw-bx .rpw-box{border-color:#3b4d68;color:#5b6b82}';
       document.head.appendChild(stn);
     }
-    ov.innerHTML = '<div id="rp-nw-bx" style="width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 12px 22px;margin:0"><div class="rp-sub">جاري التحميل…</div></div>';
+    ov.innerHTML = '<div id="rp-nw-bx" style="width:100%;max-width:560px;max-height:calc(100vh - 8px);overflow:auto;border-radius:22px 22px 0 0;padding:calc(env(safe-area-inset-top,0px) + 64px) 12px calc(22px + env(safe-area-inset-bottom,0px));margin:0"><div class="rp-sub">جاري التحميل…</div></div>';
     ov.addEventListener('click', function (ev) { if (ev.target === ov) ov.remove(); });
     document.body.appendChild(ov);
     nwPaint(nid);
@@ -11447,14 +11451,15 @@ document.addEventListener('click', function (e) {
   }
   function nwPaintWheel(st) {
     var w = $('rpw-nw-wheel'); if (!w) return;
-    var a = (st && st.wheel) || [], n = a.length;
+    var a = ((st && st.wheel) || []).concat(['حظ أوفر']), n = a.length;
     if (!n) { w.innerHTML = ''; return; }
-    var cols = ['#0b7a5c', '#0f3d2e', '#146b52', '#0a3527', '#17805f', '#0d4535'], stops = [];
-    for (var i = 0; i < n; i++) { var c = (i === n - 1) ? '#b45309' : cols[i % cols.length]; stops.push(c + ' ' + (i * 360 / n) + 'deg ' + ((i + 1) * 360 / n) + 'deg'); }
+    var cols = ['#0b7a5c', '#0f3d2e', '#146b52', '#0a3527', '#17805f', '#0d4535'], stops = [], step = 360 / n;
+    /* كل قطاع متوسّط على j*step بالظبط، فالمؤشر (فوق) واقع في نص القطاع مش على الحد */
+    for (var i = 0; i < n; i++) { var c = (i === n - 1) ? '#b45309' : cols[i % cols.length]; stops.push(c + ' ' + ((i - 0.5) * step) + 'deg ' + ((i + 0.5) * step) + 'deg'); }
     w.style.background = 'conic-gradient(' + stops.join(',') + ')';
     var html = '';
     for (var j = 0; j < n; j++) {
-      var th = j * 360 / n + (360 / n) / 2;
+      var th = j * step;
       html += '<span class="rpw-seg" style="transform:rotate(' + th + 'deg)"><b style="transform:translateX(-50%) rotate(' + (-th) + 'deg)">' + esc(a[j]) + '</b></span>';
     }
     w.innerHTML = html;
@@ -11475,7 +11480,7 @@ document.addEventListener('click', function (e) {
       var winHtml = (st.winners && st.winners.length)
         ? st.winners.map(function (w) { return '<div class="rpw-wrow ' + (w.rank === 1 ? 'first' : 'second') + '"><span class="rpw-medal">' + (w.rank === 1 ? '١' : '٢') + '</span><div><b>' + esc(w.name) + '</b><small>' + (w.rank === 1 ? 'الفايز الأول' : 'الفايز التاني') + '</small></div></div>'; }).join('')
         : '<p class="rpw-note" style="text-align:right">لسه محدش كسب — كن أول واحد يجمع كل الحروف.</p>';
-      bx.innerHTML = '<div class="rp-row" style="justify-content:space-between;margin:0 0 10px"><h3 class="nw-title">' + ic('dice') + ' مسابقة الحروف</h3><button type="button" class="rp-orb" data-nwclose="1" aria-label="إغلاق">✕</button></div>' +
+      bx.innerHTML = '<div class="rp-row nw-head" style="justify-content:space-between;margin:0 0 10px"><h3 class="nw-title">' + ic('dice') + ' مسابقة ' + esc(st.title || '') + '</h3><button type="button" class="nw-x" data-nwclose="1" aria-label="إغلاق">✕</button></div>' +
         '<div class="rpw-card rpw-hero">' +
           '<div class="rpw-wheel-wrap"><div class="rpw-ptr"></div><div class="rpw-wheel" id="rpw-nw-wheel"></div><div class="rpw-hub">لف</div></div>' +
           '<button type="button" class="rpw-spin" style="display:block;margin:0 auto" data-nwspin="' + esc(nid) + '" data-tk="' + esc(me.ticket || '') + '">لف البكرة</button>' +
@@ -11492,6 +11497,19 @@ document.addEventListener('click', function (e) {
 
       bx.querySelector('[data-nwclose]').onclick = function () { var o = $('rp-nw-ov'); if (o) o.remove(); };
       nwPaintWheel(st);
+      try {
+        var wA = $('rpw-nw-wheel'), wl = window.__nwWinLetter || '';
+        if (wA && wl) {
+          var aA = ((st.wheel) || []).concat(['حظ أوفر']), stepA = 360 / aA.length, jA = -1;
+          if (wl === '__luck__') jA = aA.length - 1;
+          else for (var q = 0; q < aA.length; q++) { if (aA[q] === wl) { jA = q; break; } }
+          if (jA >= 0) {
+            wA.style.transition = 'transform 1.6s cubic-bezier(.12,.75,.1,1)';
+            wA.style.transform = 'rotate(' + (720 - jA * stepA) + 'deg)';
+          }
+        }
+        window.__nwWinLetter = '';
+      } catch (e) {}
       var tm = $('rpw-nw-timer'); if (tm && me.blocked === 'wait') tm.textContent = 'اللفة الجاية بعد ' + Math.ceil((me.left || 0) / 60000) + ' دقيقة';
       var sp = bx.querySelector('[data-nwspin]');
       if (sp) sp.onclick = function () {
@@ -11511,6 +11529,7 @@ document.addEventListener('click', function (e) {
             if (r.won) flash('🎉 مبروك! كسبت — رقم ' + r.won);
             else if (r.result === 'letter') flash('طلع لك حرف ' + r.letter + ' 🎁');
             else flash('معلش، المرة دي مفيش حرف. جرّب تاني بعدين.');
+            window.__nwWinLetter = r.result === 'letter' ? (r.letter || '') : '__luck__';
             nwPaint(nid);
           })
           .catch(function (x) { flash(x.message || 'مش عارف يلف دلوقتي'); nwPaint(nid); });
