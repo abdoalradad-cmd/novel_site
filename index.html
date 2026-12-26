@@ -288,7 +288,7 @@
     var y = br.top + br.height / 2, b = bar.querySelectorAll('button');
     for (var i = 0; i < b.length; i++) {
       var r = b[i].getBoundingClientRect(), x = r.left + r.width / 2, prev = lastTone[i], sum = 0, cnt = 0;
-      [-20, 0, 20].forEach(function (dx) { [-12, 12].forEach(function (dy) { sum += lumAt(x + dx, y + dy); cnt++; }); });
+      [-16, 16].forEach(function (dx) { sum += lumAt(x + dx, y); cnt++; });
       var l = sum / cnt;
       var t = prev === 'dark' ? (l > 0.7 ? 'light' : 'dark') : prev === 'light' ? (l < 0.56 ? 'dark' : 'light') : (l < 0.62 ? 'dark' : 'light'); // هيستريسيس علشان ما يرعّش
       if (t !== prev) { lastTone[i] = t; b[i].setAttribute('data-tone', t); }
@@ -297,7 +297,7 @@
   function schedTone() { if (!tq) tq = setTimeout(function () { requestAnimationFrame(tone); }, 90); }
   window.addEventListener('scroll', schedTone, { passive: true, capture: true });
   window.addEventListener('resize', schedTone);
-  setInterval(schedTone, 900);
+  setInterval(function () { if (!document.hidden) schedTone(); }, 2500);
   function attach(b) {
     bar = b;
     bub = document.createElement('span'); bub.className = 'tb-bub'; bar.insertBefore(bub, bar.firstChild);
@@ -13314,7 +13314,7 @@ document.addEventListener('click', function (e) {
   /* رقم المشاهدات جوه صفحة الرواية = نفس رقم الكارت بالظبط (من السيرفر) */
   function fixDetailsViews() {
     var id; try { id = typeof currentNovelId !== 'undefined' ? currentNovelId : null; } catch (e) { id = null; } if (!id) return;
-    var host = $('novel-details-content'); if (!host || !host.offsetParent && !host.innerHTML) return;
+    var host = $('novel-details-content'); if (!host || !host.offsetParent || document.hidden) return;
     var n = null; for (var i = 0; i < novels.length; i++) if (novels[i].id === id) { n = novels[i]; break; } if (!n) return;
     var pill = $('details-live-views-pill');
     if (!pill) { var pc = host.querySelector('.flex.flex-wrap.items-center'); if (!pc) return; pill = document.createElement('span'); pill.id = 'details-live-views-pill'; pill.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'; pc.appendChild(pill); }
@@ -17132,6 +17132,21 @@ window.addEventListener('load', () => {
           window.addEventListener(t, function () { window.__rpTouched = true; }, { passive: true, once: true });
         });
       } catch (e) {}
+      /* حاكم إعادة التحميل الذاتية: مرة واحدة بالكتير كل 10 دقايق، وفي أول 10 ثواني بس،
+         وبس لو القارئ لسه ما لمسش حاجة. غير كده بنحدّث الكاش في السكوت والنسخة الجديدة تظهر في الفتحة الجاية.
+         السبب: الفتحة الأولى بعد أي تحديث كانت بتعيد تحميل نفسها أكتر من مرة، وكل مرة تعيد بناء الصفحة كلها. */
+      window.__rpCanSelfReload = function () {
+        try {
+          var born = (window.performance && performance.timeOrigin) ? performance.timeOrigin : 0;
+          if (!born || (Date.now() - born) > 10000) return false;
+          if (window.__rpTouched) return false;
+          var k = 'rp_selfreload_at', last = 0;
+          try { last = parseInt(localStorage.getItem(k) || '0', 10) || 0; } catch (e) { last = 0; }
+          if (last && (Date.now() - last) < 600000) return false;
+          try { localStorage.setItem(k, String(Date.now())); } catch (e) {}
+          return true;
+        } catch (e) { return false; }
+      };
       navigator.serviceWorker.addEventListener('message', function (ev) {
         if (ev && ev.data && ev.data.type === 'rp-ping' && ev.ports && ev.ports[0]) { try { ev.ports[0].postMessage({ type: 'rp-pong' }); } catch (e) {} return; }
         /* نسخة جديدة نزلت في الخلفية: لو الصفحة لسه فريشة بنعيد التحميل على طول،
@@ -17142,12 +17157,11 @@ window.addEventListener('load', () => {
             var key = String(ev.data.key || ev.data.len || '');
             if (!key || rpSwappedBuild === key) return;
             if (sessionStorage.getItem('rp_swapped_' + key)) return;
-            var born = (window.performance && performance.timeOrigin) ? performance.timeOrigin : 0;
-            if (!born || (Date.now() - born) > 120000) return;
             /* لو القارئ بدأ يتفاعل (لمس/سكرول/كتابة) منعطّلش اللي بيعمله */
-            if (window.__rpTouched) return;
             rpSwappedBuild = key;
             sessionStorage.setItem('rp_swapped_' + key, '1');
+            /* نفس الحاكم: إعادة تحميل واحدة بس، وبدري، وبس لو القارئ لسه ما بدأش */
+            if (!window.__rpCanSelfReload()) return;
             location.reload();
           } catch (e) {}
         }
@@ -17256,11 +17270,12 @@ window.addEventListener('load', () => {
           var fresh = new Response(buf, { status: 200, statusText: 'OK', headers: { 'Content-Type': 'text/html; charset=utf-8' } });
           var sig = '';
           try {
-            var txtAll = new TextDecoder('utf-8').decode(new Uint8Array(buf));
-            var mm = txtAll.slice(0, 4096).match(/rp-build:\s*([^\s>]+)/);
-            var hh = 5381;
-            for (var ii = 0; ii < txtAll.length; ii++) hh = ((hh * 33) ^ txtAll.charCodeAt(ii)) >>> 0;
-            sig = (mm ? mm[1] : 'nobuild') + ':' + hh.toString(16) + ':' + txtAll.length;
+            var headTxt = new TextDecoder('utf-8').decode(new Uint8Array(buf, 0, Math.min(4096, buf.byteLength)));
+            var tailTxt = new TextDecoder('utf-8').decode(new Uint8Array(buf, Math.max(0, buf.byteLength - 1024)));
+            var mm = headTxt.match(/rp-build:\s*([^\s>]+)/);
+            var hh = 5381, mix = headTxt + '\u0001' + tailTxt;
+            for (var ii = 0; ii < mix.length; ii++) hh = ((hh * 33) ^ mix.charCodeAt(ii)) >>> 0;
+            sig = (mm ? mm[1] : 'nobuild') + ':' + hh.toString(16) + ':' + buf.byteLength;
           } catch (e) {}
           return caches.keys().then(function (ks) {
             return Promise.all(ks.map(function (k) {
@@ -17289,7 +17304,7 @@ window.addEventListener('load', () => {
           try { seen = !!sessionStorage.getItem(key); } catch (e) {}
           if (seen) { running = false; return; }
           try { sessionStorage.setItem(key, '1'); } catch (e) {}
-          refreshCache().then(function () { running = false; location.reload(); }, function () { running = false; });
+          refreshCache().then(function () { running = false; if (window.__rpCanSelfReload()) location.reload(); }, function () { running = false; });
         }).catch(function () { running = false; });
       }
       /* فحص متكرر محدود بعد الفتح: 3s ثم 10s ثم 30s ثم 60s ثم 120s وبعدها يقف.

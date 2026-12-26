@@ -76,24 +76,19 @@ self.addEventListener('activate', (e) => {
       }
     } catch (err) {}
     await self.clients.claim();
-    /* المستند اتغيّر: بنودّي كل تاب مفتوح على النسخة الجديدة مرة واحدة */
-    if (docChanged) {
-      try {
-        const cls = await self.clients.matchAll({ type: 'window' });
-        for (const c of cls) { try { await c.navigate(c.url); } catch (err) {} }
-      } catch (err) {}
-    }
+    /* المستند اتغيّر: منعملش إعادة تحميل قسرية للتابات المفتوحة.
+       الصفحة نفسها بتقرر (بحد أقصى مرة كل 10 دقايق وبس لو القارئ لسه ما بدأش)،
+       لأن إعادة التحميل القسرية من هنا كانت بتعمل كذا إعادة تحميل ورا بعض عند أول فتحة بعد تحديث. */
+    if (docChanged) { try { console.log('[rp-sw] document changed; page decides on reload'); } catch (err) {} }
     /* أي صفحة مفتوحة مستندها مش HTML (نسخة قديمة بايظة) بنعيد تحميلها مرة واحدة بس لكل إصدار */
     try {
       const cache = await caches.open(CACHE);
       const flag = await cache.match('__rp_healed');
       if (!flag) {
         await cache.put('__rp_healed', new Response('1'));
+        /* نفس القاعدة: مفيش إعادة تحميل قسرية من السيرفس وركر */
         const cls = await self.clients.matchAll({ type: 'window' });
-        for (const c of cls) {
-          const alive = await ping(c);
-          if (!alive) { try { await c.navigate(c.url); } catch (err) {} }
-        }
+        for (const c of cls) { try { c.postMessage({ type: 'rp-shell-updated', key: 'heal' }); } catch (err) {} }
       }
     } catch (err) {}
   })());
