@@ -11454,13 +11454,18 @@ document.addEventListener('click', function (e) {
     var a = ((st && st.wheel) || []).concat(['حظ أوفر']), n = a.length;
     if (!n) { w.innerHTML = ''; return; }
     var cols = ['#0b7a5c', '#0f3d2e', '#146b52', '#0a3527', '#17805f', '#0d4535'], stops = [], step = 360 / n;
-    /* كل قطاع متوسّط على j*step بالظبط، فالمؤشر (فوق) واقع في نص القطاع مش على الحد */
-    for (var i = 0; i < n; i++) { var c = (i === n - 1) ? '#b45309' : cols[i % cols.length]; stops.push(c + ' ' + ((i - 0.5) * step) + 'deg ' + ((i + 0.5) * step) + 'deg'); }
-    w.style.background = 'conic-gradient(' + stops.join(',') + ')';
+    /* كل قطاع بنفس الزاوية بالظبط: ٣٦٠ ÷ عدد القطاعات، والبداية متزحلقة نص قطاع
+       فالمؤشر (فوق) واقع في نص القطاع مش على الحد */
+    for (var i = 0; i < n; i++) { var c = (i === n - 1) ? '#b45309' : cols[i % cols.length]; stops.push(c + ' ' + (i * step) + 'deg ' + ((i + 1) * step) + 'deg'); }
+    w.style.background = 'conic-gradient(from ' + (-step / 2) + 'deg, ' + stops.join(',') + ')';
+    /* حجم الخط بيتصغّر مع زيادة القطاعات، و«حظ أوفر» بتاخد سطرين على قد المثلث */
+    var fs = n <= 6 ? 22 : n <= 8 ? 20 : n <= 12 ? 18 : n <= 16 ? 15 : n <= 20 ? 13 : 11;
     var html = '';
     for (var j = 0; j < n; j++) {
-      var th = j * step;
-      html += '<span class="rpw-seg" style="transform:rotate(' + th + 'deg)"><b style="transform:translateX(-50%) rotate(' + (-th) + 'deg)">' + esc(a[j]) + '</b></span>';
+      var th = j * step, luck = (j === n - 1);
+      var bst = 'transform:translateX(-50%) rotate(' + (-th) + 'deg);font-size:' + (luck ? Math.max(9, Math.round(fs * 0.72)) : fs) + 'px';
+      if (luck) bst += ';white-space:normal;width:58px;line-height:1.05;text-align:center;top:14px';
+      html += '<span class="rpw-seg" style="transform:rotate(' + th + 'deg)"><b style="' + bst + '">' + (luck ? 'حظ<br>أوفر' : esc(a[j])) + '</b></span>';
     }
     w.innerHTML = html;
     w.__rot = 0; w.style.transition = 'none'; w.style.transform = 'rotate(0deg)';
@@ -11474,6 +11479,8 @@ document.addEventListener('click', function (e) {
       list.forEach(function (x) { x.nodeValue = an(x.nodeValue); });
     } catch (e) {}
   }
+  /* معاينة البكرة بأي قائمة حروف (بتستخدمها شاشة المحرر/الاختبار) */
+  try { window.__nwWheelPreview = function (list) { nwPaintWheel({ wheel: list || [] }); }; } catch (e) {}
   function nwPaint(nid) {
     var bx = $('rp-nw-bx'); if (!bx) return;
     api('/api/nwheel/' + encodeURIComponent(nid) + '/state?_=' + Date.now()).then(function (st) {
