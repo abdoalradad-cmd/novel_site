@@ -14306,8 +14306,9 @@ function actBox() {
           if (!st || !st.on) { if (cur && cur.parentNode) cur.parentNode.removeChild(cur); return; }
           if (cur) return;
           var el = document.createElement('div'); el.id = 'rp-nw-pill'; el.dir = 'rtl';
-          el.innerHTML = '<div class="rp-bkw"><span class="rp-bkw-t">مسابقة الحروف</span></div>';
-          var b = el.querySelector('.rp-bkw');
+          el.style.cssText = 'display:flex;justify-content:center;margin:8px 0 2px';
+          el.innerHTML = '<span class="rp-nw-b" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;font:900 14px Cairo,system-ui,sans-serif;color:#fde68a;background:linear-gradient(135deg,rgba(245,158,11,.3),rgba(180,83,9,.24));border:1px solid rgba(251,191,36,.5);box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);cursor:pointer;user-select:none">مسابقة الحروف</span>';
+          var b = el.querySelector('.rp-nw-b');
           if (b) {
             b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0'); b.style.cursor = 'pointer';
             b.addEventListener('click', function () { nwheelOpen('u' + apiId); });
