@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+abc<!DOCTYPE html>
 <html lang="ar" dir="rtl" class="scroll-smooth rp-rows" style="--brand-primary: #065f46; --brand-primary-dark: #022c22; --brand-primary-rgb: 6, 95, 70; --brand-accent: #f59e0b; --ui-font: 'Cairo', sans-serif; --card-radius: 1.5rem; " data-view="home"><head>
 <!-- rp-build: 2026-12-26-0014 -->
 <script id="rp-appmode-early">(function(){try{var w=(/; wv\)/.test(navigator.userAgent))||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());if(!w)return;var h=document.documentElement;h.classList.add("is-native-app");h.style.setProperty("--sat","28px");}catch(e){}})();</script><script id="rp-skel">
@@ -18807,6 +18807,23 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       try { setTimeout(function () { maybeButton(novelId); }, 0); } catch (e) {}
       return r;
     };
+  }
+  /* أدوات لوحة الأدمن: المصنع فوق بيعرّف $ / req / esc / flash جواه (سكوب مختلف)،
+     والقسم اللي تحت على مستوى الموديول — فبنعرّف نسخة هنا وإلا rpwAdmOpen بيرمي ReferenceError */
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function flash(m) { try { if (window.showToast) window.showToast(m); } catch (e) {} }
+  function base() { try { var b = String((window.__rp && window.__rp.base) ? window.__rp.base() : ''); while (b.slice(-1) === '/') b = b.slice(0, -1); return b; } catch (e) { return ''; } }
+  function tok() { try { return (window.__rp && window.__rp.token) ? window.__rp.token() : ''; } catch (e) { return ''; } }
+  function dev() { try { return localStorage.getItem('rp_dev') || ''; } catch (e) { return ''; } }
+  function req(path, opt) {
+    opt = opt || {};
+    var h = { 'X-Device': dev() }, t = tok();
+    if (t) h.Authorization = 'Bearer ' + t;
+    if (opt.body) h['Content-Type'] = 'application/json';
+    if (!base()) return Promise.reject(new Error('مفيش اتصال بالسيرفر'));
+    return fetch(base() + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || 'حصل خطأ، جرّب تاني'); e.status = r.status; e.data = j; throw e; } return j; }); });
   }
   /* ---------- لوحة الأدمن: تبويب المسابقة ---------- */
   var TAB_ON = 'cp-tab-btn px-4 py-2.5 rounded-t-xl font-black text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap bg-white dark:bg-slate-900 theme-text-primary shadow-sm border-t-2 border-emerald-600';
