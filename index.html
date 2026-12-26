@@ -11436,22 +11436,25 @@ document.addEventListener('click', function (e) {
       else if (st.stopped) msg = 'المسابقة خلصت — كسب ' + st.maxWinners + ' خلاص.';
       else if (me.blocked === 'wait') msg = 'فاضل ' + Math.ceil((me.left || 0) / 60000) + ' دقيقة على اللفة الجاية.';
       else if (me.full) msg = 'جمعت كل الحروف ✅';
+      var winHtml = (st.winners && st.winners.length)
+        ? st.winners.map(function (w) { return '<div class="rpw-wrow ' + (w.rank === 1 ? 'first' : 'second') + '"><span class="rpw-medal">' + (w.rank === 1 ? '١' : '٢') + '</span><div><b>' + esc(w.name) + '</b><small>' + (w.rank === 1 ? 'الفايز الأول' : 'الفايز التاني') + '</small></div></div>'; }).join('')
+        : '<p class="rpw-note" style="text-align:right">لسه محدش كسب — كن أول واحد يجمع كل الحروف.</p>';
       bx.innerHTML = '<div class="rp-row" style="justify-content:space-between"><h3 style="margin:0">' + ic('dice') + ' مسابقة الحروف</h3><button type="button" class="rp-orb" data-nwclose="1" aria-label="إغلاق">✕</button></div>' +
-        '<p class="rp-sub" style="margin:6px 0 0">اجمع حروف عنوان «' + esc(st.title || '') + '» من اللفة. كل حرف بيقعد في مكانه.</p>' +
+        '<p class="rp-sub" style="margin:6px 0 10px">اجمع حروف «' + esc(st.title || '') + '» من البكرة — واللي يكمّلها يكسب</p>' +
         '<div class="rpw-wheel-wrap"><div class="rpw-ptr"></div><div class="rpw-wheel" id="rpw-nw-wheel"></div><div class="rpw-hub">لف</div></div>' +
-        '<div class="rpw-letters">' + boxes + '</div>' +
-        (st.me ? '<div class="rp-sub">عندك ' + me.have + ' من ' + me.need + '</div>' : '<div class="rp-sub">سجّل دخولك علشان تشارك وتجمع الحروف.</div>') +
-        (msg ? '<div class="rp-note" style="margin-top:8px">' + ic('circle-info') + '<div>' + esc(msg) + '</div></div>' : '') +
-        (st.me && !me.blocked && !me.full ? '<button type="button" class="rpw-spin" style="margin:12px auto 0" data-nwspin="' + esc(nid) + '" data-tk="' + esc(me.ticket || '') + '">لف البكرة</button>' : '') +
+        '<button type="button" class="rpw-spin" style="display:block;margin:0 auto" data-nwspin="' + esc(nid) + '" data-tk="' + esc(me.ticket || '') + '">لف البكرة</button>' +
         '<div class="rpw-timer" id="rpw-nw-timer" style="text-align:center"></div>' +
-        '<div class="rp-sub" style="margin-top:10px">الفايزين: ' + ((st.winners || []).length ? st.winners.map(function (w) { return w.name; }).join('، ') : 'لسه محدش كسب') + '</div>' +
-        (st.me ? '<div class="rpw-timer" style="text-align:center">لفّيت ' + (me.spins || 0) + ' مرة — عندك ' + me.have + ' من ' + me.need + ' حرف</div>' : '') +
+        '<div class="rpw-msg" id="rpw-nw-msg">' + (msg ? esc(msg) : '') + '</div>' +
+        '<div class="rpw-letters" style="margin-top:12px">' + boxes + '</div>' +
+        '<div class="rpw-note" style="text-align:right">' + (st.me ? ('عندك ' + me.have + ' من ' + me.need + ' مربع — كل حرف بياخد مربعه بترتيب العنوان، وكل ما تلف وتطلعلك حرف بيتحفظ هنا على طول.') : 'سجّل دخولك علشان تشارك وتجمع الحروف.') + '</div>' +
+        '<div class="rpw-h" style="margin-top:14px">الفايزين</div>' + winHtml +
         nwPlayers(st);
       bx.querySelector('[data-nwclose]').onclick = function () { var o = $('rp-nw-ov'); if (o) o.remove(); };
       nwPaintWheel(st);
       var tm = $('rpw-nw-timer'); if (tm && me.blocked === 'wait') tm.textContent = 'اللفة الجاية بعد ' + Math.ceil((me.left || 0) / 60000) + ' دقيقة';
       var sp = bx.querySelector('[data-nwspin]');
       if (sp) sp.onclick = function () {
+        if (!st.me) { flash('سجّل دخولك الأول علشان تلف البكرة'); return; }
         sp.disabled = true; sp.textContent = 'بيلف…';
         var w0 = $('rpw-nw-wheel'); if (w0) { w0.__rot = (w0.__rot || 0) + 1440 + Math.floor(Math.random() * 360); w0.style.transition = 'transform 3.6s cubic-bezier(.15,.72,.12,1)'; w0.style.transform = 'rotate(' + w0.__rot + 'deg)'; }
         api('/api/nwheel/' + encodeURIComponent(nid) + '/spin', { method: 'POST', body: { ticket: sp.getAttribute('data-tk') } })
@@ -11629,7 +11632,7 @@ document.addEventListener('click', function (e) {
   function fromApi(n) {
     var some = !n.lockAll && n.chapters.some(function (c) { return c.locked; });
     return { id: n.id, title: n.title, subtitle: n.subtitle || '', author: n.author, genre: n.genre || 'عام', novelStatus: n.novelStatus || 'مستمرة', tags: (n.tags || []).join('، '), synopsis: n.synopsis, cover: n.cover, grad: n.grad, icon: n.icon, promoUrl: n.promoUrl || '', pdfUrl: n.pdfUrl || '', allowSharing: n.allowSharing !== false, paper: !!n.paper, lockPdf: n.lockPdf !== false,
-      lockMode: n.lockAll ? 'all' : (some ? 'some' : 'none'), password: n.password || '', price: n.price || '', oldPrice: n.oldPrice || '', galPrice: +n.galPrice || 0, contestOn: !!n.contestOn, contestMax: +n.contestMax || 2, contestChance: +n.contestChance || 25, contestHours: +n.contestHours || 12, galOn: (+n.galPrice || 0) > 0, bookOn: !!n.bookOpen, shippingFee: (+n.shippingFee || ''), siteId: n.siteId || '', open: 0, chapters: n.chapters.length ? n.chapters : [{ title: 'الفصل الأول', content: '', locked: false }] };
+      lockMode: n.lockAll ? 'all' : (some ? 'some' : 'none'), password: n.password || '', price: n.price || '', oldPrice: n.oldPrice || '', galPrice: +n.galPrice || 0, contestOn: !!n.contestOn, contestName: n.contestName || '', contestMax: +n.contestMax || 2, contestChance: +n.contestChance || 25, contestHours: +n.contestHours || 12, galOn: (+n.galPrice || 0) > 0, bookOn: !!n.bookOpen, shippingFee: (+n.shippingFee || ''), siteId: n.siteId || '', open: 0, chapters: n.chapters.length ? n.chapters : [{ title: 'الفصل الأول', content: '', locked: false }] };
   }
   var EDTABS = [['basic', 'file-lines', 'الأساسيات'], ['cover', 'image', 'الغلاف'], ['chapters', 'list-ol', 'الفصول'], ['extras', 'lock', 'الحماية']];
   function sw(act, on, title, sub) { return '<div class="rp-sw ' + (on ? 'on' : '') + '" data-act="' + act + '"><div><b style="font-size:.88rem">' + title + '</b><div class="rp-sub" style="margin:0">' + sub + '</div></div><span class="tg"></span></div>'; }
@@ -11672,7 +11675,7 @@ document.addEventListener('click', function (e) {
         (e.bookOn ? '<label class="rp-lbl">سعر مصاريف الشحن (جنيه)</label><input class="rp-in" data-f="shippingFee" inputmode="numeric" value="' + esc(e.shippingFee || '') + '" placeholder="مثال: 50"><p class="rp-sub" style="margin:4px 0 0">لو سيبته فاضي، فورم الحجز هيقول للقارئ إن الشحن تقريبي من 40 لـ 60 جنيه.</p>' : '') +
         '<p class="rp-sub" style="margin:8px 0 0">' + (e.bookOn ? 'هيظهر مستطيل «احجز الرواية» تحت شارة السعر في صفحة الرواية.' : 'لو علّمت، هيظهر مستطيل «احجز الرواية» تحت شارة السعر في صفحة الرواية.') + '</p></div>' +
         '<div class="rp-card"><h3>' + ic('ticket') + ' مسابقة الحروف</h3><label class="rp-chk" style="margin-top:0"><input type="checkbox" data-f="contestOn"' + (e.contestOn ? ' checked' : '') + '> افتح مسابقة الحروف</label>' +
-        (e.contestOn ? '<div class="rp-row2"><div><label class="rp-lbl">عدد الفايزين</label><input class="rp-in" data-f="contestMax" inputmode="numeric" value="' + esc(e.contestMax || 2) + '" placeholder="2"></div>' +
+        (e.contestOn ? '<label class="rp-lbl">اسم المسابقة (الحروف بتتكوّن منه)</label><input class="rp-in" data-f="contestName" maxlength="80" value="' + esc(e.contestName || '') + '" placeholder="مثال: الترياق الفاسد"><div class="rp-row2"><div><label class="rp-lbl">عدد الفايزين</label><input class="rp-in" data-f="contestMax" inputmode="numeric" value="' + esc(e.contestMax || 2) + '" placeholder="2"></div>' +
           '<div><label class="rp-lbl">نسبة ظهور الحرف (%)</label><input class="rp-in" data-f="contestChance" inputmode="numeric" value="' + esc(e.contestChance || 25) + '" placeholder="25"></div></div>' +
           '<label class="rp-lbl">وقت الانتظار بين اللفات (بالساعات)</label><input class="rp-in" data-f="contestHours" inputmode="numeric" value="' + esc(e.contestHours || 12) + '" placeholder="12">' : '') +
         '<p class="rp-sub" style="margin:8px 0 0">' + (e.contestOn ? 'الصناديق بتتكوّن من حروف عنوان الرواية نفسه، والمسابقة بتظهر على الرواية دي بس. إعدادات المسابقة في تاب «حسابي» بتتظبط من هنا برضه.' : 'لو علّمت، هيظهر في صفحة الرواية قسم «مسابقة الحروف» بصناديق من حروف عنوانها، والقارئ بيجمعها.') + '</p></div>';
@@ -11724,6 +11727,7 @@ document.addEventListener('click', function (e) {
       galPrice: e.galOn ? Math.max(0, Math.round(parseFloat(e.galPrice) || 0)) : 0,
       bookOpen: e.bookOn ? 1 : 0,
       contestOn: e.contestOn ? 1 : 0,
+      contestName: String(e.contestName || '').trim(),
       contestMax: Math.min(10, Math.max(1, Math.round(+e.contestMax || 2))),
       contestChance: Math.min(100, Math.max(1, Math.round(+e.contestChance || 25))),
       contestHours: Math.min(168, Math.max(1, Math.round(+e.contestHours || 12))),
@@ -13094,7 +13098,7 @@ document.addEventListener('click', function (e) {
     if (t.id === 'rp-u-q') { S.uq = t.value; var l = $('rp-u-list'); if (l) { var q = S.uq.toLowerCase(); l.innerHTML = usersList(S.users.filter(function (u) { return !q || (u.name + ' ' + u.email).toLowerCase().indexOf(q) > -1; })); } return; }
     var f = t.getAttribute && t.getAttribute('data-f'), ci = t.getAttribute && t.getAttribute('data-ci');
     if (f === 'bookOn') { S.ed.bookOn = !!t.checked; markDirty(); try { renderEditor(); } catch (e) {} return; }
-    if (f === 'contestOn') { S.ed.contestOn = !!t.checked; markDirty(); try { renderEditor(); } catch (e) {} return; }
+    if (f === 'contestOn') { S.ed.contestOn = !!t.checked; if (t.checked && !String(S.ed.contestName || '').trim()) S.ed.contestName = String(S.ed.title || '').split(':')[0].trim(); markDirty(); try { renderEditor(); } catch (e) {} return; }
     if (f) { S.ed[f] = t.value; markDirty(); if (f === 'cover') { var p = $('rp-cv-prev'); if (p) p.innerHTML = coverBox({ cover: httpsUrl(t.value.trim()), grad: S.ed.grad, icon: S.ed.icon, title: S.ed.title }, true); } }
     else if (ci !== null && ci !== undefined && t.getAttribute('data-cf')) { var cf = t.getAttribute('data-cf'); if (cf === 'releaseL') { var ms = t.value ? new Date(t.value).getTime() : 0; S.ed.chapters[+ci].release = ms > 1e12 ? ms : 0; } else S.ed.chapters[+ci][cf] = t.value; markDirty(); }
   }
