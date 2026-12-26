@@ -14379,7 +14379,12 @@ function actBox() {
         tries++;
         var cur = ''; try { cur = (typeof currentNovelId !== 'undefined' && currentNovelId) ? String(currentNovelId) : ''; } catch (e) {}
         var host = document.getElementById('novel-details-content');
-        if (cur && host && bkSame(cur)) { clearInterval(t); bkOpen(); return; }
+        if (cur && host && bkSame(cur)) {
+          /* منمسحش المؤقّت غير لما الشيت يفتح فعلًا — لو bkOpen رمت لأي سبب بنعيد المحاولة */
+          try { bkOpen(); } catch (e) {}
+          var bs0 = document.getElementById('rp-bk-sheet');
+          if (bs0 && bs0.classList.contains('open')) { clearInterval(t); return; }
+        }
         if (tries > 60) clearInterval(t);
       }, 500);
     } catch (e) {}
