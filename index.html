@@ -11389,7 +11389,7 @@ document.addEventListener('click', function (e) {
     var ov = document.createElement('div');
     ov.id = 'rp-nw-ov';
     ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(3,20,15,.55);display:flex;align-items:flex-end;justify-content:center;padding:0';
-    ov.innerHTML = '<div id="rp-nw-bx" style="width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--rp-card,#fff);border-radius:22px 22px 0 0;padding:16px"><div class="rp-sub">جاري التحميل…</div></div>';
+    ov.innerHTML = '<div id="rp-nw-bx" class="rp-card" style="width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px;margin:0"><div class="rp-sub">جاري التحميل…</div></div>';
     ov.addEventListener('click', function (ev) { if (ev.target === ov) ov.remove(); });
     document.body.appendChild(ov);
     nwPaint(nid);
