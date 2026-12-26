@@ -19005,4 +19005,78 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   }
 })();
 </script>
+
+<!-- ==================== زرار مشاركة الرواية (جانب المفضلة) ==================== -->
+<style id="rp-share-css">
+.rp-share-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.rp-share-row #rp-fav-btn{margin:0 !important;width:100%}
+.rp-sbtn{display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 14px;border-radius:18px;font-family:Cairo,system-ui,sans-serif;font-weight:900;font-size:.86rem;cursor:pointer;border:1px solid rgba(15,81,50,.10);color:#0b3b2c;background:linear-gradient(180deg,#ffffff 0%,#eef5f1 100%);box-shadow:6px 6px 14px rgba(163,177,168,.28),-6px -6px 14px rgba(255,255,255,.92);transition:transform .16s ease,box-shadow .16s ease}
+.rp-sbtn:active{transform:translateY(1px) scale(.99);box-shadow:3px 3px 8px rgba(163,177,168,.3),-3px -3px 8px rgba(255,255,255,.9)}
+.rp-sbtn .ic{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;color:#3b2c07;background:linear-gradient(135deg,#f6e3a1 0%,#d9b64a 55%,#b8901f 100%);box-shadow:0 3px 8px rgba(184,144,31,.35), inset 0 1px 0 rgba(255,255,255,.65)}
+.rp-sbtn b{font-weight:900;letter-spacing:.1px}
+html.dark .rp-sbtn{color:#eafff5;border-color:rgba(212,175,55,.34);background:linear-gradient(180deg,#1b3a2c 0%,#0f241c 100%);box-shadow:6px 6px 16px rgba(0,0,0,.55),-6px -6px 16px rgba(26,52,43,.5), inset 0 1px 0 rgba(255,255,255,.07)}
+html.dark .rp-sbtn .ic{color:#2a1f04;background:linear-gradient(135deg,#f7e6ac 0%,#d9b64a 55%,#a9821f 100%);box-shadow:0 3px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5)}
+</style>
+<script id="rp-share-btn">
+(function () {
+  if (window.__rpShareBtn) return; window.__rpShareBtn = 1;
+  var KEY = 'rp_nv_short_v1';
+  function sget(u) { try { var c = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; var v = c[u]; return (v && v.s && Date.now() - v.t < 2592000000) ? v.s : ''; } catch (e) { return ''; } }
+  function sput(u, v) { try { var c = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; c[u] = { s: v, t: Date.now() }; localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} }
+  function nid() { try { return (typeof currentNovelId !== 'undefined' && currentNovelId) ? String(currentNovelId) : ''; } catch (e) { return ''; } }
+  function link() { var id = nid(); return id ? ('https://abdoalradad-cmd.github.io/novel_site/?novel=' + encodeURIComponent(id)) : ''; }
+  function ntitle() { try { var h = document.querySelector('#novel-details-content h1, #novel-details-content h2'); return h ? (h.textContent || '').replace(/\s+/g, ' ').trim() : ''; } catch (e) { return ''; } }
+  function say(m) { try { if (typeof toast === 'function') { toast(m); return; } } catch (e) {} }
+  function manual(s) { try { window.prompt('انسخ رابط الرواية', s); } catch (e) { say(s); } }
+  function copyIt(s) {
+    try { navigator.clipboard.writeText(s).then(function () { say('تم نسخ رابط الرواية ✅'); }, function () { manual(s); }); }
+    catch (e) { manual(s); }
+  }
+  function shortIt(u, cb) {
+    var hit = sget(u); if (hit) { cb(hit); return; }
+    var fin = false, to = setTimeout(function () { if (!fin) { fin = true; cb(u); } }, 3000);
+    try {
+      fetch('https://is.gd/create.php?format=json&url=' + encodeURIComponent(u))
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (fin) return; fin = true; clearTimeout(to); var s = (j && j.shorturl) ? j.shorturl : ''; if (s) { sput(u, s); cb(s); } else cb(u); })
+        .catch(function () { if (fin) return; fin = true; clearTimeout(to); cb(u); });
+    } catch (e) { if (!fin) { fin = true; clearTimeout(to); cb(u); } }
+  }
+  function share() {
+    var u = link(); if (!u) return;
+    var t = ntitle();
+    shortIt(u, function (l) {
+      var txt = t ? (t + ' — عبدالرحمن الرداد') : 'رواية على RadPad';
+      try { if (navigator.share) { navigator.share({ title: t || 'RadPad', text: txt, url: l }).catch(function () { copyIt(l); }); return; } } catch (e) {}
+      copyIt(l);
+    });
+  }
+  window.rpShareNovel = share;
+  function ensure() {
+    try {
+      var host = document.getElementById('novel-details-content'); if (!host) return;
+      var fav = host.querySelector('#rp-fav-btn'); if (!fav) return;
+      var par = fav.parentNode;
+      if (par && par.classList && par.classList.contains('rp-share-row')) return;
+      var row = document.createElement('div'); row.className = 'rp-share-row';
+      par.insertBefore(row, fav);
+      row.appendChild(fav);
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'rp-sbtn'; b.id = 'rp-share-btn';
+      b.setAttribute('aria-label', 'شارك الرواية');
+      b.innerHTML = '<span class="ic"><i class="fa-solid fa-share-nodes"></i></span><b>شارك الرواية</b>';
+      b.addEventListener('click', share);
+      row.appendChild(b);
+    } catch (e) {}
+  }
+  var t = null;
+  try {
+    var mo = new MutationObserver(function () { clearTimeout(t); t = setTimeout(ensure, 150); });
+    var h0 = document.getElementById('novel-details-content');
+    if (h0) mo.observe(h0, { childList: true, subtree: true });
+    document.addEventListener('DOMContentLoaded', function () { var h = document.getElementById('novel-details-content'); if (h) mo.observe(h, { childList: true, subtree: true }); ensure(); });
+  } catch (e) {}
+  setInterval(ensure, 1500);
+})();
+</script>
 </body></html>
