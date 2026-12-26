@@ -18920,12 +18920,65 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     }
     setTimeout(function () { tick(); iv = setInterval(tick, 1300); }, 3200);
   }
-  var q0 = params();
-  var dId = q0 && q0.get('novel'), dCh = q0 && q0.get('chapter');
-  if (dId) {
+  /* ===== فتح لينك الرواية المشارَك (deep link) =====
+     قبل كده: كنا بنمسح ?novel= من العنوان في أول لحظة، وبعدها بنحاول نفتح بعد 3.2 ثانية.
+     والسيرفس وركر بيعمل reload للصفحة مرة واحدة (أول زيارة، وأول زيارة بعد أي تحديث) —
+     فالـ reload كان بيحصل على عنوان من غير ?novel=، اللينك يضيع، والزائر يفضل على الرئيسية.
+     دلوقتي: النية بتتحفظ في sessionStorage، والعنوان بيفضل شايل ?novel= لحد ما الرواية تفتح،
+     والفتح بيحصل أول ما قائمة الروايات تبقى جاهزة — مش بمؤقّت ثابت. */
+  var DL_KEY = 'rp_dl_v1', DL_TTL = 300000;
+  function dlSave(id, ch) { try { sessionStorage.setItem(DL_KEY, JSON.stringify({ id: String(id), ch: (ch === null || ch === undefined) ? '' : String(ch), t: Date.now() })); } catch (e) {} }
+  function dlClear() { try { sessionStorage.removeItem(DL_KEY); } catch (e) {} }
+  function dlRead() {
+    var q = params(), id = q && q.get('novel');
+    if (id) { dlSave(id, q.get('chapter')); return { id: String(id), ch: String(q.get('chapter') || '') }; }
+    try {
+      var s = JSON.parse(sessionStorage.getItem(DL_KEY) || 'null');
+      if (s && s.id && (Date.now() - (s.t || 0)) < DL_TTL) return { id: String(s.id), ch: String(s.ch || '') };
+    } catch (e) {}
+    return null;
+  }
+  function dlResolve(id) {
+    var list = []; try { list = (typeof novels !== 'undefined' && novels) ? novels : []; } catch (e) { list = []; }
+    for (var i = 0; i < list.length; i++) {
+      var n = list[i]; if (!n) continue;
+      if (String(n.id) === String(id)) return n;
+      if (n.siteId && String(n.siteId) === String(id)) return n;
+      if (n.apiId && String(n.apiId) === String(id)) return n;
+    }
+    return null;
+  }
+  function dlRun(id, ch) {
+    var done = false, t0 = Date.now(), iv = null;
+    function isHome() { var d = document.getElementById('view-novel-details'); return !(d && !d.classList.contains('hidden')); }
+    function stop() { done = true; try { clearInterval(iv); } catch (e) {} dlClear(); }
+    function tick() {
+      if (done) return;
+      /* القارئ بدأ يتفاعل بنفسه؟ مانخطفش منه الصفحة */
+      if (window.__rpTouched && (Date.now() - t0) > 1500) { stop(); return; }
+      var n = dlResolve(id);
+      if (!n) { if (Date.now() - t0 > 60000) stop(); return; }
+      if (!isHome()) { stop(); return; }
+      try { openNovelDetails(n.id, true); } catch (e) {}
+      var d = document.getElementById('view-novel-details');
+      if (d && !d.classList.contains('hidden')) {
+        var c = String(ch == null ? '' : ch);
+        if (c !== '' && !isNaN(Number(c))) clickChapterRow(n.id, Number(c));
+        stop();
+      }
+    }
+    tick();
+    iv = setInterval(tick, 400);
+    setTimeout(function () { if (!done) stop(); }, 60000);
+  }
+  var dl0 = dlRead();
+  if (dl0) {
+    /* بنسيب ?novel= في العنوان (لو الصفحة اتعملها reload اللينك ما يضيعش)،
+       وبنسيب سجل «الرئيسية» ورا الرواية زي الأول علشان زر الرجوع يرجّعه للرئيسية */
     try { history.replaceState({ rpNav: 'home' }, '', base()); } catch (e) {}
-    try { LAST = base(); } catch (e) {}
-    deepRun(dId, dCh);
+    try { history.pushState({ rpNav: 'home' }, '', location.href); } catch (e) {}
+    try { LAST = location.pathname + location.search + location.hash; } catch (e) {}
+    dlRun(dl0.id, dl0.ch);
   } else {
     try { history.replaceState({ rpNav: 'home' }, '', location.href); } catch (e) {}
     try { LAST = location.pathname + location.search + location.hash; } catch (e) {}
