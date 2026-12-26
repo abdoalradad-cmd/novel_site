@@ -14295,7 +14295,9 @@ function actBox() {
     try {
       var s = String(rawId == null ? '' : rawId), apiId = /^u\d+$/.test(s) ? s.slice(1) : (/^\d+$/.test(s) ? s : '');
       if (!apiId) return;
-      api('/api/nwheel/u' + apiId + '/state').then(function (st) {
+      var _u1 = (typeof base === 'function' ? (base() || '') : '') + '/api/nwheel/u' + apiId + '/state';
+      var _p1 = fetch(_u1, { cache: 'no-store' }).then(function (r) { return r.json(); });
+      _p1.catch(function () { return fetch('https://radpad-api.abdelrahmanalradad.workers.dev/api/nwheel/u' + apiId + '/state', { cache: 'no-store' }).then(function (r) { return r.json(); }); }).then(function (st) {
         var tries = 0;
         (function put() {
           var host = document.getElementById('novel-details-content');
