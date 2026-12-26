@@ -11415,7 +11415,7 @@ document.addEventListener('click', function (e) {
         + 'html.dark #rp-nw-bx .rpw-box{border-color:#3b4d68;color:#5b6b82}';
       document.head.appendChild(stn);
     }
-    ov.innerHTML = '<div id="rp-nw-bx" style="width:100%;max-width:560px;max-height:calc(100vh - 8px);overflow:auto;border-radius:22px 22px 0 0;padding:12px 12px calc(22px + env(safe-area-inset-bottom,0px));margin:0"><div class="rp-sub">جاري التحميل…</div></div>';
+    ov.innerHTML = '<div id="rp-nw-bx" style="width:100%;max-width:560px;max-height:calc(100vh - 68px - env(safe-area-inset-top,0px));overflow:auto;border-radius:22px 22px 0 0;padding:12px 12px calc(22px + env(safe-area-inset-bottom,0px));margin:0"><div class="rp-sub">جاري التحميل…</div></div>';
     ov.addEventListener('click', function (ev) { if (ev.target === ov) ov.remove(); });
     document.body.appendChild(ov);
     nwPaint(nid);
