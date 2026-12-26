@@ -11389,6 +11389,15 @@ document.addEventListener('click', function (e) {
     var ov = document.createElement('div');
     ov.id = 'rp-nw-ov';
     ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(3,20,15,.55);display:flex;align-items:flex-end;justify-content:center;padding:0';
+    if (!document.getElementById('rp-nw-css')) {
+      var stn = document.createElement('style'); stn.id = 'rp-nw-css';
+      stn.textContent = '#rp-nw-bx{scrollbar-width:none;-ms-overflow-style:none}#rp-nw-bx::-webkit-scrollbar{display:none;width:0;height:0}'
+        + '#rp-nw-bx .nw-title{color:#0f172a;font-size:1rem;font-weight:900;margin:0}'
+        + 'html.dark #rp-nw-bx .nw-title{color:#e2e8f0}'
+        + '#rp-nw-bx .rpw-box{border-color:#b3c0cf;color:#9aa8b8}'
+        + 'html.dark #rp-nw-bx .rpw-box{border-color:#3b4d68;color:#5b6b82}';
+      document.head.appendChild(stn);
+    }
     ov.innerHTML = '<div id="rp-nw-bx" class="rp-card" style="width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px;margin:0"><div class="rp-sub">جاري التحميل…</div></div>';
     ov.addEventListener('click', function (ev) { if (ev.target === ov) ov.remove(); });
     document.body.appendChild(ov);
@@ -11439,14 +11448,14 @@ document.addEventListener('click', function (e) {
       var winHtml = (st.winners && st.winners.length)
         ? st.winners.map(function (w) { return '<div class="rpw-wrow ' + (w.rank === 1 ? 'first' : 'second') + '"><span class="rpw-medal">' + (w.rank === 1 ? '١' : '٢') + '</span><div><b>' + esc(w.name) + '</b><small>' + (w.rank === 1 ? 'الفايز الأول' : 'الفايز التاني') + '</small></div></div>'; }).join('')
         : '<p class="rpw-note" style="text-align:right">لسه محدش كسب — كن أول واحد يجمع كل الحروف.</p>';
-      bx.innerHTML = '<div class="rp-row" style="justify-content:space-between"><h3 style="margin:0">' + ic('dice') + ' مسابقة الحروف</h3><button type="button" class="rp-orb" data-nwclose="1" aria-label="إغلاق">✕</button></div>' +
+      bx.innerHTML = '<div class="rp-row" style="justify-content:space-between"><h3 class="nw-title">' + ic('dice') + ' مسابقة الحروف</h3><button type="button" class="rp-orb" data-nwclose="1" aria-label="إغلاق">✕</button></div>' +
         '<p class="rp-sub" style="margin:6px 0 10px">اجمع حروف «' + esc(st.title || '') + '» من البكرة — واللي يكمّلها يكسب</p>' +
         '<div class="rpw-wheel-wrap"><div class="rpw-ptr"></div><div class="rpw-wheel" id="rpw-nw-wheel"></div><div class="rpw-hub">لف</div></div>' +
         '<button type="button" class="rpw-spin" style="display:block;margin:0 auto" data-nwspin="' + esc(nid) + '" data-tk="' + esc(me.ticket || '') + '">لف البكرة</button>' +
         '<div class="rpw-timer" id="rpw-nw-timer" style="text-align:center"></div>' +
         '<div class="rpw-msg" id="rpw-nw-msg">' + (msg ? esc(msg) : '') + '</div>' +
         '<div class="rpw-letters" style="margin-top:12px">' + boxes + '</div>' +
-        '<div class="rpw-note" style="text-align:right">' + (st.me ? ('عندك ' + me.have + ' من ' + me.need + ' مربع — كل حرف بياخد مربعه بترتيب العنوان، وكل ما تلف وتطلعلك حرف بيتحفظ هنا على طول.') : 'سجّل دخولك علشان تشارك وتجمع الحروف.') + '</div>' +
+        '<div class="rpw-note" style="text-align:right">' + (st.me ? ('عندك ' + me.have + ' من ' + me.need + ' مربع — كل حرف بياخد مربعه بترتيب العنوان، وكل ما تلف وتطلعلك حرف بيتحفظ هنا على طول.') : '') + '</div>' +
         '<div class="rpw-h" style="margin-top:14px">الفايزين</div>' + winHtml +
         nwPlayers(st);
       bx.querySelector('[data-nwclose]').onclick = function () { var o = $('rp-nw-ov'); if (o) o.remove(); };
