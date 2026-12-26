@@ -15,6 +15,8 @@
         !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
       if (!appish) return;
       window.__rpSplashShown = 1;
+      /* مدة عرض مضمونة (عشان اللوجو يبان فعلًا على فتحة سريعة) + سقف صارم (مايمسكش التطبيق) */
+      var MIN_SHOW = 1200, MAX_SHOW = 3200;
       var start = Date.now(), hidden = false, el = document.createElement('div');
       el.id = 'rp-splash';
       el.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#055e45 0%,#03392b 100%);color:#fff;font-family:Poppins,system-ui,-apple-system,Roboto,sans-serif;transition:opacity .45s ease;direction:ltr';
@@ -33,8 +35,8 @@
         hidden = true;
         setTimeout(function () {
           el.style.opacity = '0';
-          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 500);
-        }, Math.max(0, 700 - (Date.now() - start)));
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 450);
+        }, Math.max(0, MIN_SHOW - (Date.now() - start)));
       }
       (function watchContent() {
         var n = 0;
@@ -52,7 +54,7 @@
         }, 140);
       })();
       if (document.readyState === 'complete') hide(); else window.addEventListener('load', hide);
-      setTimeout(hide, 4500);
+      setTimeout(hide, MAX_SHOW);
     } catch (e) {}
   })();
 
