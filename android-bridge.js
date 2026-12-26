@@ -217,11 +217,11 @@
   (function () {
     var start = Date.now(), hidden = false, el = document.createElement('div');
     el.id = 'rp-splash';
-    el.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#0b4d39,#052e22 60%,#03211a);color:#fff;font-family:Poppins,system-ui,-apple-system,Roboto,sans-serif;transition:opacity .45s ease;direction:ltr';
+    el.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#055e45 0%,#03392b 100%);color:#fff;font-family:Poppins,system-ui,-apple-system,Roboto,sans-serif;transition:opacity .45s ease;direction:ltr';
     el.innerHTML = '<div style="width:104px;height:104px;border-radius:28px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center">' +
       '<svg width="50" viewBox="62 -702 551 702" aria-hidden="true"><path transform="scale(1,-1)" fill="#fff" d="M420 0 274 265H233V0H62V702H349Q432 702 490.5 673.0Q549 644 578.0 593.5Q607 543 607 481Q607 411 567.5 356.0Q528 301 451 278L613 0ZM233 386H339Q386 386 409.5 409.0Q433 432 433 474Q433 514 409.5 537.0Q386 560 339 560H233Z"/></svg></div>' +
       '<div style="font-weight:800;font-size:34px;margin-top:20px;letter-spacing:.3px">RadPad</div>' +
-      '<div style="font-size:16px;margin-top:10px;opacity:.95;font-weight:700;direction:rtl;font-family:Cairo,Tajawal,system-ui,Tahoma,sans-serif">بقلم عبد الرحمن الرداد</div>';
+      '<div style="font-size:11px;margin-top:12px;opacity:.65;letter-spacing:.4px">powered by Abdelrahman Alradad</div>';
     whenRoot(function () { document.documentElement.appendChild(el); });
     function hide() {
       if (hidden) return;
@@ -300,7 +300,7 @@
       '<div style="width:68px;height:68px;margin:0 auto 14px;border-radius:20px;background:linear-gradient(135deg,#34d399,#065f46);display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px">⬇</div>' +
       '<div style="font-weight:900;font-size:1.2rem;margin-bottom:8px">يوجد إصدار جديد من التطبيق</div>' +
       '<div style="font-size:.9rem;line-height:1.9;color:#475569;margin-bottom:16px">إصدارك الحالي <b dir="ltr">' + curV + '</b> والإصدار الجديد <b dir="ltr">' + newV + '</b>.<br>حمّل التحديث علشان تستمتع بآخر الميزات والإصلاحات.</div>' +
-      '<button id="rp-upd-go" style="width:100%;border:0;border-radius:16px;padding:14px;font:900 1rem Cairo,sans-serif;color:#fff;background:linear-gradient(160deg,#0b4d39,#052e22 60%,#03211a);box-shadow:0 8px 20px rgba(2,44,34,.35)">تحميل الإصدار الجديد</button>' +
+      '<button id="rp-upd-go" style="width:100%;border:0;border-radius:16px;padding:14px;font:900 1rem Cairo,sans-serif;color:#fff;background:linear-gradient(135deg,#065f46,#022c22);box-shadow:0 8px 20px rgba(2,44,34,.35)">تحميل الإصدار الجديد</button>' +
       '<button id="rp-upd-later" style="margin-top:10px;border:0;background:none;color:#94a3b8;font:700 .8rem Cairo,sans-serif;padding:6px 12px">لاحقًا</button></div>';
     document.body.appendChild(el);
     el.querySelector('#rp-upd-go').onclick = function () {
