@@ -67,7 +67,9 @@ self.addEventListener('activate', (e) => {
       const cache0 = await caches.open(CACHE);
       let oldHead = '';
       try { const hit = await cache0.match(home, { ignoreSearch: true }); if (hit) oldHead = (await (await hit.clone().text())).slice(0, 512); } catch (err) {}
-      const res = await fetch('./', { cache: 'reload' });
+      /* مهلة صارمة: التحديث ممنوع يعلّق التفعيل (وده اللي كان بيخلّي شاشة التطبيق تستنى التحميل للأبد) */
+      let res = null;
+      try { res = await withTimeout(fetch('./', { cache: 'reload' }), 4000); } catch (err) { res = null; }
       if (res && res.ok && home) {
         const fresh = await res.clone().text();
         docChanged = !!oldHead && fresh.slice(0, 512) !== oldHead;
