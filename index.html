@@ -11454,7 +11454,15 @@ document.addEventListener('click', function (e) {
       var tm = $('rpw-nw-timer'); if (tm && me.blocked === 'wait') tm.textContent = 'اللفة الجاية بعد ' + Math.ceil((me.left || 0) / 60000) + ' دقيقة';
       var sp = bx.querySelector('[data-nwspin]');
       if (sp) sp.onclick = function () {
-        if (!st.me) { flash('سجّل دخولك الأول علشان تلف البكرة'); return; }
+        if (!st.me) {
+          flash('سجّل دخولك الأول علشان تلف البكرة');
+          try {
+            var ob = $('rp-nw-ov'); if (ob) ob.remove();
+            var acc = Array.prototype.slice.call(document.querySelectorAll('button,[data-act]')).filter(function (x) { return (x.textContent || '').trim().indexOf('حسابي') >= 0; })[0];
+            if (acc) acc.click();
+          } catch (e) {}
+          return;
+        }
         sp.disabled = true; sp.textContent = 'بيلف…';
         var w0 = $('rpw-nw-wheel'); if (w0) { w0.__rot = (w0.__rot || 0) + 1440 + Math.floor(Math.random() * 360); w0.style.transition = 'transform 3.6s cubic-bezier(.15,.72,.12,1)'; w0.style.transform = 'rotate(' + w0.__rot + 'deg)'; }
         api('/api/nwheel/' + encodeURIComponent(nid) + '/spin', { method: 'POST', body: { ticket: sp.getAttribute('data-tk') } })
