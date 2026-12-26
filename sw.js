@@ -12,7 +12,7 @@ const DOC_TIMEOUT = 2500;
 const KEEP_RE = /\.(mp3|m4a|aac|ogg|oga|opus|wav|webm)(\?|#|$)|\/(audio|chapters?|downloads?|offline)\//i;
 
 /* ملفات القشرة اللي بتتخزن مع التثبيت علشان أول فتحة بعد التحديث تبقى فورية */
-const SHELL = ['./', './index.html', BRIDGE];
+const SHELL = ['./', BRIDGE];
 
 function scopeUrl(p) { try { return new URL(p, self.registration.scope).href; } catch (e) { return null; } }
 
@@ -27,7 +27,11 @@ self.addEventListener('install', (e) => {
         const hit = await cache.match(u, { ignoreSearch: true });
         if (hit) continue;
         const res = await fetch(u, { cache: 'no-cache' });
-        if (res && res.ok) await cache.put(u, res.clone());
+        if (res && res.ok) {
+          await cache.put(u, res.clone());
+          /* المستند نفسه بيتخزن مرة واحدة وبنتسخدمه من العنوانين */
+          if (p === './') { try { await cache.put(scopeUrl('./index.html'), res.clone()); } catch (err) {} }
+        }
       } catch (err) {}
     }
   })());
@@ -61,22 +65,9 @@ self.addEventListener('activate', (e) => {
         if (!keep) { try { await caches.delete(k); } catch (err) {} }
       }
     } catch (err) {}
+    /* مفيش أي تحميل للمستند هنا: التفعيل ممنوع يستنى نت أو ينافس فتحة التطبيق.
+       تحديث المستند بيحصل في الخلفية من refreshShell مع أول تنقّل. */
     let docChanged = false;
-    try {
-      const home = scopeUrl('./');
-      const cache0 = await caches.open(CACHE);
-      let oldHead = '';
-      try { const hit = await cache0.match(home, { ignoreSearch: true }); if (hit) oldHead = (await (await hit.clone().text())).slice(0, 512); } catch (err) {}
-      /* مهلة صارمة: التحديث ممنوع يعلّق التفعيل (وده اللي كان بيخلّي شاشة التطبيق تستنى التحميل للأبد) */
-      let res = null;
-      try { res = await withTimeout(fetch('./', { cache: 'reload' }), 4000); } catch (err) { res = null; }
-      if (res && res.ok && home) {
-        const fresh = await res.clone().text();
-        docChanged = !!oldHead && fresh.slice(0, 512) !== oldHead;
-        await cache0.put(home, new Response(fresh, { status: 200, statusText: 'OK', headers: res.headers }));
-        await cache0.put('__rp_shell_meta', new Response(JSON.stringify({ etag: '', len: fresh.length, sig: sigText(fresh), ts: Date.now() }), { headers: { 'Content-Type': 'application/json' } })).catch(() => {});
-      }
-    } catch (err) {}
     await self.clients.claim();
     /* المستند اتغيّر: منعملش إعادة تحميل قسرية للتابات المفتوحة.
        الصفحة نفسها بتقرر (بحد أقصى مرة كل 10 دقايق وبس لو القارئ لسه ما بدأش)،
