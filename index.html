@@ -14307,6 +14307,7 @@ function actBox() {
     } catch (e) {}
   }
   try { window.__rpNwSync = rpNwSync; } catch (e) {}
+  try { window.__rpNwOpen = function () { try { nwheelOpen(window.__rpNwId); } catch (e) {} }; } catch (e) {}
   function rpGalPaint() {
     try {
       var host = document.getElementById('novel-details-content'); if (!host) return;
@@ -19171,17 +19172,14 @@ html.dark .rp-sbtn .ic{color:#2a1f04;background:linear-gradient(135deg,#f7e6ac 0
   window.rpShareNovel = share;
   function ensureNw() {
     try {
-      var row = document.querySelector('#novel-details-content .rp-share-row'); if (!row) return;
-      var nid = window.__rpNwId, stt = window.__rpNwState, cur = document.getElementById('rp-nw-btn');
+      var box = document.getElementById('novel-details-content'); if (!box) return;
+      var nid = window.__rpNwId, stt = window.__rpNwState, cur = document.getElementById('rp-nw-cta');
       var show = !!(nid && stt && stt.nid === nid && stt.on);
       if (!show) { if (cur && cur.parentNode) cur.parentNode.removeChild(cur); return; }
       if (cur) return;
-      var b2 = document.createElement('button');
-      b2.type = 'button'; b2.className = 'rp-sbtn'; b2.id = 'rp-nw-btn';
-      b2.setAttribute('aria-label', 'مسابقة الحروف');
-      b2.innerHTML = '<span class="ic"><i class="fa-solid fa-dice"></i></span><b>مسابقة الحروف</b>';
-      b2.addEventListener('click', function () { try { nwheelOpen(nid); } catch (e) {} });
-      row.appendChild(b2);
+      var wrap = document.createElement('div'); wrap.id = 'rp-nw-cta';
+      wrap.innerHTML = '<button type="button" class="rpw-cta" onclick="window.__rpNwOpen()"><span class="ic">🎡</span><span class="tx"><b>مسابقة الرواية</b><small>اجمع حروف اسم الرواية من البكرة — واللي يكمّلها يكسب</small></span><span class="go">يلا →</span></button>';
+      box.insertBefore(wrap, box.firstChild);
     } catch (e) {}
   }
   function ensure() {
