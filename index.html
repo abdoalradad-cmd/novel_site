@@ -5853,6 +5853,7 @@ html.dark{--rp-note-ring:inset 0 1.2px 0 rgba(255,255,255,.18),inset 0 -1px 0 rg
             }
 
             currentNovelId = novel.id;
+            try { if (window.__rpNwSync) window.__rpNwSync(novel.apiId || novel.id); } catch (e) {}
 
             const detailsCover = novel.coverImg ? `
                 <div class="book-cover w-52 sm:w-60 h-80 sm:h-96 rounded-2xl overflow-hidden border-2 border-amber-500/40 shadow-2xl">
@@ -14290,6 +14291,35 @@ function actBox() {
     if (!box) { var a = host.querySelector('[data-rp-pdf]') || host.querySelector('[data-rp-read]'); if (!a) return null; box = a.closest('.rp-btns') || a.parentNode; }
     return (box && box.parentNode) ? box : null;
   }
+  function rpNwSync(rawId) {
+    try {
+      var s = String(rawId == null ? '' : rawId), apiId = /^u\d+$/.test(s) ? s.slice(1) : (/^\d+$/.test(s) ? s : '');
+      if (!apiId) return;
+      api('/api/nwheel/u' + apiId + '/state').then(function (st) {
+        var tries = 0;
+        (function put() {
+          var host = document.getElementById('novel-details-content');
+          if (!host) { if (tries++ < 25) return setTimeout(put, 150); return; }
+          var cur = document.getElementById('rp-nw-pill');
+          if (!st || !st.on) { if (cur && cur.parentNode) cur.parentNode.removeChild(cur); return; }
+          if (cur) return;
+          var el = document.createElement('div'); el.id = 'rp-nw-pill'; el.dir = 'rtl';
+          el.innerHTML = '<div class="rp-bkw"><span class="rp-bkw-t">مسابقة الحروف</span></div>';
+          var b = el.querySelector('.rp-bkw');
+          if (b) {
+            b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0'); b.style.cursor = 'pointer';
+            b.addEventListener('click', function () { nwheelOpen('u' + apiId); });
+            b.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); nwheelOpen('u' + apiId); } });
+          }
+          var anc = document.getElementById('rp-book-pill') || document.getElementById('rp-gal-price');
+          if (!anc) { try { anc = rpActsAnchor(host); } catch (e2) {} }
+          if (anc && anc.parentNode) anc.parentNode.insertBefore(el, anc.nextSibling);
+          else host.appendChild(el);
+        })();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  try { window.__rpNwSync = rpNwSync; } catch (e) {}
   function rpGalPaint() {
     try {
       var host = document.getElementById('novel-details-content'); if (!host) return;
