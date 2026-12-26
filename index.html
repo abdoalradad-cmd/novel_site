@@ -14295,30 +14295,14 @@ function actBox() {
     try {
       var s = String(rawId == null ? '' : rawId), apiId = /^u\d+$/.test(s) ? s.slice(1) : (/^\d+$/.test(s) ? s : '');
       if (!apiId) return;
-      var _u1 = (typeof base === 'function' ? (base() || '') : '') + '/api/nwheel/u' + apiId + '/state';
-      var _p1 = fetch(_u1, { cache: 'no-store' }).then(function (r) { return r.json(); });
-      _p1.catch(function () { return fetch('https://radpad-api.abdelrahmanalradad.workers.dev/api/nwheel/u' + apiId + '/state', { cache: 'no-store' }).then(function (r) { return r.json(); }); }).then(function (st) {
-        var tries = 0;
-        (function put() {
-          var host = document.getElementById('novel-details-content');
-          if (!host) { if (tries++ < 25) return setTimeout(put, 150); return; }
-          var cur = document.getElementById('rp-nw-pill');
-          if (!st || !st.on) { if (cur && cur.parentNode) cur.parentNode.removeChild(cur); return; }
-          if (cur) return;
-          var el = document.createElement('div'); el.id = 'rp-nw-pill'; el.dir = 'rtl';
-          el.style.cssText = 'display:flex;justify-content:center;margin:8px 0 2px';
-          el.innerHTML = '<span class="rp-nw-b" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;font:900 14px Cairo,system-ui,sans-serif;color:#fde68a;background:linear-gradient(135deg,rgba(245,158,11,.3),rgba(180,83,9,.24));border:1px solid rgba(251,191,36,.5);box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);cursor:pointer;user-select:none">مسابقة الحروف</span>';
-          var b = el.querySelector('.rp-nw-b');
-          if (b) {
-            b.setAttribute('role', 'button'); b.setAttribute('tabindex', '0'); b.style.cursor = 'pointer';
-            b.addEventListener('click', function () { nwheelOpen('u' + apiId); });
-            b.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); nwheelOpen('u' + apiId); } });
-          }
-          var anc = document.getElementById('rp-book-pill') || document.getElementById('rp-gal-price');
-          if (!anc) { try { anc = rpActsAnchor(host); } catch (e2) {} }
-          if (anc && anc.parentNode) anc.parentNode.insertBefore(el, anc.nextSibling);
-          else host.appendChild(el);
-        })();
+      window.__rpNwId = 'u' + apiId;
+      var u1 = (typeof base === 'function' ? (base() || '') : '') + '/api/nwheel/u' + apiId + '/state';
+      var p1 = fetch(u1, { cache: 'no-store' }).then(function (r) { return r.json(); });
+      p1.catch(function () {
+        return fetch('https://radpad-api.abdelrahmanalradad.workers.dev/api/nwheel/u' + apiId + '/state', { cache: 'no-store' }).then(function (r) { return r.json(); });
+      }).then(function (st) {
+        window.__rpNwState = { nid: 'u' + apiId, on: !!(st && st.on) };
+        try { if (window.__rpNwEnsure) window.__rpNwEnsure(); } catch (e) {}
       }).catch(function () {});
     } catch (e) {}
   }
@@ -14342,25 +14326,6 @@ function actBox() {
         var vEl = el.querySelector('.rp-gp-v'), txt = String(pr).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         if (vEl && vEl.textContent !== txt) vEl.textContent = txt;
       }
-      /* مستطيل «مسابقة الحروف» — بيظهر بس لو صاحب الرواية فتحها على الرواية دي */
-      try {
-        var nwp = document.getElementById('rp-nw-pill'), nid = /^u\d+$/.test(String(n.id)) ? String(n.id) : ('u' + n.id);
-        if (!(+n.contestOn || 0)) { if (nwp && nwp.parentNode) nwp.parentNode.removeChild(nwp); }
-        else if (!nwp) {
-          nwp = document.createElement('div'); nwp.id = 'rp-nw-pill'; nwp.dir = 'rtl';
-          nwp.innerHTML = '<div class="rp-bkw"><span class="rp-bkw-t">مسابقة الحروف</span></div>';
-          var nwb = nwp.querySelector('.rp-bkw');
-          if (nwb) {
-            nwb.setAttribute('role', 'button'); nwb.setAttribute('tabindex', '0'); nwb.style.cursor = 'pointer';
-            nwb.addEventListener('click', function () { nwheelOpen(nid); });
-            nwb.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); nwheelOpen(nid); } });
-          }
-          var anc = document.getElementById('rp-book-pill') || document.getElementById('rp-gal-price');
-          if (!anc) { try { anc = rpActsAnchor(host); } catch (e2) {} }
-          if (anc && anc.parentNode) anc.parentNode.insertBefore(nwp, anc.nextSibling);
-          else { try { var boxNw = rpActsAnchor(host); if (boxNw && boxNw.parentNode) boxNw.parentNode.insertBefore(nwp, boxNw); } catch (e3) {} }
-        }
-      } catch (e) {}
       /* مستطيل «احجز الرواية» تحت شارة السعر مباشرة — علامة عرض بس دلوقتي */
       var bk = rpBookOf(n), pel = document.getElementById('rp-book-pill');
       if (!bk) { if (pel && pel.parentNode) pel.parentNode.removeChild(pel); return; }
@@ -19204,7 +19169,23 @@ html.dark .rp-sbtn .ic{color:#2a1f04;background:linear-gradient(135deg,#f7e6ac 0
     });
   }
   window.rpShareNovel = share;
+  function ensureNw() {
+    try {
+      var row = document.querySelector('#novel-details-content .rp-share-row'); if (!row) return;
+      var nid = window.__rpNwId, stt = window.__rpNwState, cur = document.getElementById('rp-nw-btn');
+      var show = !!(nid && stt && stt.nid === nid && stt.on);
+      if (!show) { if (cur && cur.parentNode) cur.parentNode.removeChild(cur); return; }
+      if (cur) return;
+      var b2 = document.createElement('button');
+      b2.type = 'button'; b2.className = 'rp-sbtn'; b2.id = 'rp-nw-btn';
+      b2.setAttribute('aria-label', 'مسابقة الحروف');
+      b2.innerHTML = '<span class="ic"><i class="fa-solid fa-dice"></i></span><b>مسابقة الحروف</b>';
+      b2.addEventListener('click', function () { try { nwheelOpen(nid); } catch (e) {} });
+      row.appendChild(b2);
+    } catch (e) {}
+  }
   function ensure() {
+    try { ensureNw(); } catch (e) {}
     try {
       var host = document.getElementById('novel-details-content'); if (!host) return;
       var fav = host.querySelector('#rp-fav-btn'); if (!fav) return;
@@ -19221,6 +19202,7 @@ html.dark .rp-sbtn .ic{color:#2a1f04;background:linear-gradient(135deg,#f7e6ac 0
       row.appendChild(b);
     } catch (e) {}
   }
+  try { window.__rpNwEnsure = ensure; } catch (e) {}
   var t = null;
   try {
     var mo = new MutationObserver(function () { clearTimeout(t); t = setTimeout(ensure, 150); });
