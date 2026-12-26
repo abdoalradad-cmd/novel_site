@@ -3,8 +3,61 @@
 (function () {
   'use strict';
 
+  /* ---------- شاشة بداية RadPad: أول حاجة بترسم في التطبيق ----------
+     بتتنفّذ قبل أي بوابة (NATIVE / __appBridgeInited) وبتعتمد على بصمة الـ WebView نفسها،
+     علشان تظهر حتى لو الحقن بيشتغل قبل ما Capacitor يجهز. */
+  (function () {
+    try {
+      if (window.__rpSplashShown) return;
+      var ua = navigator.userAgent || '';
+      var forced = /[?&]appmode=1\b/.test(location.search);
+      var appish = forced || /; wv\)/.test(ua) || /Version\/4\.0/.test(ua) ||
+        !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      if (!appish) return;
+      window.__rpSplashShown = 1;
+      var start = Date.now(), hidden = false, el = document.createElement('div');
+      el.id = 'rp-splash';
+      el.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#055e45 0%,#03392b 100%);color:#fff;font-family:Poppins,system-ui,-apple-system,Roboto,sans-serif;transition:opacity .45s ease;direction:ltr';
+      el.innerHTML = '<div style="width:104px;height:104px;border-radius:28px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center">' +
+        '<svg width="50" viewBox="62 -702 551 702" aria-hidden="true"><path transform="scale(1,-1)" fill="#fff" d="M420 0 274 265H233V0H62V702H349Q432 702 490.5 673.0Q549 644 578.0 593.5Q607 543 607 481Q607 411 567.5 356.0Q528 301 451 278L613 0ZM233 386H339Q386 386 409.5 409.0Q433 432 433 474Q433 514 409.5 537.0Q386 560 339 560H233Z"/></svg></div>' +
+        '<div style="font-weight:800;font-size:34px;margin-top:20px;letter-spacing:.3px">RadPad</div>' +
+        '<div style="font-size:11px;margin-top:12px;opacity:.65;letter-spacing:.4px">powered by Abdelrahman Alradad</div>';
+      function mount() {
+        if (!document.documentElement) return;
+        try { document.documentElement.appendChild(el); } catch (e) {}
+      }
+      if (document.documentElement) mount();
+      else { var mo = new MutationObserver(function () { if (document.documentElement) { mo.disconnect(); mount(); } }); mo.observe(document, { childList: true }); }
+      function hide() {
+        if (hidden) return;
+        hidden = true;
+        setTimeout(function () {
+          el.style.opacity = '0';
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 500);
+        }, Math.max(0, 700 - (Date.now() - start)));
+      }
+      (function watchContent() {
+        var n = 0;
+        var t2 = setInterval(function () {
+          n++;
+          var ready = false;
+          try {
+            var rows = document.getElementById('rp-rows');
+            var grid = document.getElementById('novels-grid');
+            ready = !!document.querySelector('.rp-bk') ||
+                    !!(rows && rows.querySelector('.rp-rhead')) ||
+                    !!(grid && grid.children.length);
+          } catch (e) {}
+          if (ready || n > 26) { clearInterval(t2); hide(); }
+        }, 140);
+      })();
+      if (document.readyState === 'complete') hide(); else window.addEventListener('load', hide);
+      setTimeout(hide, 4500);
+    } catch (e) {}
+  })();
+
+
   if (window.__appBridgeInited) return; // يمنع التشغيل مرتين (لو الملف محمّل من التطبيق ومن الصفحة)
-  window.__appBridgeInited = true;
 
   /* تبويب «المصحف والأذكار» وحدة مستقلة (quran.js) — تتحمّل في الموقع وفي التطبيق */
   function loadQuran() {
@@ -25,6 +78,8 @@
   }
   var NATIVE = nativeNow() || /; wv\)/.test(navigator.userAgent);
   if (!NATIVE && !FORCED) return;
+  /* العلم بيتحط بعد البوابة: لو الحقن اشتغل قبل ما Capacitor يجهز، النسخة اللي جوه الصفحة تقدر تكمّل */
+  window.__appBridgeInited = true;
 
   // الملف قد يعمل قبل وجود <html> (حقن التطبيق عند بدء الصفحة)، فننتظر العناصر
   function whenRoot(fn) {
@@ -213,43 +268,6 @@
     im.src = urls[tries];
   }, true);
 
-  /* ---------- شاشة بداية RadPad داخل الصفحة (تظهر حتى يكتمل تحميل الموقع) ---------- */
-  (function () {
-    var start = Date.now(), hidden = false, el = document.createElement('div');
-    el.id = 'rp-splash';
-    el.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#055e45 0%,#03392b 100%);color:#fff;font-family:Poppins,system-ui,-apple-system,Roboto,sans-serif;transition:opacity .45s ease;direction:ltr';
-    el.innerHTML = '<div style="width:104px;height:104px;border-radius:28px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center">' +
-      '<svg width="50" viewBox="62 -702 551 702" aria-hidden="true"><path transform="scale(1,-1)" fill="#fff" d="M420 0 274 265H233V0H62V702H349Q432 702 490.5 673.0Q549 644 578.0 593.5Q607 543 607 481Q607 411 567.5 356.0Q528 301 451 278L613 0ZM233 386H339Q386 386 409.5 409.0Q433 432 433 474Q433 514 409.5 537.0Q386 560 339 560H233Z"/></svg></div>' +
-      '<div style="font-weight:800;font-size:34px;margin-top:20px;letter-spacing:.3px">RadPad</div>' +
-      '<div style="font-size:11px;margin-top:12px;opacity:.65;letter-spacing:.4px">powered by Abdelrahman Alradad</div>';
-    whenRoot(function () { document.documentElement.appendChild(el); });
-    function hide() {
-      if (hidden) return;
-      hidden = true;
-      setTimeout(function () {
-        el.style.opacity = '0';
-        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 500);
-      }, Math.max(0, 700 - (Date.now() - start)));
-    }
-    /* بنخفيها أول ما المحتوى يبان فعلًا — مش بنستنى آخر صورة أو خط */
-    (function watchContent() {
-      var n = 0;
-      var t = setInterval(function () {
-        n++;
-        var ready = false;
-        try {
-          var rows = document.getElementById('rp-rows');
-          var grid = document.getElementById('novels-grid');
-          ready = !!document.querySelector('.rp-bk') ||
-                  !!(rows && rows.querySelector('.rp-rhead')) ||
-                  !!(grid && grid.children.length);
-        } catch (e) {}
-        if (ready || n > 26) { clearInterval(t); hide(); }
-      }, 140);
-    })();
-    if (document.readyState === 'complete') hide(); else window.addEventListener('load', hide);
-    setTimeout(hide, 4500);
-  })();
 
   /* ---------- العمل بدون إنترنت: Service Worker (الملف sw.js بجانب index.html) ---------- */
   window.addEventListener('load', function () {
