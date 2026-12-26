@@ -11391,33 +11391,33 @@ document.addEventListener('click', function (e) {
     ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(3,20,15,.55);display:flex;align-items:flex-end;justify-content:center;padding:0';
     if (!document.getElementById('rp-nw-css')) {
       var stn = document.createElement('style'); stn.id = 'rp-nw-css';
-      stn.textContent = '#rp-nw-bx{scrollbar-width:none;-ms-overflow-style:none}#rp-nw-bx::-webkit-scrollbar{display:none;width:0;height:0}'
+      stn.textContent = '#rp-nw-bx{background:#f6f8f7;scrollbar-width:none;-ms-overflow-style:none}html.dark #rp-nw-bx{background:#070d18}#rp-nw-bx::-webkit-scrollbar{display:none;width:0;height:0}'
         + '#rp-nw-bx .nw-title{color:#0f172a;font-size:1rem;font-weight:900;margin:0}'
         + 'html.dark #rp-nw-bx .nw-title{color:#e2e8f0}'
         + '#rp-nw-bx .rpw-box{border-color:#b3c0cf;color:#9aa8b8}'
         + 'html.dark #rp-nw-bx .rpw-box{border-color:#3b4d68;color:#5b6b82}';
       document.head.appendChild(stn);
     }
-    ov.innerHTML = '<div id="rp-nw-bx" class="rp-card" style="width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px;margin:0"><div class="rp-sub">جاري التحميل…</div></div>';
+    ov.innerHTML = '<div id="rp-nw-bx" style="width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 12px 22px;margin:0"><div class="rp-sub">جاري التحميل…</div></div>';
     ov.addEventListener('click', function (ev) { if (ev.target === ov) ov.remove(); });
     document.body.appendChild(ov);
     nwPaint(nid);
   }
   function nwPlayers(st) {
     var ps = st.players || [], n = (st.letters || []).length;
-    if (!ps.length) return '';
     var rows = ps.map(function (p, i) {
-      var bx = '';
+      var bx2 = '';
       for (var j = 0; j < n; j++) {
         var g = p.got && p.got[j], ch = (st.letters[j] || {}).ch || '';
-        bx += '<span class="rpw-mbox' + (g ? ' on' : '') + '">' + (g ? esc(ch) : '') + '</span>';
+        bx2 += '<span class="rpw-mbox' + (g ? ' on' : '') + '">' + (g ? esc(ch) : '') + '</span>';
       }
       var av = p.avatar ? '<img class="rpw-pav" src="' + esc(p.avatar) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
         : '<span class="rpw-pav rpw-pav0">' + esc(String(p.name || '?').slice(0, 1)) + '</span>';
       return '<div class="rpw-prow' + (p.rank ? ' win' : '') + '"><span class="rpw-rank">' + (p.rank ? '🏆' : (i + 1)) + '</span>' + av +
-        '<div class="rpw-pinfo"><b>' + esc(p.name) + '</b><small>' + (p.n || 0) + ' من ' + n + '</small><div class="rpw-mboxes">' + bx + '</div></div></div>';
+        '<div class="rpw-pinfo"><b>' + esc(p.name) + '</b><small>' + (p.n || 0) + ' من ' + n + '</small><div class="rpw-mboxes">' + bx2 + '</div></div></div>';
     }).join('');
-    return '<div class="rpw-h" style="margin-top:14px">المشاركين (' + (st.playersTotal || ps.length) + ')</div>' + rows;
+    var tot = '<div class="rpw-note" style="text-align:right;margin-top:8px">إجمالي المشاركين: ' + (st.playersTotal || ps.length) + '<br>إجمالي اللفات: ' + (st.spinsAll || 0) + '<br>إجمالي اللفات لكل لاعب: ' + (st.spinsUsers || 0) + '</div>';
+    return '<div class="rpw-card"><h3 class="rpw-h">' + ic('users') + ' المشاركين في المسابقة</h3>' + (rows || '<p class="rpw-note" style="text-align:right">لسه محدش لف البكرة — كن أول واحد.</p>') + tot + '</div>';
   }
   function nwPaintWheel(st) {
     var w = $('rpw-nw-wheel'); if (!w) return;
@@ -11445,19 +11445,24 @@ document.addEventListener('click', function (e) {
       else if (st.stopped) msg = 'المسابقة خلصت — كسب ' + st.maxWinners + ' خلاص.';
       else if (me.blocked === 'wait') msg = 'فاضل ' + Math.ceil((me.left || 0) / 60000) + ' دقيقة على اللفة الجاية.';
       else if (me.full) msg = 'جمعت كل الحروف ✅';
+      var gotN = (st.letters || []).filter(function (x) { return x.got; }).length, tot = (st.letters || []).length;
       var winHtml = (st.winners && st.winners.length)
         ? st.winners.map(function (w) { return '<div class="rpw-wrow ' + (w.rank === 1 ? 'first' : 'second') + '"><span class="rpw-medal">' + (w.rank === 1 ? '١' : '٢') + '</span><div><b>' + esc(w.name) + '</b><small>' + (w.rank === 1 ? 'الفايز الأول' : 'الفايز التاني') + '</small></div></div>'; }).join('')
         : '<p class="rpw-note" style="text-align:right">لسه محدش كسب — كن أول واحد يجمع كل الحروف.</p>';
-      bx.innerHTML = '<div class="rp-row" style="justify-content:space-between"><h3 class="nw-title">' + ic('dice') + ' مسابقة الحروف</h3><button type="button" class="rp-orb" data-nwclose="1" aria-label="إغلاق">✕</button></div>' +
-        '<p class="rp-sub" style="margin:6px 0 10px">اجمع حروف «' + esc(st.title || '') + '» من البكرة — واللي يكمّلها يكسب</p>' +
-        '<div class="rpw-wheel-wrap"><div class="rpw-ptr"></div><div class="rpw-wheel" id="rpw-nw-wheel"></div><div class="rpw-hub">لف</div></div>' +
-        '<button type="button" class="rpw-spin" style="display:block;margin:0 auto" data-nwspin="' + esc(nid) + '" data-tk="' + esc(me.ticket || '') + '">لف البكرة</button>' +
-        '<div class="rpw-timer" id="rpw-nw-timer" style="text-align:center"></div>' +
-        '<div class="rpw-msg" id="rpw-nw-msg">' + (msg ? esc(msg) : '') + '</div>' +
-        '<div class="rpw-letters" style="margin-top:12px">' + boxes + '</div>' +
-        '<div class="rpw-note" style="text-align:right">' + (st.me ? ('عندك ' + me.have + ' من ' + me.need + ' مربع — كل حرف بياخد مربعه بترتيب العنوان، وكل ما تلف وتطلعلك حرف بيتحفظ هنا على طول.') : '') + '</div>' +
-        '<div class="rpw-h" style="margin-top:14px">الفايزين</div>' + winHtml +
+      bx.innerHTML = '<div class="rp-row" style="justify-content:space-between;margin:0 0 10px"><h3 class="nw-title">' + ic('dice') + ' مسابقة الحروف</h3><button type="button" class="rp-orb" data-nwclose="1" aria-label="إغلاق">✕</button></div>' +
+        '<div class="rpw-card rpw-hero">' +
+          '<div class="rpw-wheel-wrap"><div class="rpw-ptr"></div><div class="rpw-wheel" id="rpw-nw-wheel"></div><div class="rpw-hub">لف</div></div>' +
+          '<button type="button" class="rpw-spin" style="display:block;margin:0 auto" data-nwspin="' + esc(nid) + '" data-tk="' + esc(me.ticket || '') + '">لف البكرة</button>' +
+          '<div class="rpw-timer" id="rpw-nw-timer" style="text-align:center"></div>' +
+          '<div class="rpw-msg" id="rpw-nw-msg">' + (msg ? esc(msg) : '') + '</div>' +
+        '</div>' +
+        '<div class="rpw-card"><h3 class="rpw-h">' + ic('shapes') + ' حروف «' + esc(st.title || '') + '» اللي جمعتها</h3>' +
+          '<div class="rpw-letters">' + boxes + '</div>' +
+          '<div class="rpw-note" style="text-align:right" id="rpw-nw-prog">' + gotN + ' من ' + tot + ' حرف — كل حرف بياخد مربعه بترتيب الاسم، وكل ما تلف وتطلعلك حرف بيتحفظ هنا على طول.</div>' +
+        '</div>' +
+        '<div class="rpw-card"><h3 class="rpw-h">' + ic('trophy') + ' الفايزين</h3>' + winHtml + '</div>' +
         nwPlayers(st);
+
       bx.querySelector('[data-nwclose]').onclick = function () { var o = $('rp-nw-ov'); if (o) o.remove(); };
       nwPaintWheel(st);
       var tm = $('rpw-nw-timer'); if (tm && me.blocked === 'wait') tm.textContent = 'اللفة الجاية بعد ' + Math.ceil((me.left || 0) / 60000) + ' دقيقة';
