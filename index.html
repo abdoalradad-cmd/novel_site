@@ -14778,11 +14778,9 @@ function actBox() {
     '.rp-hc-cover{height:128px;width:auto;aspect-ratio:2/3;border-radius:8px;object-fit:cover;border:2px solid rgba(251,191,36,.55);box-shadow:0 10px 20px rgba(0,0,0,.45);transform:rotate(-4deg)}' +
     '@keyframes rpHcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}' +
     '@keyframes rpHcBar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}' +
-    '@keyframes rpHcRing{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.5);opacity:0}}' +
     '.rp-hc .fl{animation:rpHcFloat 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}' +
     '.rp-hc .fl2{animation-delay:-1.4s}.rp-hc .fl3{animation-delay:-2.3s}' +
     '.rp-hc .bar{transform-box:fill-box;transform-origin:center bottom;animation:rpHcBar 1.1s ease-in-out infinite}' +
-    '.rp-hc .ring{transform-box:fill-box;transform-origin:center;animation:rpHcRing 2.4s ease-out infinite}' +
     '@media(min-width:768px){.rp-hc-s{height:260px}.rp-hc-txt{padding:24px 36px 24px 10px}.rp-hc-txt h3{font-size:1.7rem}.rp-hc-txt p{display:block}.rp-hc-tag{font-size:.75rem}.rp-hc-chips span{font-size:.72rem}.rp-hc-cover{height:210px}.rp-hc-logo{font-size:.75rem}.rp-hc-logo svg{width:22px;height:22px}}' +
     'html.dark .rp-hc{box-shadow:0 14px 34px rgba(0,0,0,.45)}';
   function style() { if (document.getElementById('rp-hero-style')) return; var s = document.createElement('style'); s.id = 'rp-hero-style'; s.textContent = css; document.head.appendChild(s); }
@@ -14825,7 +14823,6 @@ function actBox() {
     listen: function () {
       var bars = ''; for (var i = 0; i < 9; i++) bars += '<rect class="bar" style="animation-delay:-' + (i * 0.13).toFixed(2) + 's" x="' + (28 + i * 20) + '" y="' + (190 - (14 + (i % 4) * 7)) + '" width="9" rx="4.5" height="' + (28 + (i % 4) * 14) + '" fill="rgba(255,255,255,.9)"/>';
       return '<svg viewBox="0 0 240 240" aria-hidden="true">' + stars() +
-        '<circle class="ring" cx="120" cy="112" r="56" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"/><circle class="ring" style="animation-delay:-1.2s" cx="120" cy="112" r="56" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"/>' +
         '<ellipse cx="120" cy="222" rx="80" ry="9" fill="rgba(0,0,0,.2)"/>' +
         person({ shirt: '#8b5cf6', hijab: '#f5d0fe', phones: true, k: 1 }) + bars +
         '<g class="fl"><path d="M44 96v-26l18-5v26" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="98" r="6" fill="#fff"/><circle cx="58" cy="92" r="6" fill="#fff"/></g></svg>';
