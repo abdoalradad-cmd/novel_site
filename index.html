@@ -14326,6 +14326,7 @@ function actBox() {
       var id = (typeof currentNovelId !== 'undefined') ? currentNovelId : null; if (!id) return;
       var n = null; try { n = novels.filter(function (x) { return String(x.id) === String(id); })[0] || null; } catch (e) {}
       if (!n) return;
+      try { if (window.__rpNwSync) window.__rpNwSync(n.apiId || n.id); } catch (e) {}
       var pr = rpGalOf(n), el = document.getElementById('rp-gal-price');
       if (!pr) { if (el && el.parentNode) el.parentNode.removeChild(el); }
       else {

@@ -3,7 +3,7 @@
    - التحديث ينزل في الخلفية ويُستخدم من الفتحة التالية (مفيش شاشة فاضية ولا إعادة تحميل).
    - بدون إنترنت: الموقع بيفتح عادي من آخر نسخة محفوظة.
    ضع هذا الملف بجانب index.html في مستودع الموقع (بنفس الاسم sw.js). */
-const CACHE = 'radpad-shell-v15'; // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
+const CACHE = 'radpad-shell-v16'; // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
 const CFG_KEY = '__rp_cfg';
 const NET_TIMEOUT = 7000;
 const BRIDGE = 'android-bridge.js';
@@ -218,7 +218,9 @@ async function shellResponse(e, req) {
        السبب: الجهاز اللي عنده مستند قديم محفوظ كان بياخد النسخة القديمة، والكود القديم بيمسح
        البارامتر قبل ما الصفحة تفتح، فاللينك يضيع. بالشبكة الأول بنضمن إن أول ضغطة على لينك
        مشاركة توصّل الصفحة الجديدة نفسها — والكاش لسه شغال لو النت بطيء أو مقطوع. */
-    if (/[?&](novel|author|book)=/i.test(new URL(req.url).search)) {
+    /* قاعدة المستند: الشبكة الأول بمهلة قصيرة (علشان أي نشر يوصل من أول فتحة)، والكاش احتياطي
+       لو الشبكة فشلت أو اتأخرت. كانت الكاش الأول وده كان بيخلي النشر يوصل من تاني فتحة. */
+    if (true) {
       try {
         const net = await withTimeout(fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }), DOC_TIMEOUT);
         if (net && net.ok && isHtml(net)) {
