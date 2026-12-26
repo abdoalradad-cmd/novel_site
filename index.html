@@ -11388,7 +11388,7 @@ document.addEventListener('click', function (e) {
     var old = $('rp-nw-ov'); if (old) old.remove();
     var ov = document.createElement('div');
     ov.id = 'rp-nw-ov';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(3,20,15,.55);display:flex;align-items:flex-end;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 60px) 0 0';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(3,20,15,.55);display:flex;align-items:stretch;justify-content:center;padding:0';
     if (!document.getElementById('rp-nw-css')) {
       var stn = document.createElement('style'); stn.id = 'rp-nw-css';
       stn.textContent = '#rp-nw-bx{background:#f6f8f7;scrollbar-width:none;-ms-overflow-style:none}html.dark #rp-nw-bx{background:#070d18}#rp-nw-bx::-webkit-scrollbar{display:none;width:0;height:0}'
@@ -11403,8 +11403,14 @@ document.addEventListener('click', function (e) {
         + 'html.dark #rp-nw-bx .rpw-gdot{background:rgba(52,211,153,.15);color:#34d399}'
         + '#rp-nw-bx .nw-x{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid rgba(15,23,42,.12);background:#fff;color:#0f172a;font-size:1rem;font-weight:900;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 10px -6px rgba(2,44,34,.5)}'
         + 'html.dark #rp-nw-bx .nw-x{background:#0d1522;border-color:rgba(226,232,240,.16);color:#e2e8f0}'
-        + '#rp-nw-bx .nw-head{position:sticky;top:0;z-index:5;background:#f6f8f7;padding:6px 2px 10px;border-bottom:1px solid rgba(15,23,42,.06)}'
+        + '#rp-nw-bx .nw-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f6f8f7;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 10px;border-bottom:1px solid rgba(15,23,42,.06)}'
         + 'html.dark #rp-nw-bx .nw-head{background:#070d18;border-bottom-color:rgba(226,232,240,.08)}'
+        + '#rp-nw-body{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 12px calc(20px + env(safe-area-inset-bottom,0px));scrollbar-width:none}'
+        + '#rp-nw-body::-webkit-scrollbar{display:none;width:0}'
+        + '#rp-nw-bx .rpw-trow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px;font-size:.82rem;color:#334155}'
+        + '#rp-nw-bx .rpw-trow b{font-size:1rem;font-weight:900;color:#0b7a5c;background:rgba(11,122,92,.1);border-radius:10px;padding:1px 10px;min-width:34px;text-align:center}'
+        + 'html.dark #rp-nw-bx .rpw-trow{color:#cbd5e1}'
+        + 'html.dark #rp-nw-bx .rpw-trow b{color:#34d399;background:rgba(52,211,153,.14)}'
         + '#rp-nw-bx .rpw-letters{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}'
         + '#rp-nw-bx .rpw-box{aspect-ratio:1/1.15;border-radius:10px;font-size:1.05rem}'
         + '#rp-nw-bx .rpw-card{margin-bottom:10px;padding:12px;border-radius:16px}'
@@ -11415,7 +11421,7 @@ document.addEventListener('click', function (e) {
         + 'html.dark #rp-nw-bx .rpw-box{border-color:#3b4d68;color:#5b6b82}';
       document.head.appendChild(stn);
     }
-    ov.innerHTML = '<div id="rp-nw-bx" style="width:100%;max-width:560px;max-height:calc(100vh - 68px - env(safe-area-inset-top,0px));overflow:auto;border-radius:22px 22px 0 0;padding:12px 12px calc(22px + env(safe-area-inset-bottom,0px));margin:0"><div class="rp-sub">جاري التحميل…</div></div>';
+    ov.innerHTML = '<div id="rp-nw-bx" style="width:100%;max-width:640px;height:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:0;padding:0;margin:0"><div class="rp-sub" style="padding:24px">جاري التحميل…</div></div>';
     ov.addEventListener('click', function (ev) { if (ev.target === ov) ov.remove(); });
     document.body.appendChild(ov);
     nwPaint(nid);
@@ -11446,7 +11452,10 @@ document.addEventListener('click', function (e) {
       return '<div class="rpw-prow' + (p.rank ? ' win' : '') + '"><span class="rpw-rank">' + (p.rank ? '🏆' : (i + 1)) + '</span>' + av +
         '<div class="rpw-pinfo"><b>' + esc(p.name) + '</b><small>' + (p.n || 0) + ' من ' + n + '</small><div class="rpw-mboxes">' + bx2 + '</div></div></div>';
     }).join('');
-    var tot = '<div class="rpw-note" style="text-align:right;margin-top:8px">إجمالي المشاركين: ' + (st.playersTotal || ps.length) + '<br>إجمالي اللفات: ' + (st.spinsAll || 0) + '<br>إجمالي اللفات لكل لاعب: ' + (st.spinsUsers || 0) + '</div>';
+    var tot = '<div style="margin-top:8px">' +
+      '<div class="rpw-trow"><span>إجمالي المشاركين</span><b>' + (st.playersTotal || ps.length || 0) + '</b></div>' +
+      '<div class="rpw-trow"><span>إجمالي اللفات</span><b>' + (st.spinsAll || 0) + '</b></div>' +
+      '<div class="rpw-trow"><span>إجمالي اللفات لكل لاعب</span><b>' + (st.spinsUsers || 0) + '</b></div></div>';
     return '<div class="rpw-card"><h3 class="rpw-h">' + ic('users') + ' المشاركين في المسابقة</h3>' + (rows || '<p class="rpw-note" style="text-align:right">لسه محدش لف البكرة — كن أول واحد.</p>') + tot + '</div>';
   }
   function nwPaintWheel(st) {
@@ -11496,8 +11505,8 @@ document.addEventListener('click', function (e) {
       var winHtml = (st.winners && st.winners.length)
         ? st.winners.map(function (w) { return '<div class="rpw-wrow ' + (w.rank === 1 ? 'first' : 'second') + '"><span class="rpw-medal">' + (w.rank === 1 ? '١' : '٢') + '</span><div><b>' + esc(w.name) + '</b><small>' + (w.rank === 1 ? 'الفايز الأول' : 'الفايز التاني') + '</small></div></div>'; }).join('')
         : '<p class="rpw-note" style="text-align:right">لسه محدش كسب — كن أول واحد يجمع كل الحروف.</p>';
-      bx.innerHTML = '<div class="rp-row nw-head" style="justify-content:space-between;margin:0 0 10px"><h3 class="nw-title">' + ic('dice') + ' مسابقة ' + esc(st.title || '') + '</h3><button type="button" class="nw-x" data-nwclose="1" aria-label="إغلاق">✕</button></div>' +
-        '<div class="rpw-card rpw-hero">' +
+      bx.innerHTML = '<div class="nw-head"><h3 class="nw-title">' + ic('dice') + ' مسابقة ' + esc(st.title || '') + '</h3><button type="button" class="nw-x" data-nwclose="1" aria-label="إغلاق">✕</button></div>' +
+        '<div id="rp-nw-body"><div class="rpw-card rpw-hero">' +
           '<div class="rpw-wheel-wrap"><div class="rpw-ptr"></div><div class="rpw-wheel" id="rpw-nw-wheel"></div><div class="rpw-hub">لف</div></div>' +
           '<button type="button" class="rpw-spin" style="display:block;margin:0 auto" data-nwspin="' + esc(nid) + '" data-tk="' + esc(me.ticket || '') + '">لف البكرة</button>' +
           '<div class="rpw-timer" id="rpw-nw-timer" style="text-align:center"></div>' +
@@ -11509,9 +11518,10 @@ document.addEventListener('click', function (e) {
         '</div>' +
         gateCard(st) +
         '<div class="rpw-card"><h3 class="rpw-h">' + ic('trophy') + ' الفايزين</h3>' + winHtml + '</div>' +
-        nwPlayers(st);
+        nwPlayers(st) + '</div>';
 
       anDigits(bx);
+      try { var bd0 = $('rp-nw-body'); if (bd0) bd0.scrollTop = 0; } catch (e) {}
       bx.querySelector('[data-nwclose]').onclick = function () { var o = $('rp-nw-ov'); if (o) o.remove(); };
       nwPaintWheel(st);
       try {
