@@ -11383,186 +11383,9 @@ document.addEventListener('click', function (e) {
       .then(function (d) { flash('تم حفظ إعدادات المسابقة ✅'); (S.nwMine || []).forEach(function (n) { if (n.id === +id) { n.max = d.max; n.chance = d.chance; n.hours = d.hours; } }); try { render(); } catch (e) {} })
       .catch(function (x) { flash(x.message || 'مش عارف أحفظ دلوقتي'); });
   }
-  try { window.__nwOpen = nwheelOpen; } catch (e) {}
-  function nwheelOpen(nid) {
-    var old = $('rp-nw-ov'); if (old) old.remove();
-    var ov = document.createElement('div');
-    ov.id = 'rp-nw-ov';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(3,20,15,.55);display:flex;align-items:stretch;justify-content:center;padding:0';
-    if (!document.getElementById('rp-nw-css')) {
-      var stn = document.createElement('style'); stn.id = 'rp-nw-css';
-      stn.textContent = '#rp-nw-bx{background:#f6f8f7;scrollbar-width:none;-ms-overflow-style:none}html.dark #rp-nw-bx{background:#070d18}#rp-nw-bx::-webkit-scrollbar{display:none;width:0;height:0}'
-        + '#rp-nw-bx .nw-title{color:#0f172a;font-size:1rem;font-weight:900;margin:0}'
-        + 'html.dark #rp-nw-bx .nw-title{color:#e2e8f0}'
-        + '#rp-nw-bx .rpw-grow{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:.9rem;color:#0f172a;border-bottom:1px dashed rgba(15,23,42,.08)}'
-        + '#rp-nw-bx .rpw-grow:last-of-type{border-bottom:0}'
-        + '#rp-nw-bx .rpw-grow a{color:#0b7a5c;font-weight:800;text-decoration:none;white-space:nowrap}'
-        + '#rp-nw-bx .rpw-gdot{flex:0 0 auto;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(11,122,92,.12);color:#0b7a5c;font-size:.7rem;font-weight:900}'
-        + 'html.dark #rp-nw-bx .rpw-grow{color:#e2e8f0;border-bottom-color:rgba(226,232,240,.1)}'
-        + 'html.dark #rp-nw-bx .rpw-grow a{color:#34d399}'
-        + 'html.dark #rp-nw-bx .rpw-gdot{background:rgba(52,211,153,.15);color:#34d399}'
-        + '#rp-nw-bx .nw-x{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid rgba(15,23,42,.12);background:#fff;color:#0f172a;font-size:1rem;font-weight:900;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 10px -6px rgba(2,44,34,.5)}'
-        + 'html.dark #rp-nw-bx .nw-x{background:#0d1522;border-color:rgba(226,232,240,.16);color:#e2e8f0}'
-        + '#rp-nw-bx .nw-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f6f8f7;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 10px;border-bottom:1px solid rgba(15,23,42,.06)}'
-        + 'html.dark #rp-nw-bx .nw-head{background:#070d18;border-bottom-color:rgba(226,232,240,.08)}'
-        + '#rp-nw-body{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 12px calc(20px + env(safe-area-inset-bottom,0px));scrollbar-width:none}'
-        + '#rp-nw-body::-webkit-scrollbar{display:none;width:0}'
-        + '#rp-nw-bx .rpw-trow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px;font-size:.82rem;color:#334155}'
-        + '#rp-nw-bx .rpw-trow b{font-size:1rem;font-weight:900;color:#0b7a5c;background:rgba(11,122,92,.1);border-radius:10px;padding:1px 10px;min-width:34px;text-align:center}'
-        + 'html.dark #rp-nw-bx .rpw-trow{color:#cbd5e1}'
-        + 'html.dark #rp-nw-bx .rpw-trow b{color:#34d399;background:rgba(52,211,153,.14)}'
-        + '#rp-nw-bx .rpw-letters{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}'
-        + '#rp-nw-bx .rpw-box{aspect-ratio:1/1.15;border-radius:10px;font-size:1.05rem}'
-        + '#rp-nw-bx .rpw-card{margin-bottom:10px;padding:12px;border-radius:16px}'
-        + 'html.dark #rp-nw-bx .rpw-card{background:#0d1522;border-color:#1e2a3d}'
-        + 'html.dark #rp-nw-bx .rpw-h{color:#94a3b8}'
-        + 'html.dark #rp-nw-bx .rpw-note{color:#94a3b8}'
-        + '#rp-nw-bx .rpw-box{border-color:#b3c0cf;color:#9aa8b8}'
-        + 'html.dark #rp-nw-bx .rpw-box{border-color:#3b4d68;color:#5b6b82}';
-      document.head.appendChild(stn);
-    }
-    ov.innerHTML = '<div id="rp-nw-bx" style="width:100%;max-width:640px;height:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:0;padding:0;margin:0"><div class="rp-sub" style="padding:24px">جاري التحميل…</div></div>';
-    ov.addEventListener('click', function (ev) { if (ev.target === ov) ov.remove(); });
-    document.body.appendChild(ov);
-    nwPaint(nid);
-  }
-  function gateCard(st) {
-    var L = st.links || {}, rows = [
-      ['متابعة البروفايل الشخصي', L.profile],
-      ['متابعة صفحة الكاتب', L.page],
-      ['الشير على واتساب', L.post]
-    ];
-    var body = rows.map(function (r) {
-      var link = /^https:\/\//i.test(String(r[1] || '')) ? ' <a href="' + esc(r[1]) + '" target="_blank" rel="noopener noreferrer">افتح الرابط</a>' : '';
-      return '<div class="rpw-grow"><span class="rpw-gdot">✓</span><span>' + esc(r[0]) + link + '</span></div>';
-    }).join('');
-    return '<div class="rpw-card"><h3 class="rpw-h">' + ic('book') + ' شروط الفوز بالكتاب</h3>' + body +
-      '<div class="rpw-note" style="text-align:right;margin-top:6px">اللي يكمّل كل حروف العنوان ويكون منفّذ الشروط، صاحب الرواية بيكسبه نسخة من الكتاب.</div></div>';
-  }
-  function nwPlayers(st) {
-    var ps = st.players || [], n = (st.letters || []).length;
-    var rows = ps.map(function (p, i) {
-      var bx2 = '';
-      for (var j = 0; j < n; j++) {
-        var g = p.got && p.got[j], ch = (st.letters[j] || {}).ch || '';
-        bx2 += '<span class="rpw-mbox' + (g ? ' on' : '') + '">' + (g ? esc(ch) : '') + '</span>';
-      }
-      var av = p.avatar ? '<img class="rpw-pav" src="' + esc(p.avatar) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
-        : '<span class="rpw-pav rpw-pav0">' + esc(String(p.name || '?').slice(0, 1)) + '</span>';
-      return '<div class="rpw-prow' + (p.rank ? ' win' : '') + '"><span class="rpw-rank">' + (p.rank ? '🏆' : (i + 1)) + '</span>' + av +
-        '<div class="rpw-pinfo"><b>' + esc(p.name) + '</b><small>' + (p.n || 0) + ' من ' + n + '</small><div class="rpw-mboxes">' + bx2 + '</div></div></div>';
-    }).join('');
-    var tot = '<div style="margin-top:8px">' +
-      '<div class="rpw-trow"><span>إجمالي المشاركين</span><b>' + (st.playersTotal || ps.length || 0) + '</b></div>' +
-      '<div class="rpw-trow"><span>إجمالي اللفات</span><b>' + (st.spinsAll || 0) + '</b></div>' +
-      '<div class="rpw-trow"><span>إجمالي اللفات لكل لاعب</span><b>' + (st.spinsUsers || 0) + '</b></div></div>';
-    return '<div class="rpw-card"><h3 class="rpw-h">' + ic('users') + ' المشاركين في المسابقة</h3>' + (rows || '<p class="rpw-note" style="text-align:right">لسه محدش لف البكرة — كن أول واحد.</p>') + tot + '</div>';
-  }
-  function nwPaintWheel(st) {
-    var w = $('rpw-nw-wheel'); if (!w) return;
-    var a = ((st && st.wheel) || []).concat(['حظ أوفر']), n = a.length;
-    if (!n) { w.innerHTML = ''; return; }
-    var cols = ['#0b7a5c', '#0f3d2e', '#146b52', '#0a3527', '#17805f', '#0d4535'], stops = [], step = 360 / n;
-    /* كل قطاع بنفس الزاوية بالظبط: ٣٦٠ ÷ عدد القطاعات، والبداية متزحلقة نص قطاع
-       فالمؤشر (فوق) واقع في نص القطاع مش على الحد */
-    for (var i = 0; i < n; i++) { var c = (i === n - 1) ? '#b45309' : cols[i % cols.length]; stops.push(c + ' ' + (i * step) + 'deg ' + ((i + 1) * step) + 'deg'); }
-    w.style.background = 'conic-gradient(from ' + (-step / 2) + 'deg, ' + stops.join(',') + ')';
-    /* حجم الخط بيتصغّر مع زيادة القطاعات، و«حظ أوفر» بتاخد سطرين على قد المثلث */
-    var fs = n <= 6 ? 22 : n <= 8 ? 20 : n <= 12 ? 18 : n <= 16 ? 15 : n <= 20 ? 13 : 11;
-    var html = '';
-    for (var j = 0; j < n; j++) {
-      var th = j * step, luck = (j === n - 1);
-      var bst = 'transform:translateX(-50%) rotate(' + (-th) + 'deg);font-size:' + (luck ? Math.max(9, Math.round(fs * 0.72)) : fs) + 'px';
-      if (luck) bst += ';white-space:normal;width:58px;line-height:1.05;text-align:center;top:14px';
-      html += '<span class="rpw-seg" style="transform:rotate(' + th + 'deg)"><b style="' + bst + '">' + (luck ? 'حظ<br>أوفر' : esc(a[j])) + '</b></span>';
-    }
-    w.innerHTML = html;
-    w.__rot = 0; w.style.transition = 'none'; w.style.transform = 'rotate(0deg)';
-    setTimeout(function () { if (w) w.style.transition = ''; }, 40);
-  }
-  function an(s) { return String(s == null ? '' : s).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
-  function anDigits(root) {
-    try {
-      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
-      while ((n = w.nextNode())) { if (n.nodeValue && /[0-9]/.test(n.nodeValue)) list.push(n); }
-      list.forEach(function (x) { x.nodeValue = an(x.nodeValue); });
-    } catch (e) {}
-  }
-  /* معاينة البكرة بأي قائمة حروف (بتستخدمها شاشة المحرر/الاختبار) */
-  try { window.__nwWheelPreview = function (list) { nwPaintWheel({ wheel: list || [] }); }; } catch (e) {}
-  function nwPaint(nid) {
-    var bx = $('rp-nw-bx'); if (!bx) return;
-    api('/api/nwheel/' + encodeURIComponent(nid) + '/state?_=' + Date.now()).then(function (st) {
-      var me = st.me || {};
-      var boxes = (st.letters || []).map(function (x) { return '<div class="rpw-box' + (x.got ? ' on' : '') + '">' + (x.got ? esc(x.ch) : '·') + '</div>'; }).join('');
-      var msg = '';
-      if (!st.on) msg = 'المسابقة مش مفتوحة على الرواية دي.';
-      else if (st.stopped) msg = 'المسابقة خلصت — كسب ' + st.maxWinners + ' خلاص.';
-      else if (me.blocked === 'wait') msg = 'فاضل ' + Math.ceil((me.left || 0) / 60000) + ' دقيقة على اللفة الجاية.';
-      else if (me.full) msg = 'جمعت كل الحروف ✅';
-      msg = an(msg);
-      var gotN = (st.letters || []).filter(function (x) { return x.got; }).length, tot = (st.letters || []).length;
-      var winHtml = (st.winners && st.winners.length)
-        ? st.winners.map(function (w) { return '<div class="rpw-wrow ' + (w.rank === 1 ? 'first' : 'second') + '"><span class="rpw-medal">' + (w.rank === 1 ? '١' : '٢') + '</span><div><b>' + esc(w.name) + '</b><small>' + (w.rank === 1 ? 'الفايز الأول' : 'الفايز التاني') + '</small></div></div>'; }).join('')
-        : '<p class="rpw-note" style="text-align:right">لسه محدش كسب — كن أول واحد يجمع كل الحروف.</p>';
-      bx.innerHTML = '<div class="nw-head"><h3 class="nw-title">' + ic('dice') + ' مسابقة ' + esc(st.title || '') + '</h3><button type="button" class="nw-x" data-nwclose="1" aria-label="إغلاق">✕</button></div>' +
-        '<div id="rp-nw-body"><div class="rpw-card rpw-hero">' +
-          '<div class="rpw-wheel-wrap"><div class="rpw-ptr"></div><div class="rpw-wheel" id="rpw-nw-wheel"></div><div class="rpw-hub">لف</div></div>' +
-          '<button type="button" class="rpw-spin" style="display:block;margin:0 auto" data-nwspin="' + esc(nid) + '" data-tk="' + esc(me.ticket || '') + '">لف البكرة</button>' +
-          '<div class="rpw-timer" id="rpw-nw-timer" style="text-align:center"></div>' +
-          '<div class="rpw-msg" id="rpw-nw-msg">' + (msg ? esc(msg) : '') + '</div>' +
-        '</div>' +
-        '<div class="rpw-card"><h3 class="rpw-h">' + ic('shapes') + ' حروف «' + esc(st.title || '') + '» اللي جمعتها</h3>' +
-          '<div class="rpw-letters">' + boxes + '</div>' +
-          '<div class="rpw-note" style="text-align:right" id="rpw-nw-prog">' + gotN + ' من ' + tot + ' حرف — كل حرف بياخد مربعه بترتيب الاسم، وكل ما تلف وتطلعلك حرف بيتحفظ هنا على طول.</div>' +
-        '</div>' +
-        gateCard(st) +
-        '<div class="rpw-card"><h3 class="rpw-h">' + ic('trophy') + ' الفايزين</h3>' + winHtml + '</div>' +
-        nwPlayers(st) + '</div>';
+  /* الشيت نفسه بقى نسخة من موديول المسابقة اللايف (window.__rpNwSheet) — مفيش نسخة تانية يدوية */
+  function nwheelOpen(nid) { try { window.__nwOpen(String(nid)); } catch (e) {} }
 
-      anDigits(bx);
-      try { var bd0 = $('rp-nw-body'); if (bd0) bd0.scrollTop = 0; } catch (e) {}
-      bx.querySelector('[data-nwclose]').onclick = function () { var o = $('rp-nw-ov'); if (o) o.remove(); };
-      nwPaintWheel(st);
-      try {
-        var wA = $('rpw-nw-wheel'), wl = window.__nwWinLetter || '';
-        if (wA && wl) {
-          var aA = ((st.wheel) || []).concat(['حظ أوفر']), stepA = 360 / aA.length, jA = -1;
-          if (wl === '__luck__') jA = aA.length - 1;
-          else for (var q = 0; q < aA.length; q++) { if (aA[q] === wl) { jA = q; break; } }
-          if (jA >= 0) {
-            wA.style.transition = 'transform 1.6s cubic-bezier(.12,.75,.1,1)';
-            wA.style.transform = 'rotate(' + (720 - jA * stepA) + 'deg)';
-          }
-        }
-        window.__nwWinLetter = '';
-      } catch (e) {}
-      var tm = $('rpw-nw-timer'); if (tm && me.blocked === 'wait') tm.textContent = 'اللفة الجاية بعد ' + an(Math.ceil((me.left || 0) / 60000)) + ' دقيقة';
-      var sp = bx.querySelector('[data-nwspin]');
-      if (sp) sp.onclick = function () {
-        if (!st.me) {
-          flash('سجّل دخولك الأول علشان تلف البكرة');
-          try {
-            var ob = $('rp-nw-ov'); if (ob) ob.remove();
-            var acc = Array.prototype.slice.call(document.querySelectorAll('button,[data-act]')).filter(function (x) { return (x.textContent || '').trim().indexOf('حسابي') >= 0; })[0];
-            if (acc) acc.click();
-          } catch (e) {}
-          return;
-        }
-        sp.disabled = true; sp.textContent = 'بيلف…';
-        var w0 = $('rpw-nw-wheel'); if (w0) { w0.__rot = (w0.__rot || 0) + 1440 + Math.floor(Math.random() * 360); w0.style.transition = 'transform 3.6s cubic-bezier(.15,.72,.12,1)'; w0.style.transform = 'rotate(' + w0.__rot + 'deg)'; }
-        api('/api/nwheel/' + encodeURIComponent(nid) + '/spin', { method: 'POST', body: { ticket: sp.getAttribute('data-tk') } })
-          .then(function (r) {
-            if (r.won) flash('🎉 مبروك! كسبت — رقم ' + an(r.won));
-            else if (r.result === 'letter') flash('طلع لك حرف ' + r.letter + ' 🎁');
-            else flash('معلش، المرة دي مفيش حرف. جرّب تاني بعدين.');
-            window.__nwWinLetter = r.result === 'letter' ? (r.letter || '') : '__luck__';
-            nwPaint(nid);
-          })
-          .catch(function (x) { flash(x.message || 'مش عارف يلف دلوقتي'); nwPaint(nid); });
-      };
-    }).catch(function (x) { bx.innerHTML = '<div class="rp-err">' + esc(x.message || 'مش عارف يفتح المسابقة') + '</div>'; });
-  }
   function tabBody() {
     var t = S.tab;
     if (t === 'resv') return resvTab();
@@ -18540,6 +18363,11 @@ html.dark .rpg-card,html.dark .rpg-cmp>div,html.dark .rpg-step{box-shadow:6px 6p
 #rpw-page{display:none;position:fixed;inset:0;top:var(--sat,0px);z-index:9410;overflow-y:auto;background:#f4f6f4;color:#0f172a;direction:rtl;font-family:var(--ui-font,Cairo,sans-serif);-webkit-overflow-scrolling:touch}
 html.dark #rpw-page{background:#070d18;color:#e2e8f0}
 #rpw-page.open{display:block;animation:rpwIn .22s ease}
+#rpwn-page{display:none;position:fixed;inset:0;z-index:100000;overflow-y:auto;background:#f4f6f4;color:#0f172a;direction:rtl;font-family:var(--ui-font,Cairo,sans-serif);-webkit-overflow-scrolling:touch}
+html.dark #rpwn-page{background:#070d18;color:#e2e8f0}
+#rpwn-page.open{display:block;animation:rpwIn .22s ease}
+#rpwn-page .rpw-top{padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
+#rpwn-page .rpw-body{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 @keyframes rpwIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .rpw-top{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,#065f46,#022c22);color:#fff;box-shadow:0 6px 18px -10px rgba(0,0,0,.5)}
 .rpw-top h2{margin:0;font-size:1rem;font-weight:900;flex:1;text-align:center}
@@ -18624,8 +18452,10 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
 /* مسابقة البكرة: زر على صفحة الرواية + صفحة المسابقة. كل النتيجة والقرار على السيرفر، والصفحة مش بتفتح إلا لما حد يدوس الزر. */
 (function () {
   'use strict';
-  var PAGE = 'rpw-page', built = false, st = null, busy = false, tick = null;
-  function $(i) { return document.getElementById(i); }
+  window.__rpWheelSheet = function (cfg) {
+  var PAGE = cfg.page, PFX = cfg.prefix, built = false, st = null, busy = false, tick = null, NID = cfg.nid || '';
+  function $(i) { return document.getElementById(PFX + i); }
+  function api(k) { var v = cfg.api[k]; return typeof v === 'function' ? v(NID) : v; }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
   function base() { try { return String((window.__rp && window.__rp.base) ? window.__rp.base() : '').replace(/\/+$/, ''); } catch (e) { return ''; } }
   function tok() { try { return (window.__rp && window.__rp.token) ? window.__rp.token() : ''; } catch (e) { return ''; } }
@@ -18665,11 +18495,11 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     return '';
   }
   function build() {
-    if (built || $(PAGE)) { built = true; return; }
+    if (built || document.getElementById(PAGE)) { built = true; return; }
     built = true;
     var d = document.createElement('div');
     d.id = PAGE; d.setAttribute('aria-hidden', 'true');
-    d.innerHTML = '<div class="rpw-top"><button type="button" class="rpw-back" onclick="rpwClose()" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button><h2>🎡 مسابقة الرواية</h2><span style="width:38px"></span></div>' +
+    d.innerHTML = '<div class="rpw-top"><button type="button" class="rpw-back" data-rpw-close="1" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button><h2>🎡 مسابقة الرواية</h2><span style="width:38px"></span></div>' +
       '<div class="rpw-body">' +
       '<div class="rpw-card rpw-hero">' +
       '<div class="rpw-wheel-wrap"><div class="rpw-ptr"></div><div class="rpw-wheel" id="rpw-wheel"></div><div class="rpw-hub">لف</div></div>' +
@@ -18680,17 +18510,20 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       '<div class="rpw-card" id="rpw-gatecard"><h3 class="rpw-h"><i class="fa-solid fa-trophy"></i> شروط الفوز بالكتاب</h3><div class="rpw-note" style="text-align:right;margin-bottom:8px">اللف مفتوح للكل من غير أي شروط. الشروط دي علشان تكسب الكتاب: لازم تكون عامل التلاتة.</div><div id="rpw-gate"></div></div>' +
       '<div class="rpw-card"><h3 class="rpw-h"><i class="fa-solid fa-trophy"></i> الفايزين</h3><div id="rpw-winners"></div><div class="rpw-note">مسموح ٢ بس يكسبوا في المسابقة كلها، وأول ما يكسبوا المسابقة بتقف.</div></div>' +
       '<div class="rpw-card"><h3 class="rpw-h"><i class="fa-solid fa-users"></i> المشاركين في المسابقة</h3><div id="rpw-players"></div><div class="rpw-note" id="rpw-ptotal"></div></div>' +
-      '<div class="rpw-card rpw-login" id="rpw-login" style="display:none"><b>لازم تسجل دخول بحسابك علشان تلف البكرة</b><br><button type="button" onclick="rpwLogin()">تسجيل الدخول</button></div>' +
+      '<div class="rpw-card rpw-login" id="rpw-login" style="display:none"><b>لازم تسجل دخول بحسابك علشان تلف البكرة</b><br><button type="button" data-rpw-login="1">تسجيل الدخول</button></div>' +
       '</div>';
+    d.innerHTML = d.innerHTML.replace(/id="rpw-/g, 'id="' + PFX);
     document.body.appendChild(d);
     d.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-rpw-close]')) { close(); return; }
+      if (e.target.closest && e.target.closest('[data-rpw-login]')) { goLogin(); return; }
       var b = e.target.closest && e.target.closest('[data-gate]');
       if (b) { gateOk(b.getAttribute('data-gate'), b); return; }
       if (e.target && e.target.id === 'rpw-spin') spin();
     });
   }
   function paintWheel() {
-    var w = $('rpw-wheel'); if (!w) return;
+    var w = $('wheel'); if (!w) return;
     var a = wheelSegs(), n = a.length, cols = ['#0b7a5c', '#0f3d2e', '#146b52', '#0a3527', '#17805f', '#0d4535'];
     var stops = [];
     for (var i = 0; i < n; i++) { var c = (i === n - 1) ? '#b45309' : cols[i % cols.length]; stops.push(c + ' ' + (i * 360 / n) + 'deg ' + ((i + 1) * 360 / n) + 'deg'); }
@@ -18705,20 +18538,20 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     setTimeout(function () { if (w) w.style.transition = ''; }, 40);
   }
   function paintLetters() {
-    var box = $('rpw-letters'); if (!box || !st) return;
+    var box = $('letters'); if (!box || !st) return;
     box.innerHTML = st.letters.map(function (x) { return '<div class="rpw-box' + (x.got ? ' on' : '') + '">' + (x.got ? esc(x.ch) : '·') + '</div>'; }).join('');
     var got = st.letters.filter(function (x) { return x.got; }).length;
-    var p = $('rpw-prog'); if (p) p.textContent = got + ' من ' + st.letters.length + ' مربع — كل حرف بياخد مربعه بترتيب العنوان، وكل ما تلف وتطلعلك حرف بيتحفظ هنا على طول.';
+    var p = $('prog'); if (p) p.textContent = got + ' من ' + st.letters.length + ' مربع — كل حرف بياخد مربعه بترتيب العنوان، وكل ما تلف وتطلعلك حرف بيتحفظ هنا على طول.';
   }
   function paintWinners() {
-    var box = $('rpw-winners'); if (!box || !st) return;
+    var box = $('winners'); if (!box || !st) return;
     if (!st.winners.length) { box.innerHTML = '<p class="rpw-note" style="text-align:right">لسه محدش كسب — كن أول واحد يجمع كل الحروف.</p>'; return; }
     box.innerHTML = st.winners.map(function (w) {
       return '<div class="rpw-wrow ' + (w.rank === 1 ? 'first' : 'second') + '"><span class="rpw-medal">' + (w.rank === 1 ? '١' : '٢') + '</span><div><b>' + esc(w.name) + '</b><small>' + (w.rank === 1 ? 'الفايز الأول' : 'الفايز التاني') + '</small></div></div>';
     }).join('');
   }
   function paintPlayers() {
-    var box = $('rpw-players'), tot = $('rpw-ptotal');
+    var box = $('players'), tot = $('ptotal');
     if (!box || !st) return;
     var ps = st.players || [], n = (st.letters || []).length;
     if (!ps.length) {
@@ -18749,7 +18582,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     }
   }
   function paintGate() {
-    var box = $('rpw-gate'); if (!box || !st) return;
+    var box = $('gate'); if (!box || !st) return;
     var rows = [
       { k: 'profile', t: 'متابعة البروفايل', s: 'افتح بروفايل الكاتب وتابعه', u: st.links.profile },
       { k: 'page', t: 'متابعة الصفحة', s: 'افتح صفحة الكاتب واعمل متابعة', u: st.links.page },
@@ -18763,7 +18596,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     }).join('');
   }
   function paintSpin() {
-    var b = $('rpw-spin'), tm = $('rpw-timer'), lg = $('rpw-login'), gc = $('rpw-gatecard');
+    var b = $('spin'), tm = $('timer'), lg = $('login'), gc = $('gatecard');
     if (!b) return;
     if (!st) return;
     if (!st.me) {
@@ -18779,7 +18612,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   }
   function render() {
     if (!st) return;
-    var h = document.querySelector('#rpw-page .rpw-top h2');
+    var h = document.querySelector('#' + PAGE + ' .rpw-top h2');
     if (h) h.textContent = '🎡 مسابقة ' + (st.title || 'الرواية');
     paintWheel(); paintLetters(); paintWinners(); paintPlayers(); paintGate(); paintSpin();
   }
@@ -18794,7 +18627,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     tick = setInterval(function () {
       if (!st || !st.me) return;
       if (!st.me.nextAt && !st.me.left) return;
-      var left = leftMs(), tm = $('rpw-timer'), b = $('rpw-spin');
+      var left = leftMs(), tm = $('timer'), b = $('spin');
       if (left > 0) {
         if (tm) tm.textContent = (st.me.blocked === 'other' ? 'أنت لفيت بحساب تاني — اللفة الجاية بعد ' : 'اللفة الجاية بعد ') + fmtLeft(left);
         if (b) { b.disabled = true; }
@@ -18806,7 +18639,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   }
   function load(silent) {
     if (!silent) msg('بنجهّز المسابقة…', '');
-    return req('/api/wheel/state').then(function (d) {
+    return req(api('state')).then(function (d) {
       st = d; st.__at = Date.now(); render(); startTick();
       if (!st.me) msg('لازم تسجل دخول بحسابك علشان تلف البكرة', 'bad');
       else if (st.me.full && !st.me.gateOk) msg('جمعت كل الحروف — كمّل شروط الفوز بالكتاب تحت وتبقى فايز', 'win');
@@ -18814,9 +18647,9 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       else msg('', '');
     }).catch(function (e) { msg(e.message || 'مش قادر أجيب المسابقة، جرّب تحديث الصفحة', 'bad'); });
   }
-  function msg(t, cls) { var m = $('rpw-msg'); if (m) { m.textContent = t || ''; m.className = 'rpw-msg ' + (cls || ''); } }
+  function msg(t, cls) { var m = $('msg'); if (m) { m.textContent = t || ''; m.className = 'rpw-msg ' + (cls || ''); } }
   function animate(letter, done) {
-    var w = $('rpw-wheel');
+    var w = $('wheel');
     if (!w) { done(); return; }
     var a = wheelSegs(), n = a.length, idx = letter ? a.indexOf(letter) : n - 1;
     if (idx < 0) idx = n - 1;
@@ -18832,9 +18665,9 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     if (st.me.blocked) { msg(blockText(st.me), st.me.blocked === 'other' ? 'bad' : ''); return; }
     if (!st.me.ticket) { load(); return; }
     busy = true;
-    var b = $('rpw-spin'); if (b) { b.disabled = true; b.textContent = 'بنجهّز اللفة…'; }
+    var b = $('spin'); if (b) { b.disabled = true; b.textContent = 'بنجهّز اللفة…'; }
     msg('', '');
-    req('/api/wheel/spin', { method: 'POST', body: { ticket: st.me.ticket } }).then(function (d) {
+    req(api('spin'), { method: 'POST', body: { ticket: st.me.ticket } }).then(function (d) {
       if (b) b.textContent = 'البكرة بتلف…';
       animate(d.result === 'letter' ? d.letter : null, function () {
         if (d.won) msg('🎉 مبروك! جمعت كل الحروف وكنت رقم ' + d.won + ' في الفايزين', 'win');
@@ -18855,7 +18688,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   function gateOk(k, btn) {
     if (!st || !st.me) { flash('سجّل دخول الأول'); return; }
     if (btn) { btn.disabled = true; btn.textContent = '…'; }
-    req('/api/wheel/gate', { method: 'POST', body: { k: k } }).then(function (d) {
+    req(api('gate'), { method: 'POST', body: { k: k } }).then(function (d) {
       st = d; render(); startTick();
       if (d.won) msg('🎉 مبروك! كسبت الكتاب وكنت رقم ' + d.won + ' في الفايزين', 'win');
       else if (d.me && d.me.full) msg('اتحفظ ✓ — كمّل باقي شروط الفوز وتبقى فايز', 'ok');
@@ -18863,20 +18696,21 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     })
       .catch(function (e) { flash(e.message || 'مش قادر أحفظ'); if (btn) { btn.disabled = false; btn.textContent = 'عملت كده'; } });
   }
-  window.rpwOpen = function () {
+  function open(nid) {
+    if (nid) { NID = String(nid); st = null; }
     build();
-    var pg = $(PAGE); if (!pg) return;
+    var pg = document.getElementById(PAGE); if (!pg) return;
     pg.classList.add('open'); pg.setAttribute('aria-hidden', 'false'); pg.scrollTop = 0;
     document.documentElement.style.overflow = 'hidden';
     if (!st) { st = { letters: [], winners: [], links: {}, me: null }; paintWheel(); }
     load(false);
   };
-  window.rpwClose = function () {
-    var pg = $(PAGE); if (pg) { pg.classList.remove('open'); pg.setAttribute('aria-hidden', 'true'); }
+  function close() {
+    var pg = document.getElementById(PAGE); if (pg) { pg.classList.remove('open'); pg.setAttribute('aria-hidden', 'true'); }
     document.documentElement.style.overflow = '';
     if (tick) { clearInterval(tick); tick = null; }
     try { if (window.__appAfterOverlay) window.__appAfterOverlay(); } catch (e) {}
-  };
+  }
   var wantBack = false, pollT = null;
   function startPoll() {
     if (pollT) clearInterval(pollT);
@@ -18887,7 +18721,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       if (tok()) {
         clearInterval(pollT); pollT = null; wantBack = false;
         try { window.rpCloseAccount && window.rpCloseAccount(); } catch (e) {}
-        try { window.rpwOpen(); } catch (e) {}
+        try { open(); } catch (e) {}
       }
     }, 1000);
   }
@@ -18896,16 +18730,37 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     flash('لازم تسجل دخول بحسابك علشان تلف البكرة');
     wantBack = true;
     setTimeout(function () {
-      try { if (window.rpwClose) window.rpwClose(); } catch (e) {}
+      try { close(); } catch (e) {}
       try { if (window.rpCloseAccount) window.rpCloseAccount(); } catch (e) {}
       try { if (window.rpOpenAccount) window.rpOpenAccount(); } catch (e) {}
       startPoll();
     }, 1200);
   }
-  window.rpwLogin = function () { goLogin(); };
   document.addEventListener('visibilitychange', function () {
-    try { var pg = document.getElementById('rpw-page'); if (!document.hidden && pg && pg.classList.contains('open')) load(true); } catch (e) {}
+    try { var pg = document.getElementById(PAGE); if (!document.hidden && pg && pg.classList.contains('open')) load(true); } catch (e) {}
   });
+  return { open: open, close: close, login: goLogin, refresh: function () { load(true); } };
+};
+
+  /* ---------- نسختين من نفس الشيت: مسابقة الموقع العامة، ومسابقة كل رواية ---------- */
+  var RPW_LIVE = window.__rpWheelSheet({
+    page: 'rpw-page', prefix: 'rpw-',
+    api: { state: '/api/wheel/state', spin: '/api/wheel/spin', gate: '/api/wheel/gate' }
+  });
+  window.rpwOpen = function () { RPW_LIVE.open(); };
+  window.rpwClose = function () { RPW_LIVE.close(); };
+  window.rpwLogin = function () { RPW_LIVE.login(); };
+
+  var RPW_NOV = window.__rpWheelSheet({
+    page: 'rpwn-page', prefix: 'rpwn-',
+    api: {
+      state: function (nid) { return '/api/nwheel/' + encodeURIComponent(nid) + '/state'; },
+      spin: function (nid) { return '/api/nwheel/' + encodeURIComponent(nid) + '/spin'; },
+      gate: function (nid) { return '/api/nwheel/' + encodeURIComponent(nid) + '/gate'; }
+    }
+  });
+  window.__rpNwSheet = RPW_NOV;
+  window.__nwOpen = function (nid) { RPW_NOV.open(nid); };
 
   /* زر المسابقة على صفحة الرواية — بيظهر بس للرواية اللي المسابقة عليها */
   function ctaHtml() {
