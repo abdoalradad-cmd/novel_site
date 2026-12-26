@@ -13406,22 +13406,9 @@ document.addEventListener('click', function (e) {
       .then(function (r) { return r.json(); })
       .then(function (j) { return (j && j.shorturl) ? j.shorturl : ''; });
   }
-  function shortUrl(url, cb) {
-    var hit = shortGet(url);
-    if (hit) { cb(hit); return; }
-    var fin = false;
-    var to = setTimeout(function () { if (!fin) { fin = true; cb(''); } }, 5000);
-    var al = shortAlias(url);
-    (al ? isgd(url, al).then(function (u) { return u || isgd(url, ''); }) : isgd(url, ''))
-      .then(function (u) { if (fin) return; fin = true; clearTimeout(to); if (u) shortPut(url, u); cb(u || ''); })
-      .catch(function () { if (fin) return; fin = true; clearTimeout(to); cb(''); });
-  }
-  function prefetchShort(url) {
-    if (!url || shortGet(url)) return;
-    var al = shortAlias(url);
-    (al ? isgd(url, al).then(function (u) { return u || isgd(url, ''); }) : isgd(url, ''))
-      .then(function (u) { if (u) shortPut(url, u); }).catch(function () {});
-  }
+  /* بقى لينك عادي بدون اختصار (طلب صاحب الموقع): بنرجّع نفس اللينك على طول */
+  function shortUrl(url, cb) { cb(url || ''); }
+  function prefetchShort(url) { /* مفيش اختصار خلاص */ }
 
   function shareOut(txt, url) {
     function copyIt(s) {
@@ -17184,9 +17171,9 @@ window.addEventListener('load', () => {
             /* لو القارئ بدأ يتفاعل (لمس/سكرول/كتابة) منعطّلش اللي بيعمله */
             rpSwappedBuild = key;
             sessionStorage.setItem('rp_swapped_' + key, '1');
-            /* نفس الحاكم: إعادة تحميل واحدة بس، وبدري، وبس لو القارئ لسه ما بدأش */
-            if (!window.__rpCanSelfReload()) return;
-            location.reload();
+            /* مفيش إعادة تحميل خلاص: إعادة تحميل الصفحة بعد التحديث كانت بتعيد تحليل المستند كله (1.85 ميجا)
+               وترسمه من الأول، وده اللي كان بيبان كأنه تجميد على الموبايل. النسخة الجديدة بقت في الكاش،
+               والصفحة تاخدها في الفتحة اللي بعدها — من غير أي قطع للقارئ. */
           } catch (e) {}
         }
       });
@@ -19032,20 +19019,12 @@ html.dark .rp-sbtn .ic{color:#2a1f04;background:linear-gradient(135deg,#f7e6ac 0
     try { navigator.clipboard.writeText(s).then(function () { say('تم نسخ رابط الرواية ✅'); }, function () { manual(s); }); }
     catch (e) { manual(s); }
   }
-  function shortIt(u, cb) {
-    var hit = sget(u); if (hit) { cb(hit); return; }
-    var fin = false, to = setTimeout(function () { if (!fin) { fin = true; cb(u); } }, 3000);
-    try {
-      fetch('https://is.gd/create.php?format=json&url=' + encodeURIComponent(u))
-        .then(function (r) { return r.json(); })
-        .then(function (j) { if (fin) return; fin = true; clearTimeout(to); var s = (j && j.shorturl) ? j.shorturl : ''; if (s) { sput(u, s); cb(s); } else cb(u); })
-        .catch(function () { if (fin) return; fin = true; clearTimeout(to); cb(u); });
-    } catch (e) { if (!fin) { fin = true; clearTimeout(to); cb(u); } }
-  }
+  function plain(u, cb) { cb(u); }
+
   function share() {
     var u = link(); if (!u) return;
     var t = ntitle();
-    shortIt(u, function (l) {
+    plain(u, function (l) {
       var txt = t ? (t + ' — عبدالرحمن الرداد') : 'رواية على RadPad';
       try { if (navigator.share) { navigator.share({ title: t || 'RadPad', text: txt, url: l }).catch(function () { copyIt(l); }); return; } } catch (e) {}
       copyIt(l);
