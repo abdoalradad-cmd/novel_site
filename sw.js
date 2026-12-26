@@ -221,6 +221,27 @@ async function shellResponse(e, req) {
   const opts = exact ? {} : { ignoreSearch: true };
 
   if (isDoc) {
+    /* لينك مشاركة (?novel= / ?author= / ?book=): الشبكة الأول بمهلة قصيرة، والكاش احتياطي.
+       السبب: الجهاز اللي عنده مستند قديم محفوظ كان بياخد النسخة القديمة، والكود القديم بيمسح
+       البارامتر قبل ما الصفحة تفتح، فاللينك يضيع. بالشبكة الأول بنضمن إن أول ضغطة على لينك
+       مشاركة توصّل الصفحة الجديدة نفسها — والكاش لسه شغال لو النت بطيء أو مقطوع. */
+    if (/[?&](novel|author|book)=/i.test(new URL(req.url).search)) {
+      try {
+        const net = await withTimeout(fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }), DOC_TIMEOUT);
+        if (net && net.ok && isHtml(net)) {
+          const buf = await net.clone().arrayBuffer();
+          if (buf && buf.byteLength >= 500) {
+            const fresh = new Response(buf, { status: 200, statusText: 'OK', headers: net.headers });
+            if (home) { try { await cache.put(home, fresh.clone()); } catch (err) {} }
+            try { await cache.put(req, fresh.clone()); } catch (err) {}
+            let sig = '';
+            try { sig = sigText(new TextDecoder('utf-8').decode(new Uint8Array(buf))); } catch (err) {}
+            try { await cache.put(META_KEY, new Response(JSON.stringify({ etag: '', len: buf.byteLength, sig: sig, ts: Date.now() }), { headers: { 'Content-Type': 'application/json' } })); } catch (err) {}
+            return noStore(fresh, 'text/html; charset=utf-8');
+          }
+        }
+      } catch (err) {}
+    }
     /* القاعدة: مفيش أي طلب شبكة قبل ما الصفحة تترسم.
        المحفوظ بيتقدّم على طول، والتحقق من نسخة جديدة بيجري في الخلفية
        وبيدخل مع الفتحة الجاية (مفيش شاشة فاضية ولا انتظار). */

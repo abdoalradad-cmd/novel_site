@@ -14360,11 +14360,26 @@ function actBox() {
       var q = null; try { q = new URLSearchParams(location.search); } catch (e) { q = null; }
       if (!q || !q.get('book')) return;
       var want = String(q.get('novel') || ''), tries = 0;
+      /* currentNovelId بيحمل siteId (novel-…)، واللينك اللي الموقع نفسه بيولّده (bkBookUrl) بيحمل الرقم —
+         فالمقارنة القديمة (cur === want) ما كانتش بتتطابق أبدًا، ولينك الحجز ما كانش بيفتح. */
+      function bkSame(cur) {
+        if (!want) return true;
+        if (cur === want) return true;
+        try {
+          var list = (typeof novels !== 'undefined' && novels) ? novels : [];
+          for (var i = 0; i < list.length; i++) {
+            var n = list[i]; if (!n) continue;
+            var sid = String(n.siteId || ''), nid = String(n.id == null ? '' : n.id);
+            if (nid === want || sid === want || String(n.apiId || '') === want) return (cur === sid || cur === nid);
+          }
+        } catch (e) {}
+        return false;
+      }
       var t = setInterval(function () {
         tries++;
         var cur = ''; try { cur = (typeof currentNovelId !== 'undefined' && currentNovelId) ? String(currentNovelId) : ''; } catch (e) {}
         var host = document.getElementById('novel-details-content');
-        if (cur && host && (!want || cur === want)) { clearInterval(t); bkOpen(); return; }
+        if (cur && host && bkSame(cur)) { clearInterval(t); bkOpen(); return; }
         if (tries > 60) clearInterval(t);
       }, 500);
     } catch (e) {}
