@@ -18977,16 +18977,16 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
 .rpm-fp{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 auto;border:0;background:transparent;cursor:pointer;padding:10px 14px;border-radius:20px;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .rpm-fpwrap{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:158px;overflow:hidden;border-radius:18px}
 .rpm-ripple{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:2px solid rgba(233,196,106,.6);opacity:0;pointer-events:none}
-.rpm-fpwrap.holding .rpm-ripple{animation:rpmRipple 1.5s ease-out infinite}
+.rpm-fpwrap.holding .rpm-ripple{animation:rpmRipple 1.5s ease-out 3}
 .rpm-fpwrap.holding .rpm-ripple:nth-of-type(2){animation-delay:.5s}
 .rpm-fpwrap.holding .rpm-ripple:nth-of-type(3){animation-delay:1s}
 @keyframes rpmRipple{0%{transform:scale(.65);opacity:.8}70%{opacity:.2}100%{transform:scale(2.15);opacity:0}}
-.rpm-spark{position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:radial-gradient(circle,#fffdf2 0%,#ffe08a 45%,#ffb347 70%,rgba(255,159,28,0) 78%);box-shadow:0 0 14px 5px rgba(255,209,102,.65);opacity:0;pointer-events:none;z-index:1}
+.rpm-spark{position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:radial-gradient(circle,#fffdf2 0%,#ffe08a 45%,#ffb347 70%,rgba(255,159,28,0) 78%);box-shadow:0 0 9px 3px rgba(255,209,102,.55);opacity:0;pointer-events:none;z-index:1}
 .rpm-spark:after{content:"";position:absolute;top:50%;right:100%;width:62px;height:2.2px;margin-top:-1.1px;border-radius:2px;background:linear-gradient(270deg,rgba(255,224,138,.95),rgba(255,209,102,.35) 55%,rgba(255,209,102,0))}
 .rpm-spark.l{left:-40px}
 .rpm-spark.r{right:-40px}
 .rpm-spark.r:after{right:auto;left:100%;background:linear-gradient(90deg,rgba(255,209,102,.8),rgba(255,209,102,0))}
-.rpm-fpwrap.holding .rpm-spark{animation:rpmSparkL 1.25s cubic-bezier(.35,.05,.55,1) infinite}
+.rpm-fpwrap.holding .rpm-spark{animation:rpmSparkL 1.25s cubic-bezier(.35,.05,.55,1) 4;will-change:transform}
 .rpm-fpwrap.holding .rpm-spark.r{animation-name:rpmSparkR}
 @keyframes rpmSparkL{0%{transform:translateX(0) translateY(var(--dy,0)) scale(.55);opacity:0}15%{opacity:1}72%{opacity:.95}100%{transform:translateX(212px) translateY(calc(var(--dy,0) * -.55)) scale(.22);opacity:0}}
 @keyframes rpmSparkR{0%{transform:translateX(0) translateY(var(--dy,0)) scale(.55);opacity:0}15%{opacity:1}72%{opacity:.95}100%{transform:translateX(-212px) translateY(calc(var(--dy,0) * -.55)) scale(.22);opacity:0}}
@@ -19141,6 +19141,8 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       if (fpWrap) fpWrap.classList.add('holding');
       if (fpRing) fpRing.style.strokeDashoffset = String(RING_LEN);
       if (e && e.pointerId !== undefined) { try { fpBtn.setPointerCapture(e.pointerId); } catch (er) {} }
+      if (hold.guard) clearTimeout(hold.guard);
+      hold.guard = setTimeout(function () { if (hold.active) finish(true); }, HOLD_MS + 1200);
       loop();
     }
     function loop() {
@@ -19153,6 +19155,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     function finish(complete) {
       if (!hold.active) return;
       hold.active = false;
+      if (hold.guard) { clearTimeout(hold.guard); hold.guard = 0; }
       if (hold.raf) { cancelAnimationFrame(hold.raf); hold.raf = 0; }
       if (fpWrap) fpWrap.classList.remove('holding');
       if (complete) {
@@ -19172,6 +19175,10 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       fpBtn.addEventListener('pointerleave', function () { finish(false); });
       fpBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       fpBtn.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      /* شبكة أمان تانية: أي رفع إصبع أو تصغير للصفحة بيقفل الضغط — مفيش أنيميشن يفضل شغال */
+      window.addEventListener('pointerup', function () { if (hold.active) finish(false); }, true);
+      window.addEventListener('pointercancel', function () { if (hold.active) finish(false); }, true);
+      document.addEventListener('visibilitychange', function () { if (document.hidden && hold.active) finish(false); });
     }
   }
 
@@ -19292,17 +19299,19 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   function light() {
     if (busy || !cur || cur.lit) return;
     busy = true;
-    req('/api/mem/light', { method: 'POST', body: { id: cur.id } })
-      .then(function (d) {
-        cur.lit = true; st = d; busy = false;
-        var drop = $('rpm-drop'); var wrap = $('rpm-lampwrap');
+    var litId = cur.id;
+    req('/api/mem/light', { method: 'POST', body: { id: litId } })
+      .then(function () {
+        busy = false;
+        if (cur && cur.id === litId) cur.lit = true;
+        var drop = $('rpm-drop');
         if (drop) { drop.classList.remove('run'); void drop.offsetWidth; drop.classList.add('run'); }
         setTimeout(function () {
-          cur.lit = true;
           showLamp(true);
           try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
         }, 780);
-        renderScore();
+        /* الحالة الكاملة (نقط، لوحة، عدّاد الكارت الجاي) بتيجي من السيرفر — العدّاد بيبدأ من وقت الولعة */
+        setTimeout(function () { load(); }, 900);
       })
       .catch(function (e) {
         busy = false;
@@ -19320,7 +19329,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
 
   /* ---------- الرسم ---------- */
   function renderScore() {
-    var box = $('rpm-score'); if (!box || !st) return;
+    var box = $('rpm-score'); if (!box || !st || !st.me) return;
     box.innerHTML = '<div><b>' + pts(st.me.pts) + '</b><small>نقطة هذا الأسبوع</small></div>' +
       '<div style="text-align:left"><b>' + an(st.me.lit) + '</b><small>مصباح ولّع</small></div>';
     var wk = $('rpm-weeknote');
@@ -19342,18 +19351,30 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     }
     var pv = $('rpm-admprev'); if (pv) pv.style.display = st.hidden ? '' : 'none';
   }
+  function readyNext() {
+    cur = null;
+    var lc = $('rpm-lampcard'); if (lc) lc.style.display = 'none';
+    var g = $('rpm-gain'); if (g) g.innerHTML = '';
+    var m = $('rpm-msg'); if (m) m.textContent = '';
+    paintCover(); prepUnder(null);
+    var h = $('rpm-hint'); if (h) h.textContent = 'كارت جديد جاهز — خربشه';
+  }
+  function stopTick() { if (tick) { clearInterval(tick); tick = null; } }
   function countdown() {
-    if (tick) { clearInterval(tick); tick = null; }
+    stopTick();
     var t = $('rpm-timer');
+    if (!t) return;
     function paint() {
       if (!st || !st.me) return;
       if (st.me.pending) { t.textContent = 'الكارت اللي فتحته مستني البصمة'; return; }
-      if (st.me.canScratch) { t.textContent = ''; return; }
+      if (st.me.canScratch) { if (cur) readyNext(); t.textContent = ''; stopTick(); return; }
       var left = st.me.nextAt - Date.now();
       t.textContent = left > 0 ? 'الكارت الجاي بعد ' + leftTxt(left) : '';
-      if (left <= 0) { st.me.canScratch = true; t.textContent = ''; paintCover(); prepUnder(null); var h = $('rpm-hint'); if (h) h.textContent = 'كارت جديد جاهز — خربشه'; }
+      if (left <= 0) { st.me.canScratch = true; t.textContent = ''; if (cur) readyNext(); stopTick(); }
     }
-    paint(); tick = setInterval(paint, 1000);
+    paint();
+    if (!st || !st.me || st.me.canScratch || st.me.pending) return;   /* مفيش حاجة نعدّها — مفيش مؤقت شغال */
+    tick = setInterval(paint, 1000);
   }
   function prepUnder(card) {
     var u = $('rpm-under'); if (!u) return;
@@ -19370,7 +19391,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     cur = null;
     if (st.me && st.me.pending) { cur = { id: st.me.pending.id, type: st.me.pending.type, pts: st.me.pending.pts, lit: false }; }
     else if (st.me && st.me.last && !st.me.last.lit) { cur = { id: st.me.last.id, type: st.me.last.type, pts: st.me.last.pts, lit: false }; }
-    else if (st.me && st.me.last && st.me.last.lit) { cur = { id: st.me.last.id, type: st.me.last.type, pts: st.me.last.pts, lit: true }; }
+    else if (st.me && st.me.last && st.me.last.lit && !st.me.canScratch) { cur = { id: st.me.last.id, type: st.me.last.type, pts: st.me.last.pts, lit: true }; }
     if (cur && cur.lit) { prepUnder(cur); if (cv) cv.classList.add('gone'); showLamp(true); var m0 = $('rpm-msg'); if (m0) m0.textContent = ''; }
     else if (cur) { prepUnder(cur); if (cv) cv.classList.add('gone'); showLamp(false); var m1 = $('rpm-msg'); if (m1) m1.textContent = 'الذكرى ظهرت — كمّل تحت'; }
     else {
