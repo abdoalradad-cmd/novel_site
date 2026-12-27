@@ -18981,6 +18981,17 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
 .rpm-fpwrap.holding .rpm-ripple:nth-of-type(2){animation-delay:.5s}
 .rpm-fpwrap.holding .rpm-ripple:nth-of-type(3){animation-delay:1s}
 @keyframes rpmRipple{0%{transform:scale(.65);opacity:.8}70%{opacity:.2}100%{transform:scale(2.15);opacity:0}}
+.rpm-spark{position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:radial-gradient(circle,#fffbe8 0%,#ffd166 55%,rgba(255,159,28,0) 72%);box-shadow:0 0 10px 3px rgba(255,209,102,.5);opacity:0;pointer-events:none;z-index:1}
+.rpm-spark:after{content:"";position:absolute;top:50%;right:100%;width:46px;height:1.6px;margin-top:-.8px;border-radius:2px;background:linear-gradient(270deg,rgba(255,209,102,.8),rgba(255,209,102,0))}
+.rpm-spark.l{left:-52px}
+.rpm-spark.r{right:-52px}
+.rpm-spark.r:after{right:auto;left:100%;background:linear-gradient(90deg,rgba(255,209,102,.8),rgba(255,209,102,0))}
+.rpm-fpwrap.holding .rpm-spark{animation:rpmSparkL 1.25s cubic-bezier(.35,.05,.55,1) infinite}
+.rpm-fpwrap.holding .rpm-spark.r{animation-name:rpmSparkR}
+@keyframes rpmSparkL{0%{transform:translateX(0) translateY(var(--dy,0)) scale(.55);opacity:0}15%{opacity:1}75%{opacity:.95}100%{transform:translateX(168px) translateY(0) scale(.3);opacity:0}}
+@keyframes rpmSparkR{0%{transform:translateX(0) translateY(var(--dy,0)) scale(.55);opacity:0}15%{opacity:1}75%{opacity:.95}100%{transform:translateX(-168px) translateY(0) scale(.3);opacity:0}}
+.rpm-bloom{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;background:radial-gradient(circle,rgba(255,248,222,.95) 0%,rgba(255,209,102,.5) 38%,rgba(255,159,28,0) 72%);opacity:0;transform:scale(.35);pointer-events:none;z-index:0}
+.rpm-fpwrap.holding .rpm-bloom{opacity:calc(var(--bloom,0) * .95);transform:scale(calc(.35 + var(--bloom,0) * .85))}
 .rpm-fpring{fill:none;stroke:#ffd166;stroke-width:3.4;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50px 52px;opacity:0;transition:opacity .15s}
 .rpm-fpwrap.holding .rpm-fpring{opacity:1}
 .rpm-fp svg,.rpm-fp b,.rpm-fp small{pointer-events:none}
@@ -19077,7 +19088,10 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       '<circle cx="100" cy="49" r="4" fill="url(#rpm-brass)"/>' +
       '</svg><div class="rpm-floor" id="rpm-floor"></div><div class="rpm-drop" id="rpm-drop"></div></div>' +
       '<div class="rpm-fpwrap" id="rpm-fpwrap">' +
+      '<span class="rpm-bloom" id="rpm-bloom"></span>' +
       '<span class="rpm-ripple"></span><span class="rpm-ripple"></span><span class="rpm-ripple"></span>' +
+      '<span class="rpm-spark l" style="--dy:-34px;animation-delay:0s"></span><span class="rpm-spark l" style="--dy:8px;animation-delay:.28s"></span><span class="rpm-spark l" style="--dy:30px;animation-delay:.62s"></span>' +
+      '<span class="rpm-spark r" style="--dy:-26px;animation-delay:.14s"></span><span class="rpm-spark r" style="--dy:16px;animation-delay:.46s"></span><span class="rpm-spark r" style="--dy:36px;animation-delay:.8s"></span>' +
       '<button type="button" class="rpm-fp" id="rpm-fp">' +
       '<svg viewBox="0 0 100 100" aria-hidden="true">' +
       '<defs><radialGradient id="rpm-fpglow"><stop offset="0" stop-color="#e9c46a" stop-opacity=".22"/><stop offset=".6" stop-color="#e9c46a" stop-opacity=".07"/><stop offset="1" stop-color="#e9c46a" stop-opacity="0"/></radialGradient></defs>' +
@@ -19132,6 +19146,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     function loop() {
       var p = Math.min(1, (Date.now() - hold.t0) / HOLD_MS);
       if (fpRing) fpRing.style.strokeDashoffset = (RING_LEN * (1 - p)).toFixed(1);
+      if (fpWrap) fpWrap.style.setProperty('--bloom', p < .72 ? '0' : ((p - .72) / .28).toFixed(3));
       if (p >= 1) { finish(true); return; }
       hold.raf = requestAnimationFrame(loop);
     }
@@ -19140,8 +19155,15 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       hold.active = false;
       if (hold.raf) { cancelAnimationFrame(hold.raf); hold.raf = 0; }
       if (fpWrap) fpWrap.classList.remove('holding');
-      if (complete) { if (fpRing) fpRing.style.strokeDashoffset = '0'; light(); }
-      else if (fpRing) { fpRing.style.strokeDashoffset = String(RING_LEN); }
+      if (complete) {
+        if (fpRing) fpRing.style.strokeDashoffset = '0';
+        if (fpWrap) fpWrap.style.setProperty('--bloom', '1');
+        setTimeout(function () { if (fpWrap) fpWrap.style.setProperty('--bloom', '0'); }, 700);
+        light();
+      } else {
+        if (fpRing) fpRing.style.strokeDashoffset = String(RING_LEN);
+        if (fpWrap) fpWrap.style.setProperty('--bloom', '0');
+      }
     }
     if (fpBtn) {
       fpBtn.addEventListener('pointerdown', function (e) { if (e.cancelable) e.preventDefault(); holdStart(e); });
