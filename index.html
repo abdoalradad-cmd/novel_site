@@ -18981,8 +18981,8 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
 .rpm-fpwrap.holding .rpm-ripple:nth-of-type(2){animation-delay:.5s}
 .rpm-fpwrap.holding .rpm-ripple:nth-of-type(3){animation-delay:1s}
 @keyframes rpmRipple{0%{transform:scale(.65);opacity:.8}70%{opacity:.2}100%{transform:scale(2.15);opacity:0}}
-.rpm-spark{position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:radial-gradient(circle,#fffbe8 0%,#ffd166 55%,rgba(255,159,28,0) 72%);box-shadow:0 0 10px 3px rgba(255,209,102,.5);opacity:0;pointer-events:none;z-index:1}
-.rpm-spark:after{content:"";position:absolute;top:50%;right:100%;width:46px;height:1.6px;margin-top:-.8px;border-radius:2px;background:linear-gradient(270deg,rgba(255,209,102,.8),rgba(255,209,102,0))}
+.rpm-spark{position:absolute;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:radial-gradient(circle,#fffdf2 0%,#ffe08a 45%,#ffb347 70%,rgba(255,159,28,0) 78%);box-shadow:0 0 14px 5px rgba(255,209,102,.65);opacity:0;pointer-events:none;z-index:1}
+.rpm-spark:after{content:"";position:absolute;top:50%;right:100%;width:62px;height:2.2px;margin-top:-1.1px;border-radius:2px;background:linear-gradient(270deg,rgba(255,224,138,.95),rgba(255,209,102,.35) 55%,rgba(255,209,102,0))}
 .rpm-spark.l{left:-52px}
 .rpm-spark.r{right:-52px}
 .rpm-spark.r:after{right:auto;left:100%;background:linear-gradient(90deg,rgba(255,209,102,.8),rgba(255,209,102,0))}
@@ -19283,7 +19283,8 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     if (lit) wrap.classList.add('lit'); else wrap.classList.remove('lit');
     var fp = $('rpm-fp');
     if (fp) fp.disabled = !!lit;
-    var g = $('rpm-gain'); if (g && lit) g.innerHTML = '+' + pts(cur.pts) + ' نقطة — ' + esc(m.ar) + ' (إضاءة ' + an(v.pct) + '٪)';
+    var g = $('rpm-gain');
+    if (g) { if (lit) g.innerHTML = '+' + pts(cur.pts) + ' نقطة — ' + esc(m.ar) + ' (إضاءة ' + an(v.pct) + '٪)'; else g.innerHTML = ''; }
     var note = $('rpm-lampnote');
     if (note) note.textContent = lit ? 'المصباح نور بشدة ' + an(v.pct) + '٪ — والنور ده هو نقطك.' : 'دوس على البصمة واستمر ٣ ثواني لحد ما الذكرى تنزل الفتيل — لو رفعت إيدك بدري مفيش حاجة بتنزل.';
     var hint = $('rpm-hint'); if (hint) hint.textContent = lit ? 'مصباحك ولع ✨' : 'الذكرى ظهرت — نزّل المصباح';
