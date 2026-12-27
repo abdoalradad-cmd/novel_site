@@ -18966,10 +18966,11 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
 .rpm-timer{margin-top:12px;font-size:.9rem;font-weight:900;color:#e9c46a;min-height:20px}
 .rpm-msg{margin-top:6px;font-size:.82rem;font-weight:800;color:#f0a13c;min-height:18px}
 .rpm-lampwrap{position:relative;width:100%;max-width:300px;height:290px;margin:4px auto 6px;display:flex;align-items:flex-end;justify-content:center}
-.rpm-glow{position:absolute;left:50%;top:38%;width:var(--gs,120px);height:var(--gs,120px);margin-left:calc(var(--gs,120px) / -2);margin-top:calc(var(--gs,120px) / -2);border-radius:50%;background:radial-gradient(circle,rgba(255,233,168,var(--gi,.0)) 0%,rgba(255,196,90,calc(var(--gi,.0) * .55)) 38%,rgba(255,150,40,0) 72%);filter:blur(2px);transition:all .9s ease;pointer-events:none}
-.rpm-lamp{position:relative;width:210px;height:250px;overflow:visible;filter:brightness(.85);transition:filter 1s ease}
-.rpm-flame{transform-origin:100px 140px;transform:scale(var(--fs,0));opacity:0;transition:transform .8s cubic-bezier(.2,.8,.3,1),opacity .5s ease}
+.rpm-lamp{position:relative;width:216px;height:258px;overflow:visible;filter:brightness(.9);transition:filter 1.1s ease}
+.rpm-halo{transform-origin:100px 112px;transform:scale(var(--hs,0));opacity:var(--ho,0);transition:transform 1.1s cubic-bezier(.2,.8,.3,1),opacity 1s ease}
+.rpm-flame{transform-origin:100px 132px;transform:scale(var(--fs,0));opacity:0;transition:transform .9s cubic-bezier(.2,.8,.3,1),opacity .6s ease}
 .rpm-lampwrap.lit .rpm-flame{opacity:1}
+.rpm-floor{position:absolute;left:50%;bottom:6px;width:190px;height:16px;margin-left:-95px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,209,102,var(--fo,0)) 0%,rgba(255,209,102,0) 70%);filter:blur(3px);transition:opacity 1s ease}
 .rpm-drop{position:absolute;left:50%;top:6%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe8,#ffd166 45%,#f08a1d 100%);box-shadow:0 0 18px 6px rgba(255,209,102,.75);opacity:0;pointer-events:none}
 .rpm-drop.run{animation:rpmDrop .85s cubic-bezier(.5,.05,.6,1) forwards}
 @keyframes rpmDrop{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1;transform:translateY(10px) scale(1)}80%{opacity:1;transform:translateY(150px) scale(.85)}100%{opacity:0;transform:translateY(168px) scale(.4)}}
@@ -19004,7 +19005,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   'use strict';
   var PAGE = 'rpm-page', built = false, st = null, busy = false, tick = null, cv = null, ctx = null, erased = 0, dragging = false;
   var cur = null, wantReveal = false;   /* الكارت الحالي: {id,type,pts,lit} */
-  var LV = { love: { pct: 100, gs: 300, gi: .95, fs: 1.35, br: 1.25, c: '#ffe9a8' }, win: { pct: 70, gs: 215, gi: .72, fs: 1.05, br: 1.05, c: '#ffcf6b' }, fail: { pct: 30, gs: 130, gi: .44, fs: .8, br: .78, c: '#f0a13c' }, loss: { pct: 10, gs: 78, gi: .2, fs: .55, br: .58, c: '#c96a2b' } };
+  var LV = { love: { pct: 100, hs: 1.5, ho: 1, fs: 1.28, fo: .55, br: 1.3, c: '#ffe9a8' }, win: { pct: 70, hs: 1.02, ho: .78, fs: 1.02, fo: .4, br: 1.08, c: '#ffcf6b' }, fail: { pct: 30, hs: .62, ho: .5, fs: .74, fo: .24, br: .8, c: '#f0a13c' }, loss: { pct: 10, hs: .36, ho: .24, fs: .48, fo: .1, br: .6, c: '#c96a2b' } };
   var META = { love: { ar: 'ذكرى حب', ic: '❤️', s: 'أول مرة ضحكت من قلبك…' }, win: { ar: 'ذكرى نجاح', ic: '🏆', s: 'يوم حسّيت إنك وصلت.' }, fail: { ar: 'ذكرى فشل', ic: '🥀', s: 'يوم وقعت وقمت تاني.' }, loss: { ar: 'ذكرى فقد', ic: '🕯️', s: 'حد راح وساب نوره.' } };
 
   function $(i) { return document.getElementById(i); }
@@ -19028,7 +19029,8 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     if (!(ms > 0)) return '';
     var m = Math.ceil(ms / 60000), hh = Math.floor(m / 60), mm = m % 60;
     var ss = Math.ceil((ms % 60000) / 1000);
-    return hh > 0 ? an(hh) + ' ساعة و' + an(mm) + ' دقيقة' : an(mm) + ':' + an(('0' + ss).slice(-2));
+    if (hh > 0) return an(hh) + ' ساعة' + (mm ? ' و' + an(mm) + ' دقيقة' : '');
+    return an(mm) + ':' + an(('0' + ss).slice(-2));
   }
 
   function build() {
@@ -19046,18 +19048,24 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       '</div>' +
       '<div class="rpm-card" id="rpm-lampcard" style="display:none">' +
       '<h3 class="rpm-h"><i class="fa-solid fa-fire-flame-simple"></i> مصباحك</h3>' +
-      '<div class="rpm-lampwrap" id="rpm-lampwrap"><div class="rpm-glow" id="rpm-glow"></div>' +
-      '<svg class="rpm-lamp" viewBox="0 0 200 240" aria-hidden="true">' +
-      '<defs><linearGradient id="rpm-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d08a"/><stop offset=".55" stop-color="#b8860b"/><stop offset="1" stop-color="#5c3f07"/></linearGradient>' +
-      '<linearGradient id="rpm-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgba(255,255,255,.22)"/><stop offset=".55" stop-color="rgba(255,240,200,.06)"/><stop offset="1" stop-color="rgba(255,255,255,.16)"/></linearGradient></defs>' +
-      '<ellipse cx="100" cy="214" rx="56" ry="13" fill="url(#rpm-brass)" opacity=".95"/>' +
-      '<rect x="88" y="188" width="24" height="26" rx="6" fill="url(#rpm-brass)"/>' +
-      '<path d="M60 190 Q100 166 140 190 Z" fill="url(#rpm-brass)"/>' +
-      '<path d="M76 168 Q76 74 100 66 Q124 74 124 168 Z" fill="url(#rpm-glass)" stroke="rgba(233,196,106,.55)" stroke-width="1.6"/>' +
-      '<rect x="97" y="138" width="6" height="30" rx="3" fill="#3b2a12"/>' +
-      '<g class="rpm-flame" id="rpm-flame"><path d="M100 140 C 90 128, 100 116, 100 100 C 100 116, 110 128, 100 140 Z" fill="#ffe9a8"/>' +
-      '<path d="M100 138 C 94 130, 100 122, 100 112 C 100 122, 106 130, 100 138 Z" fill="#fffbe8"/></g>' +
-      '</svg><div class="rpm-drop" id="rpm-drop"></div></div>' +
+      '<div class="rpm-lampwrap" id="rpm-lampwrap">' +
+      '<svg class="rpm-lamp" viewBox="0 0 200 250" aria-hidden="true">' +
+      '<defs>' +
+      '<linearGradient id="rpm-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2d492"/><stop offset=".45" stop-color="#c9971f"/><stop offset="1" stop-color="#5c3f07"/></linearGradient>' +
+      '<linearGradient id="rpm-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgba(255,248,225,.22)"/><stop offset=".45" stop-color="rgba(255,240,200,.05)"/><stop offset="1" stop-color="rgba(255,255,255,.14)"/></linearGradient>' +
+      '<radialGradient id="rpm-haloc"><stop offset="0" stop-color="#fff8de" stop-opacity=".95"/><stop offset=".3" stop-color="#ffd166" stop-opacity=".5"/><stop offset=".62" stop-color="#ff9f1c" stop-opacity=".14"/><stop offset="1" stop-color="#ff9f1c" stop-opacity="0"/></radialGradient>' +
+      '</defs>' +
+      '<circle class="rpm-halo" cx="100" cy="112" r="104" fill="url(#rpm-haloc)"/>' +
+      '<ellipse cx="100" cy="228" rx="52" ry="11" fill="url(#rpm-brass)"/>' +
+      '<path d="M64 228 Q70 202 88 197 L112 197 Q130 202 136 228 Z" fill="url(#rpm-brass)"/>' +
+      '<rect x="90" y="176" width="20" height="24" rx="6" fill="url(#rpm-brass)"/>' +
+      '<path d="M100 60 C 58 62 50 98 50 126 C 50 160 72 180 100 180 C 128 180 150 160 150 126 C 150 98 142 62 100 60 Z" fill="url(#rpm-glass)" stroke="rgba(233,196,106,.5)" stroke-width="1.6"/>' +
+      '<rect x="97" y="130" width="6" height="38" rx="3" fill="#2b2011"/>' +
+      '<rect x="97" y="130" width="6" height="7" rx="3" fill="#6b4a12"/>' +
+      '<g class="rpm-flame"><path d="M100 132 C 88 118 100 100 100 82 C 100 100 112 118 100 132 Z" fill="#ffd166"/><path d="M100 130 C 94 121 100 110 100 98 C 100 110 106 121 100 130 Z" fill="#fffbe8"/></g>' +
+      '<rect x="88" y="54" width="24" height="9" rx="4.5" fill="url(#rpm-brass)"/>' +
+      '<circle cx="100" cy="49" r="4" fill="url(#rpm-brass)"/>' +
+      '</svg><div class="rpm-floor" id="rpm-floor"></div><div class="rpm-drop" id="rpm-drop"></div></div>' +
       '<button type="button" class="rpm-fp" id="rpm-fp">' +
       '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#e9c46a" stroke-width="2.4" stroke-linecap="round">' +
       '<path d="M32 10c11 0 19 8 19 19v9"/><path d="M32 18c7 0 11 5 11 12v12"/><path d="M32 26c3 0 5 2 5 5v14"/>' +
@@ -19190,9 +19198,10 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     if (u) u.innerHTML = '<div class="ic">' + m.ic + '</div><div class="t">' + esc(m.ar) + '</div><div class="s">' + esc(m.s) + '</div>' +
       '<div class="s" style="color:#ffd166;font-weight:900">إضاءة ' + an(v.pct) + '٪ — ' + pts(cur.pts) + ' نقطة</div>';
     var wrap = $('rpm-lampwrap');
-    wrap.style.setProperty('--gs', v.gs + 'px');
+    wrap.style.setProperty('--hs', lit ? v.hs : 0);
+    wrap.style.setProperty('--ho', lit ? v.ho : 0);
     wrap.style.setProperty('--fs', lit ? v.fs : 0);
-    wrap.style.setProperty('--gi', lit ? v.gi : 0);
+    wrap.style.setProperty('--fo', lit ? v.fo : 0);
     var lamp = wrap.querySelector('.rpm-lamp'); if (lamp) lamp.style.filter = 'brightness(' + (lit ? v.br : .85) + ')';
     if (lit) wrap.classList.add('lit'); else wrap.classList.remove('lit');
     var fp = $('rpm-fp');
