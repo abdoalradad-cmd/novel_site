@@ -19003,7 +19003,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
 (function () {
   'use strict';
   var PAGE = 'rpm-page', built = false, st = null, busy = false, tick = null, cv = null, ctx = null, erased = 0, dragging = false;
-  var cur = null;           /* الكارت الحالي: {id,type,pts,lit} */
+  var cur = null, wantReveal = false;   /* الكارت الحالي: {id,type,pts,lit} */
   var LV = { love: { pct: 100, gs: 300, gi: .95, fs: 1.35, br: 1.25, c: '#ffe9a8' }, win: { pct: 70, gs: 215, gi: .72, fs: 1.05, br: 1.05, c: '#ffcf6b' }, fail: { pct: 30, gs: 130, gi: .44, fs: .8, br: .78, c: '#f0a13c' }, loss: { pct: 10, gs: 78, gi: .2, fs: .55, br: .58, c: '#c96a2b' } };
   var META = { love: { ar: 'ذكرى حب', ic: '❤️', s: 'أول مرة ضحكت من قلبك…' }, win: { ar: 'ذكرى نجاح', ic: '🏆', s: 'يوم حسّيت إنك وصلت.' }, fail: { ar: 'ذكرى فشل', ic: '🥀', s: 'يوم وقعت وقمت تاني.' }, loss: { ar: 'ذكرى فقد', ic: '🕯️', s: 'حد راح وساب نوره.' } };
 
@@ -19124,6 +19124,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   function startDraw(e) {
     if (!cv || cv.classList.contains('gone') || !ctx) return;
     dragging = true; try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    if (!cur && !busy) scratchRequest();      /* أول لمسة = طلب الكارت من السيرفر (هو اللي بيختار النوع) */
     scratchAt(pos(e));
   }
   function draw(e) { if (dragging) scratchAt(pos(e)); }
@@ -19148,12 +19149,36 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   }
   function reveal() {
     if (!cv || cv.classList.contains('gone')) return;
+    if (!cur) { wantReveal = true; return; }   /* الخربشة سبقت رد السيرفر — بنستنى الكارت */
+    wantReveal = false;
     cv.classList.add('gone');
     var box = $('rpm-scratch');
     if (box) box.style.boxShadow = 'inset 0 0 0 1px rgba(233,196,106,.5),0 0 42px -6px ' + (LV[cur && cur.type] || LV.love).c;
     var m = $('rpm-msg'); if (m) m.textContent = 'ظهرت الذكرى… نزّل تحت واقراها';
     showLamp(false);
     try { setTimeout(function () { var lc = $('rpm-lampcard'); if (lc) lc.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 260); } catch (e) {}
+  }
+
+  function scratchRequest() {
+    if (busy) return;
+    busy = true;
+    var m = $('rpm-msg'); if (m) m.textContent = 'بنسحب الكارت…';
+    req('/api/mem/scratch', { method: 'POST' }).then(function (d) {
+      busy = false;
+      st = d;
+      cur = d.card ? { id: d.card.id, type: d.card.type, pts: d.card.pts, lit: false } : null;
+      if (m) m.textContent = '';
+      prepUnder(cur);
+      renderScore();
+      if (cur && (wantReveal || erased >= .42)) reveal();
+    }).catch(function (e) {
+      busy = false;
+      var d = e.data || {};
+      if (d.blocked === 'pending') { load(); return; }
+      if (m) m.textContent = e.message || 'مش قادر أسحب كارت';
+      flash(e.message || 'مش قادر أسحب كارت');
+      if (d.blocked === 'wait' || d.blocked === 'other') load();
+    });
   }
 
   /* ---------- المصباح ---------- */
