@@ -18944,6 +18944,467 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
 </script>
 
 
+<style id="rpm-css">
+#rpm-page{display:none;position:fixed;inset:0;top:var(--sat,0px);z-index:9412;overflow-y:auto;background:#0b0a08;color:#f3e9d2;direction:rtl;font-family:var(--ui-font,Cairo,sans-serif);-webkit-overflow-scrolling:touch}
+#rpm-page.open{display:block;animation:rpwIn .22s ease}
+#rpm-page .rpm-top{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,#1a1206,#070604);color:#f3e9d2;box-shadow:0 6px 18px -10px rgba(0,0,0,.8);border-bottom:1px solid rgba(233,196,106,.22)}
+#rpm-page .rpm-top h2{margin:0;font-size:1rem;font-weight:900;flex:1;text-align:center}
+#rpm-page .rpm-back{width:38px;height:38px;border-radius:12px;border:1px solid rgba(233,196,106,.35);background:rgba(233,196,106,.12);color:#f3e9d2;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#rpm-page .rpm-body{padding:16px 14px calc(30px + env(safe-area-inset-bottom,0px));max-width:620px;margin:0 auto}
+#rpm-page .rpm-card{background:linear-gradient(170deg,#14110b,#0d0b08);border:1px solid rgba(233,196,106,.18);border-radius:20px;padding:14px;margin-bottom:14px;box-shadow:0 16px 34px -26px rgba(255,209,102,.45)}
+#rpm-page .rpm-hero{text-align:center}
+#rpm-page .rpm-hint{font-size:.8rem;font-weight:800;color:#cbb27a;margin-bottom:10px}
+#rpm-page .rpm-h{font-size:.8rem;font-weight:900;color:#cbb27a;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+.rpm-scratch{position:relative;width:100%;max-width:340px;aspect-ratio:16/10;margin:0 auto;border-radius:18px;overflow:hidden;background:radial-gradient(120% 120% at 30% 10%,#241a0c,#0a0906 70%);box-shadow:inset 0 0 0 1px rgba(233,196,106,.22),0 14px 30px -18px rgba(0,0,0,.9)}
+.rpm-under{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center}
+.rpm-under .t{font-size:.72rem;font-weight:800;color:#a99568;letter-spacing:.5px}
+.rpm-under .n{font-size:1.5rem;font-weight:900;line-height:1.2}
+.rpm-under .s{font-size:.74rem;color:#b9a878;line-height:1.6;max-width:260px}
+.rpm-under .ic{font-size:1.9rem;line-height:1}
+.rpm-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .5s ease}
+.rpm-cv.gone{opacity:0;pointer-events:none}
+.rpm-timer{margin-top:12px;font-size:.9rem;font-weight:900;color:#e9c46a;min-height:20px}
+.rpm-msg{margin-top:6px;font-size:.82rem;font-weight:800;color:#f0a13c;min-height:18px}
+.rpm-lampwrap{position:relative;width:100%;max-width:300px;height:290px;margin:4px auto 6px;display:flex;align-items:flex-end;justify-content:center}
+.rpm-glow{position:absolute;left:50%;top:38%;width:var(--gs,120px);height:var(--gs,120px);margin-left:calc(var(--gs,120px) / -2);margin-top:calc(var(--gs,120px) / -2);border-radius:50%;background:radial-gradient(circle,rgba(255,233,168,var(--gi,.0)) 0%,rgba(255,196,90,calc(var(--gi,.0) * .55)) 38%,rgba(255,150,40,0) 72%);filter:blur(2px);transition:all .9s ease;pointer-events:none}
+.rpm-lamp{position:relative;width:210px;height:250px;overflow:visible;filter:brightness(.85);transition:filter 1s ease}
+.rpm-flame{transform-origin:100px 140px;transform:scale(var(--fs,0));opacity:0;transition:transform .8s cubic-bezier(.2,.8,.3,1),opacity .5s ease}
+.rpm-lampwrap.lit .rpm-flame{opacity:1}
+.rpm-drop{position:absolute;left:50%;top:6%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe8,#ffd166 45%,#f08a1d 100%);box-shadow:0 0 18px 6px rgba(255,209,102,.75);opacity:0;pointer-events:none}
+.rpm-drop.run{animation:rpmDrop .85s cubic-bezier(.5,.05,.6,1) forwards}
+@keyframes rpmDrop{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1;transform:translateY(10px) scale(1)}80%{opacity:1;transform:translateY(150px) scale(.85)}100%{opacity:0;transform:translateY(168px) scale(.4)}}
+.rpm-fp{display:flex;flex-direction:column;align-items:center;gap:4px;margin:2px auto 0;border:0;background:transparent;cursor:pointer;padding:6px 10px;border-radius:16px}
+.rpm-fp svg{width:74px;height:74px;filter:drop-shadow(0 0 10px rgba(233,196,106,.35));animation:rpmPulse2 2.2s ease-in-out infinite}
+.rpm-fp b{font-size:.86rem;font-weight:900;color:#e9c46a}
+.rpm-fp small{font-size:.68rem;color:#a99568}
+.rpm-fp[disabled]{opacity:.35;cursor:default}
+.rpm-fp[disabled] svg{animation:none}
+@keyframes rpmPulse2{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.07);opacity:1}}
+.rpm-gain{margin-top:8px;font-size:1.05rem;font-weight:900;color:#ffd166;min-height:24px}
+.rpm-score{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(233,196,106,.07);border:1px solid rgba(233,196,106,.18);margin-bottom:8px}
+.rpm-score b{font-size:1.3rem;font-weight:900;color:#ffd166}
+.rpm-score small{display:block;font-size:.68rem;color:#a99568}
+.rpm-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;border:1px solid rgba(233,196,106,.12);background:rgba(233,196,106,.04);margin-bottom:7px}
+.rpm-row .rk{width:24px;text-align:center;font-weight:900;color:#cbb27a;font-size:.8rem}
+.rpm-row .nm{flex:1;min-width:0;font-size:.86rem;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rpm-row .pt{font-size:.9rem;font-weight:900;color:#ffd166}
+.rpm-row.win{border-color:rgba(245,158,11,.6);background:rgba(245,158,11,.1)}
+.rpm-note{font-size:.7rem;color:#8d7f5f;text-align:center;margin-top:8px;line-height:1.8}
+.rpm-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.rpm-chip{border:1px solid rgba(233,196,106,.35);background:rgba(233,196,106,.1);color:#f3e9d2;border-radius:999px;padding:7px 12px;font-size:.74rem;font-weight:900;cursor:pointer}
+.rpm-login{text-align:center;padding:16px 8px}
+.rpm-login button{margin-top:10px;border:0;border-radius:14px;padding:12px 22px;background:linear-gradient(135deg,#b8860b,#e9c46a);color:#1a1206;font-weight:900;font-size:.95rem;cursor:pointer}
+#rpm-adm{position:fixed;inset:0;z-index:9510;overflow:auto;background:rgba(2,6,23,.72);padding:12px;display:none}
+</style>
+<script id="rp-mem-module">
+/* مسابقة الذكريات — كارت بيتخربش، وبعده مصباح بيتولّع بشدة على حسب نوع الذكرى.
+   مخفية: الصفحة مش بتتبني ولا بتتفتح غير من كارت الأدمن في «حسابي»، والسيرفر بيرفض أي حد غير الأدمن وهي مقفولة.
+   كل القرار على السيرفر: النوع بالنِسَب، عدّاد الساعة، والنقط = شدة الإضاءة (١ / ٠٫٧ / ٠٫٣ / ٠٫١). */
+(function () {
+  'use strict';
+  var PAGE = 'rpm-page', built = false, st = null, busy = false, tick = null, cv = null, ctx = null, erased = 0, dragging = false;
+  var cur = null;           /* الكارت الحالي: {id,type,pts,lit} */
+  var LV = { love: { pct: 100, gs: 300, gi: .95, fs: 1.35, br: 1.25, c: '#ffe9a8' }, win: { pct: 70, gs: 215, gi: .72, fs: 1.05, br: 1.05, c: '#ffcf6b' }, fail: { pct: 30, gs: 130, gi: .44, fs: .8, br: .78, c: '#f0a13c' }, loss: { pct: 10, gs: 78, gi: .2, fs: .55, br: .58, c: '#c96a2b' } };
+  var META = { love: { ar: 'ذكرى حب', ic: '❤️', s: 'أول مرة ضحكت من قلبك…' }, win: { ar: 'ذكرى نجاح', ic: '🏆', s: 'يوم حسّيت إنك وصلت.' }, fail: { ar: 'ذكرى فشل', ic: '🥀', s: 'يوم وقعت وقمت تاني.' }, loss: { ar: 'ذكرى فقد', ic: '🕯️', s: 'حد راح وساب نوره.' } };
+
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function an(s) { return String(s == null ? '' : s).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function pts(p) { var n = Math.round((+p || 0) * 100) / 100; return an(n % 1 === 0 ? String(n) : String(n).replace('.', '٫')); }
+  function base() { try { var b = String((window.__rp && window.__rp.base) ? window.__rp.base() : ''); while (b.slice(-1) === '/') b = b.slice(0, -1); return b; } catch (e) { return ''; } }
+  function tok() { try { return (window.__rp && window.__rp.token) ? window.__rp.token() : ''; } catch (e) { return ''; } }
+  function dev() { try { return localStorage.getItem('rp_dev') || ''; } catch (e) { return ''; } }
+  function flash(m) { try { if (window.showToast) window.showToast(m); } catch (e) {} }
+  function req(path, opt) {
+    opt = opt || {};
+    var h = { 'X-Device': dev() }, t = tok();
+    if (t) h.Authorization = 'Bearer ' + t;
+    if (opt.body) h['Content-Type'] = 'application/json';
+    if (!base()) return Promise.reject(new Error('مفيش اتصال بالسيرفر'));
+    return fetch(base() + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || 'حصل خطأ، جرّب تاني'); e.status = r.status; e.data = j; throw e; } return j; }); });
+  }
+  function leftTxt(ms) {
+    if (!(ms > 0)) return '';
+    var m = Math.ceil(ms / 60000), hh = Math.floor(m / 60), mm = m % 60;
+    var ss = Math.ceil((ms % 60000) / 1000);
+    return hh > 0 ? an(hh) + ' ساعة و' + an(mm) + ' دقيقة' : an(mm) + ':' + an(('0' + ss).slice(-2));
+  }
+
+  function build() {
+    if (built || $(PAGE)) { built = true; return; }
+    built = true;
+    var d = document.createElement('div');
+    d.id = PAGE; d.setAttribute('aria-hidden', 'true');
+    d.innerHTML =
+      '<div class="rpm-top"><button type="button" class="rpm-back" data-rpm-close="1" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button><h2>🕯️ مسابقة الذكريات</h2><span style="width:38px"></span></div>' +
+      '<div class="rpm-body">' +
+      '<div class="rpm-card rpm-hero">' +
+      '<div class="rpm-hint" id="rpm-hint">اخربش الكارت بإصبعك — كل ساعة كارت واحد</div>' +
+      '<div class="rpm-scratch" id="rpm-scratch"><div class="rpm-under" id="rpm-under"></div><canvas class="rpm-cv" id="rpm-cv"></canvas></div>' +
+      '<div class="rpm-timer" id="rpm-timer"></div><div class="rpm-msg" id="rpm-msg"></div>' +
+      '</div>' +
+      '<div class="rpm-card" id="rpm-lampcard" style="display:none">' +
+      '<h3 class="rpm-h"><i class="fa-solid fa-fire-flame-simple"></i> مصباحك</h3>' +
+      '<div class="rpm-lampwrap" id="rpm-lampwrap"><div class="rpm-glow" id="rpm-glow"></div>' +
+      '<svg class="rpm-lamp" viewBox="0 0 200 240" aria-hidden="true">' +
+      '<defs><linearGradient id="rpm-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d08a"/><stop offset=".55" stop-color="#b8860b"/><stop offset="1" stop-color="#5c3f07"/></linearGradient>' +
+      '<linearGradient id="rpm-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgba(255,255,255,.22)"/><stop offset=".55" stop-color="rgba(255,240,200,.06)"/><stop offset="1" stop-color="rgba(255,255,255,.16)"/></linearGradient></defs>' +
+      '<ellipse cx="100" cy="214" rx="56" ry="13" fill="url(#rpm-brass)" opacity=".95"/>' +
+      '<rect x="88" y="188" width="24" height="26" rx="6" fill="url(#rpm-brass)"/>' +
+      '<path d="M60 190 Q100 166 140 190 Z" fill="url(#rpm-brass)"/>' +
+      '<path d="M76 168 Q76 74 100 66 Q124 74 124 168 Z" fill="url(#rpm-glass)" stroke="rgba(233,196,106,.55)" stroke-width="1.6"/>' +
+      '<rect x="97" y="138" width="6" height="30" rx="3" fill="#3b2a12"/>' +
+      '<g class="rpm-flame" id="rpm-flame"><path d="M100 140 C 90 128, 100 116, 100 100 C 100 116, 110 128, 100 140 Z" fill="#ffe9a8"/>' +
+      '<path d="M100 138 C 94 130, 100 122, 100 112 C 100 122, 106 130, 100 138 Z" fill="#fffbe8"/></g>' +
+      '</svg><div class="rpm-drop" id="rpm-drop"></div></div>' +
+      '<button type="button" class="rpm-fp" id="rpm-fp">' +
+      '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#e9c46a" stroke-width="2.4" stroke-linecap="round">' +
+      '<path d="M32 10c11 0 19 8 19 19v9"/><path d="M32 18c7 0 11 5 11 12v12"/><path d="M32 26c3 0 5 2 5 5v14"/>' +
+      '<path d="M27 30c-1 2-1 4-1 6v13"/><path d="M19 32c0-3 1-6 3-9"/><path d="M14 41c0-4 0-8 2-12"/>' +
+      '<path d="M23 54c1-4 1-8 1-12"/><path d="M45 48c0 3-1 5-2 7"/><path d="M38 55c1-3 1-6 1-9"/></g></svg>' +
+      '<b>اضغط هنا</b><small>حط الذكرى في الفتيل</small></button>' +
+      '<div class="rpm-gain" id="rpm-gain"></div>' +
+      '<div class="rpm-note" id="rpm-lampnote"></div>' +
+      '</div>' +
+      '<div class="rpm-card"><h3 class="rpm-h"><i class="fa-solid fa-star"></i> نقاطك هذا الأسبوع</h3><div id="rpm-score"></div><div class="rpm-note" id="rpm-weeknote"></div></div>' +
+      '<div class="rpm-card"><h3 class="rpm-h"><i class="fa-solid fa-ranking-star"></i> أعلى ٢ في نهاية الأسبوع</h3><div id="rpm-board"></div><div id="rpm-winners"></div><div class="rpm-note">النقط بتتراكم من السبت لآخر الجمعة، وأعلى ٢ في نهاية الأسبوع هما اللي يكسبوا.</div></div>' +
+      '<div class="rpm-card" id="rpm-admprev" style="display:none"><h3 class="rpm-h"><i class="fa-solid fa-eye"></i> معاينة شدة الإضاءة (للأدمن بس — مش بتتحسب)</h3><div class="rpm-chips">' +
+      '<button type="button" class="rpm-chip" data-prev="love">حب ١٠٠٪</button><button type="button" class="rpm-chip" data-prev="win">نجاح ٧٠٪</button>' +
+      '<button type="button" class="rpm-chip" data-prev="fail">فشل ٣٠٪</button><button type="button" class="rpm-chip" data-prev="loss">فقد ١٠٪</button></div></div>' +
+      '<div class="rpm-card rpm-login" id="rpm-login" style="display:none"><b>لازم تسجل دخول الأول</b><br><button type="button" data-rpm-login="1">تسجيل الدخول</button></div>' +
+      '</div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-rpm-close]')) { close(); return; }
+      if (e.target.closest && e.target.closest('[data-rpm-login]')) { try { (window.__rp && window.__rp.login) ? window.__rp.login() : (location.hash = '#login'); } catch (er) {} return; }
+      var pv = e.target.closest && e.target.closest('[data-prev]');
+      if (pv) { preview(pv.getAttribute('data-prev')); return; }
+      if (e.target && e.target.id === 'rpm-fp') light();
+    });
+    cv = $('rpm-cv');
+    cv.addEventListener('pointerdown', startDraw);
+    cv.addEventListener('pointermove', draw);
+    cv.addEventListener('pointerup', stopDraw);
+    cv.addEventListener('pointercancel', stopDraw);
+    cv.addEventListener('pointerleave', stopDraw);
+  }
+
+  /* ---------- الخربشة ---------- */
+  function paintCover() {
+    var box = $('rpm-scratch'); if (!box || !cv) return;
+    var w = box.clientWidth || 320, h = box.clientHeight || 200, dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, '#3a2c12'); g.addColorStop(.35, '#241a0c'); g.addColorStop(.7, '#3f2f13'); g.addColorStop(1, '#1a1206');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    /* لمعة معدنية خفيفة */
+    for (var i = 0; i < 90; i++) {
+      var x = Math.random() * w, y = Math.random() * h, r = Math.random() * 1.6 + .4;
+      ctx.fillStyle = 'rgba(255,235,190,' + (Math.random() * .18 + .04).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 6.284); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,235,190,.9)';
+    ctx.font = '900 ' + Math.round(w / 13) + 'px Cairo, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('اخربش هنا', w / 2, h / 2 - 6);
+    ctx.font = '700 ' + Math.round(w / 30) + 'px Cairo, sans-serif';
+    ctx.fillStyle = 'rgba(255,235,190,.55)';
+    ctx.fillText('بإصبعك… وربنا يكتب اللي فيه', w / 2, h / 2 + Math.round(w / 15));
+    erased = 0;
+    cv.classList.remove('gone');
+  }
+  function pos(e) {
+    var r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function startDraw(e) {
+    if (!cv || cv.classList.contains('gone') || !ctx) return;
+    dragging = true; try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    scratchAt(pos(e));
+  }
+  function draw(e) { if (dragging) scratchAt(pos(e)); }
+  function stopDraw() { dragging = false; checkReveal(); }
+  function scratchAt(p) {
+    if (!ctx) return;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath(); ctx.arc(p.x, p.y, 24, 0, 6.284); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x - 12, p.y + 6, 15, 0, 6.284); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x + 12, p.y - 6, 15, 0, 6.284); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    measure();
+  }
+  function measure() {
+    if (!cv || !ctx) return;
+    try {
+      var d = ctx.getImageData(0, 0, cv.width, cv.height).data, clear = 0, tot = 0;
+      for (var i = 3; i < d.length; i += 4 * 24) { tot++; if (d[i] < 40) clear++; }
+      erased = tot ? clear / tot : 0;
+    } catch (e) { erased = 0; }
+    if (erased >= .42) reveal();
+  }
+  function reveal() {
+    if (!cv || cv.classList.contains('gone')) return;
+    cv.classList.add('gone');
+    var box = $('rpm-scratch');
+    if (box) box.style.boxShadow = 'inset 0 0 0 1px rgba(233,196,106,.5),0 0 42px -6px ' + (LV[cur && cur.type] || LV.love).c;
+    var m = $('rpm-msg'); if (m) m.textContent = 'ظهرت الذكرى… نزّل تحت واقراها';
+    showLamp(false);
+    try { setTimeout(function () { var lc = $('rpm-lampcard'); if (lc) lc.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 260); } catch (e) {}
+  }
+
+  /* ---------- المصباح ---------- */
+  function showLamp(lit) {
+    var lc = $('rpm-lampcard'); if (!lc || !cur) return;
+    lc.style.display = '';
+    var v = LV[cur.type] || LV.love, m = META[cur.type] || META.love;
+    var u = $('rpm-under');
+    if (u) u.innerHTML = '<div class="ic">' + m.ic + '</div><div class="t">' + esc(m.ar) + '</div><div class="s">' + esc(m.s) + '</div>' +
+      '<div class="s" style="color:#ffd166;font-weight:900">إضاءة ' + an(v.pct) + '٪ — ' + pts(cur.pts) + ' نقطة</div>';
+    var wrap = $('rpm-lampwrap');
+    wrap.style.setProperty('--gs', v.gs + 'px');
+    wrap.style.setProperty('--fs', lit ? v.fs : 0);
+    wrap.style.setProperty('--gi', lit ? v.gi : 0);
+    var lamp = wrap.querySelector('.rpm-lamp'); if (lamp) lamp.style.filter = 'brightness(' + (lit ? v.br : .85) + ')';
+    if (lit) wrap.classList.add('lit'); else wrap.classList.remove('lit');
+    var fp = $('rpm-fp');
+    if (fp) fp.disabled = !!lit;
+    var g = $('rpm-gain'); if (g && lit) g.innerHTML = '+' + pts(cur.pts) + ' نقطة — ' + esc(m.ar) + ' (إضاءة ' + an(v.pct) + '٪)';
+    var note = $('rpm-lampnote');
+    if (note) note.textContent = lit ? 'المصباح نور بشدة ' + an(v.pct) + '٪ — والنور ده هو نقطك.' : 'دوس على البصمة تنزّل الذكرى في الفتيل ويولّع المصباح.';
+    var hint = $('rpm-hint'); if (hint) hint.textContent = lit ? 'مصباحك ولع ✨' : 'الذكرى ظهرت — نزّل المصباح';
+  }
+  function light() {
+    if (busy || !cur || cur.lit) return;
+    busy = true;
+    req('/api/mem/light', { method: 'POST', body: { id: cur.id } })
+      .then(function (d) {
+        cur.lit = true; st = d; busy = false;
+        var drop = $('rpm-drop'); var wrap = $('rpm-lampwrap');
+        if (drop) { drop.classList.remove('run'); void drop.offsetWidth; drop.classList.add('run'); }
+        setTimeout(function () {
+          cur.lit = true;
+          showLamp(true);
+          try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
+        }, 780);
+        renderScore();
+      })
+      .catch(function (e) {
+        busy = false;
+        if (e.status === 404) { flash('الكارت مش موجود'); }
+        else flash(e.message || 'مش قادر أولّع المصباح');
+      });
+  }
+  function preview(type) {
+    if (!LV[type]) return;
+    cur = { id: 0, type: type, pts: type === 'love' ? 1 : type === 'win' ? .7 : type === 'fail' ? .3 : .1, lit: true };
+    showLamp(true);
+    var g = $('rpm-gain'); if (g) g.innerHTML = 'معاينة: ' + an(LV[type].pct) + '٪ — ' + pts(cur.pts) + ' نقطة (مش بتتحسب)';
+    try { var lc = $('rpm-lampcard'); if (lc) lc.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  }
+
+  /* ---------- الرسم ---------- */
+  function renderScore() {
+    var box = $('rpm-score'); if (!box || !st) return;
+    box.innerHTML = '<div><b>' + pts(st.me.pts) + '</b><small>نقطة هذا الأسبوع</small></div>' +
+      '<div style="text-align:left"><b>' + an(st.me.lit) + '</b><small>مصباح ولّع</small></div>';
+    var wk = $('rpm-weeknote');
+    if (wk) {
+      var e = new Date(st.week.end), days = Math.max(0, Math.ceil((e - Date.now()) / 86400000));
+      wk.textContent = 'الأسبوع ده بينتهي بعد ' + an(days) + ' يوم — أعلى ٢ ياخدوا نسخة موقّعة.';
+    }
+    var bd = $('rpm-board');
+    if (bd) {
+      bd.innerHTML = (st.board && st.board.length)
+        ? st.board.map(function (r) { return '<div class="rpm-row' + (r.rank <= 2 ? ' win' : '') + '"><span class="rk">' + (r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : an(r.rank)) + '</span><span class="nm">' + esc(r.name) + '</span><span class="pt">' + pts(r.pts) + '</span></div>'; }).join('')
+        : '<div class="rpm-note">لسه محدش ولّع مصباح الأسبوع ده.</div>';
+    }
+    var wbox = $('rpm-winners');
+    if (wbox) {
+      wbox.innerHTML = (st.winners && st.winners.length)
+        ? '<div class="rpm-h" style="margin-top:10px">فايزين الأسبوع اللي فات</div>' + st.winners.map(function (r) { return '<div class="rpm-row win"><span class="rk">' + (r.rank === 1 ? '🥇' : '🥈') + '</span><span class="nm">' + esc(r.name) + '</span><span class="pt">' + pts(r.pts) + '</span></div>'; }).join('')
+        : '';
+    }
+    var pv = $('rpm-admprev'); if (pv) pv.style.display = st.hidden ? '' : 'none';
+  }
+  function countdown() {
+    if (tick) { clearInterval(tick); tick = null; }
+    var t = $('rpm-timer');
+    function paint() {
+      if (!st || !st.me) return;
+      if (st.me.pending) { t.textContent = 'الكارت اللي فتحته مستني البصمة'; return; }
+      if (st.me.canScratch) { t.textContent = ''; return; }
+      var left = st.me.nextAt - Date.now();
+      t.textContent = left > 0 ? 'الكارت الجاي بعد ' + leftTxt(left) : '';
+      if (left <= 0) { st.me.canScratch = true; t.textContent = ''; paintCover(); prepUnder(null); var h = $('rpm-hint'); if (h) h.textContent = 'كارت جديد جاهز — اخربشه'; }
+    }
+    paint(); tick = setInterval(paint, 1000);
+  }
+  function prepUnder(card) {
+    var u = $('rpm-under'); if (!u) return;
+    if (!card) { u.innerHTML = '<div class="ic">🕯️</div><div class="t">كارت اليوم</div><div class="s">اخربش وشوف ذكرتك إيه</div>'; return; }
+    var m = META[card.type] || META.love, v = LV[card.type] || LV.love;
+    u.innerHTML = '<div class="ic">' + m.ic + '</div><div class="t">' + esc(m.ar) + '</div><div class="s">' + esc(m.s) + '</div>' +
+      '<div class="s" style="color:#ffd166;font-weight:900">إضاءة ' + an(v.pct) + '٪ — ' + pts(card.pts) + ' نقطة</div>';
+  }
+
+  function apply() {
+    if (!st) return;
+    var login = $('rpm-login'); if (login) login.style.display = tok() ? 'none' : '';
+    if (!tok()) return;
+    cur = null;
+    if (st.me && st.me.pending) { cur = { id: st.me.pending.id, type: st.me.pending.type, pts: st.me.pending.pts, lit: false }; }
+    else if (st.me && st.me.last && !st.me.last.lit) { cur = { id: st.me.last.id, type: st.me.last.type, pts: st.me.last.pts, lit: false }; }
+    else if (st.me && st.me.last && st.me.last.lit) { cur = { id: st.me.last.id, type: st.me.last.type, pts: st.me.last.pts, lit: true }; }
+    if (cur && cur.lit) { prepUnder(cur); if (cv) cv.classList.add('gone'); showLamp(true); var m0 = $('rpm-msg'); if (m0) m0.textContent = ''; }
+    else if (cur) { prepUnder(cur); if (cv) cv.classList.add('gone'); showLamp(false); var m1 = $('rpm-msg'); if (m1) m1.textContent = 'الذكرى ظهرت — كمّل تحت'; }
+    else {
+      var lc = $('rpm-lampcard'); if (lc) lc.style.display = 'none';
+      prepUnder(null);
+      if (st.me && st.me.canScratch) { paintCover(); var h = $('rpm-hint'); if (h) h.textContent = 'اخربش الكارت بإصبعك — كل ساعة كارت واحد'; }
+      else { if (cv) cv.classList.add('gone'); var h2 = $('rpm-hint'); if (h2) h2.textContent = 'الكارت الجاي لسه'; }
+    }
+    renderScore(); countdown();
+  }
+
+  function load() {
+    return req('/api/mem/state').then(function (d) { st = d; apply(); }).catch(function (e) {
+      if (e.status === 404) { close(); return; }
+      flash(e.message || 'مش قادر أجيب المسابقة');
+    });
+  }
+  window.rpmOpen = function () {
+    build();
+    var pg = $(PAGE); if (pg) { pg.classList.add('open'); pg.setAttribute('aria-hidden', 'false'); document.documentElement.style.overflow = 'hidden'; }
+    if (!tok()) { var l = $('rpm-login'); if (l) l.style.display = ''; return; }
+    load();
+  };
+  function close() {
+    var pg = $(PAGE); if (pg) { pg.classList.remove('open'); pg.setAttribute('aria-hidden', 'true'); }
+    document.documentElement.style.overflow = '';
+    if (tick) { clearInterval(tick); tick = null; }
+  }
+  window.rpmClose = close;
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var pg = $(PAGE); if (pg && pg.classList.contains('open')) close(); } });
+})();
+</script>
+<script id="rp-mem-account-card">
+/* كارت «مسابقة الذكريات» جوه حسابي — للأدمن بس. بيفتح إعدادات المسابقة (نسب الأنواع + التشغيل). */
+(function () {
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function flash(m) { try { if (window.showToast) window.showToast(m); } catch (e) {} }
+  function base() { try { var b = String((window.__rp && window.__rp.base) ? window.__rp.base() : ''); while (b.slice(-1) === '/') b = b.slice(0, -1); return b; } catch (e) { return ''; } }
+  function tok() { try { return (window.__rp && window.__rp.token) ? window.__rp.token() : ''; } catch (e) { return ''; } }
+  function dev() { try { return localStorage.getItem('rp_dev') || ''; } catch (e) { return ''; } }
+  function req(path, opt) {
+    opt = opt || {};
+    var h = { 'X-Device': dev() }, t = tok();
+    if (t) h.Authorization = 'Bearer ' + t;
+    if (opt.body) h['Content-Type'] = 'application/json';
+    if (!base()) return Promise.reject(new Error('مفيش اتصال بالسيرفر'));
+    return fetch(base() + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || 'حصل خطأ، جرّب تاني'); e.status = r.status; e.data = j; throw e; } return j; }); });
+  }
+  function isAdm() {
+    try { var u = JSON.parse(localStorage.getItem('rp_user') || '{}') || {}; if (u.role === 'admin') return true; } catch (e) {}
+    try { return !!(window.isAdmin && window.isAdmin()); } catch (e) {}
+    return false;
+  }
+  function inject() {
+    var body = $('rp-ac-body');
+    if (!body) return;
+    var list = body.querySelector('.rp-mlist');
+    var existing = list ? list.querySelector('[data-rpm-card]') : null;
+    if (!isAdm()) { if (existing) existing.remove(); var s0 = document.querySelector('[data-rpm-card]'); if (s0) s0.remove(); return; }
+    if (!list || existing) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'rp-mi in'; b.setAttribute('data-rpm-card', '1');
+    b.style.cssText = '--c:#b8860b';
+    b.innerHTML = '<span class="ic"><i class="fa-solid fa-fire-flame-simple"></i></span>' +
+      '<span class="tx"><b>مسابقة الذكريات</b><small>مخفية — تظهر لك بس: كروت الخربشة والمصابيح والنسب</small></span>' +
+      '<i class="fa-solid fa-chevron-left ch"></i>';
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); try { window.rpmAdmOpen(); } catch (err) {} });
+    var anchor = list.querySelector('[data-rpw-card]') || list.querySelector('[data-rpq-card]') || list.querySelector('button[data-act="logout"]');
+    if (anchor) list.insertBefore(b, anchor); else list.appendChild(b);
+  }
+  var lastConf = null;
+  function build() {
+    if ($('rpm-adm')) return;
+    var ov = document.createElement('div');
+    ov.id = 'rpm-adm';
+    ov.innerHTML = '<div style="max-width:760px;margin:0 auto">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(135deg,#3a2c12,#1a1206);color:#f3e9d2;border-radius:16px;padding:10px 14px;margin-bottom:10px;border:1px solid rgba(233,196,106,.3)">' +
+      '<b style="font-size:.95rem">🕯️ إعدادات مسابقة الذكريات</b>' +
+      '<button type="button" onclick="rpmAdmClose()" aria-label="إغلاق" style="background:rgba(233,196,106,.18);border:0;color:#f3e9d2;width:34px;height:34px;border-radius:10px;font-size:1rem;cursor:pointer">✕</button></div>' +
+      '<div class="rp-adm-card"><h4><i class="fa-solid fa-fire-flame-simple theme-text-primary"></i><span>المسابقة</span></h4>' +
+      '<p class="rp-adm-note">مخفية: مفيش أي قارئ بيشوفها ولا السيرفر بيرد عليه. بتظهر لك بس لحد ما تفتحها. النقط = شدة الإضاءة (١ / ٠٫٧ / ٠٫٣ / ٠٫١) وبتتحسب بعد ما القارئ يدوس على البصمة وولّع المصباح.</p>' +
+      '<label class="flex items-center gap-2 text-sm font-bold mb-2"><input type="checkbox" id="rpm-adm-on"> <span>افتح المسابقة للقرّاء (هتظهر في حسابهم)</span></label>' +
+      '<div class="grid grid-cols-2 gap-2.5">' +
+      '<label class="text-xs font-bold">ذكرى حب (١٠٠٪) %<input id="rpm-adm-love" type="number" min="0" max="100" class="rp-adm-in" dir="ltr"></label>' +
+      '<label class="text-xs font-bold">ذكرى نجاح (٧٠٪) %<input id="rpm-adm-win" type="number" min="0" max="100" class="rp-adm-in" dir="ltr"></label>' +
+      '<label class="text-xs font-bold">ذكرى فشل (٣٠٪) %<input id="rpm-adm-fail" type="number" min="0" max="100" class="rp-adm-in" dir="ltr"></label>' +
+      '<label class="text-xs font-bold">ذكرى فقد (١٠٪) %<input id="rpm-adm-loss" type="number" min="0" max="100" class="rp-adm-in" dir="ltr"></label>' +
+      '</div>' +
+      '<div class="grid grid-cols-2 gap-2.5 mt-2.5">' +
+      '<label class="text-xs font-bold">كارت كل كام ساعة<input id="rpm-adm-hours" type="number" min="1" max="168" class="rp-adm-in" dir="ltr"></label>' +
+      '<label class="flex items-center gap-2 text-xs font-bold"><input type="checkbox" id="rpm-adm-iplock"> <span>كارت واحد لكل جهاز/IP في المدة</span></label>' +
+      '</div>' +
+      '<div id="rpm-adm-eff" class="rp-adm-note" style="text-align:right;font-weight:800"></div>' +
+      '<div class="flex gap-2 flex-wrap mt-3"><button type="button" class="rp-adm-btn" onclick="rpmAdmSave()">💾 حفظ</button>' +
+      '<button type="button" class="rp-adm-btn sec" onclick="rpmAdmTry()">🕯️ جرّب المسابقة</button>' +
+      '<button type="button" class="rp-adm-btn sec" onclick="rpmAdmReset(\'mine\')">امسح كروتي أنا</button>' +
+      '<button type="button" class="rp-adm-btn sec" onclick="rpmAdmReset(\'all\')">امسح كل الكروت</button></div>' +
+      '<div id="rpm-adm-status" class="rp-adm-note" style="font-weight:800;margin-top:8px"></div></div></div>';
+    document.body.appendChild(ov);
+  }
+  function fill(d) {
+    var c = d.conf; lastConf = c;
+    if ($('rpm-adm-on')) $('rpm-adm-on').checked = !!c.on;
+    if ($('rpm-adm-love')) $('rpm-adm-love').value = c.wLove;
+    if ($('rpm-adm-win')) $('rpm-adm-win').value = c.wWin;
+    if ($('rpm-adm-fail')) $('rpm-adm-fail').value = c.wFail;
+    if ($('rpm-adm-loss')) $('rpm-adm-loss').value = c.wLoss;
+    if ($('rpm-adm-hours')) $('rpm-adm-hours').value = c.hours;
+    if ($('rpm-adm-iplock')) $('rpm-adm-iplock').checked = c.ipLock !== false;
+    var o = d.odds || {};
+    var eff = $('rpm-adm-eff');
+    if (eff) eff.innerHTML = 'النسبة الفعلية: حب <b>' + (o.love || 0) + '٪</b> — نجاح <b>' + (o.win || 0) + '٪</b> — فشل <b>' + (o.fail || 0) + '٪</b> — فقد <b>' + (o.loss || 0) + '٪</b>';
+    var s = $('rpm-adm-status');
+    if (s && d.stats) s.innerHTML = (c.on ? '✅ مفتوحة للقرّاء' : '🔒 مقفولة — أنت بس اللي بتشوفها') + '<br>كروت: ' + d.stats.cards + ' — ولّعت: ' + d.stats.lit + ' — لاعبين: ' + d.stats.players + ' — الأسبوع ده: ' + d.stats.week;
+  }
+  window.rpmAdmLoad = function () {
+    return req('/api/admin/mem').then(fill).catch(function (e) { var s = $('rpm-adm-status'); if (s) s.textContent = '❌ ' + (e.message || 'مش قادر أجيب الإعدادات'); });
+  };
+  window.rpmAdmSave = function () {
+    if (!lastConf) { flash('استنى التحميل يخلص لحظة'); return; }
+    var v = function (i) { var e = $(i); return e ? +e.value : 0; };
+    req('/api/admin/mem', { method: 'POST', body: {
+      on: !!($('rpm-adm-on') && $('rpm-adm-on').checked),
+      ipLock: !!($('rpm-adm-iplock') && $('rpm-adm-iplock').checked),
+      hours: v('rpm-adm-hours') || 1,
+      wLove: v('rpm-adm-love'), wWin: v('rpm-adm-win'), wFail: v('rpm-adm-fail'), wLoss: v('rpm-adm-loss')
+    } }).then(function () { flash('اتحفظ ✅'); window.rpmAdmLoad(); }).catch(function (e) { flash(e.message || 'مش قادر أحفظ'); });
+  };
+  window.rpmAdmReset = function (what) {
+    if (!confirm('متأكد؟ الكروت دي مش هترجع تاني.')) return;
+    req('/api/admin/mem/reset', { method: 'POST', body: { what: what } }).then(function (d) { flash('اتمسح ' + (d.done || 0) + ' كارت'); window.rpmAdmLoad(); }).catch(function (e) { flash(e.message || 'مش قادر'); });
+  };
+  window.rpmAdmTry = function () { window.rpmAdmClose(); try { window.rpmOpen(); } catch (e) {} };
+  window.rpmAdmOpen = function () { build(); var ov = $('rpm-adm'); if (ov) { ov.style.display = 'block'; document.documentElement.style.overflow = 'hidden'; } try { window.rpmAdmLoad(); } catch (e) {} };
+  window.rpmAdmClose = function () { var ov = $('rpm-adm'); if (ov) ov.style.display = 'none'; document.documentElement.style.overflow = ''; };
+  function start() {
+    inject();
+    try { new MutationObserver(inject).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    setInterval(inject, 1500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+
 <!-- ==================== روابط الروايات/الفصول في العنوان + زر الرجوع ==================== -->
 <script id="rp-url-nav">
 (function () {
