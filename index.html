@@ -19107,8 +19107,8 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       if (e.target.closest && e.target.closest('[data-rpm-login]')) { try { (window.__rp && window.__rp.login) ? window.__rp.login() : (location.hash = '#login'); } catch (er) {} return; }
       var pv = e.target.closest && e.target.closest('[data-prev]');
       if (pv) { preview(pv.getAttribute('data-prev')); return; }
-      var fpEl = e.target && e.target.closest ? e.target.closest('#rpm-fp') : null;
-      if (fpEl) { if (e.cancelable) e.preventDefault(); light(); return; }
+      /* البصمة بقت ضغط مستمر — الكليك العادي مش بيولّع حاجة (التوليع من holdEnd بس) */
+      if (e.target && e.target.closest && e.target.closest('#rpm-fp')) { if (e.cancelable) e.preventDefault(); return; }
     });
     cv = $('rpm-cv');
     cv.addEventListener('pointerdown', startDraw);
