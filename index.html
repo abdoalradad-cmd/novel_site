@@ -18613,7 +18613,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     ];
     box.innerHTML = rows.map(function (r) {
       var state = !String(r.u || '') ? 'none' : (st.me && st.me.gate ? (st.me.gate[r.k] || 'todo') : 'todo');
-      if (state === 'none') return '<div class="rpw-gate"><span class="t"><b>' + r.t + '</b><small>الأدمن لسه محطش اللينك</small></span></div>';
+      if (state === 'none') return '<div class="rpw-gate"><span class="t"><b>' + r.t + '</b><small>اللينك لسه مش متظبط</small></span></div>';
       if (state === 'ok') return '<div class="rpw-gate ok"><span class="t"><b>' + r.t + '</b><small>تم ✓</small></span><button type="button" class="done" disabled>✓</button></div>';
       return '<div class="rpw-gate"><span class="t"><b>' + r.t + '</b><small>' + r.s + '</small></span><a href="' + esc(r.u) + '" target="_blank" rel="noopener noreferrer">اضغط هنا</a><button type="button" data-gate="' + r.k + '">عملت كده</button></div>';
     }).join('');
