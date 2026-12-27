@@ -19036,6 +19036,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   }
   function leftTxt(ms) {
     if (!(ms > 0)) return '';
+    if (ms < 60000) return an(Math.max(1, Math.ceil(ms / 1000))) + ' ثانية';
     var m = Math.ceil(ms / 60000), hh = Math.floor(m / 60), mm = m % 60;
     var ss = Math.ceil((ms % 60000) / 1000);
     if (hh > 0) return an(hh) + ' ساعة' + (mm ? ' و' + an(mm) + ' دقيقة' : '');
@@ -19051,7 +19052,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       '<div class="rpm-top"><button type="button" class="rpm-back" data-rpm-close="1" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button><h2>🕯️ مسابقة الذكريات</h2><span style="width:38px"></span></div>' +
       '<div class="rpm-body">' +
       '<div class="rpm-card rpm-hero">' +
-      '<div class="rpm-hint" id="rpm-hint">اخربش الكارت بإصبعك — كل ساعة كارت واحد</div>' +
+      '<div class="rpm-hint" id="rpm-hint">خربش الكارت بإصبعك — كل ساعة كارت واحد</div>' +
       '<div class="rpm-scratch" id="rpm-scratch"><div class="rpm-under" id="rpm-under"></div><canvas class="rpm-cv" id="rpm-cv"></canvas></div>' +
       '<div class="rpm-timer" id="rpm-timer"></div><div class="rpm-msg" id="rpm-msg"></div>' +
       '</div>' +
@@ -19172,7 +19173,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     ctx.fillStyle = 'rgba(255,235,190,.9)';
     ctx.font = '900 ' + Math.round(w / 13) + 'px Cairo, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('اخربش هنا', w / 2, h / 2 - 6);
+    ctx.fillText('خربش هنا', w / 2, h / 2 - 6);
     ctx.font = '700 ' + Math.round(w / 30) + 'px Cairo, sans-serif';
     ctx.fillStyle = 'rgba(255,235,190,.55)';
     ctx.fillText('بإصبعك… وربنا يكتب اللي فيه', w / 2, h / 2 + Math.round(w / 15));
@@ -19327,13 +19328,13 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       if (st.me.canScratch) { t.textContent = ''; return; }
       var left = st.me.nextAt - Date.now();
       t.textContent = left > 0 ? 'الكارت الجاي بعد ' + leftTxt(left) : '';
-      if (left <= 0) { st.me.canScratch = true; t.textContent = ''; paintCover(); prepUnder(null); var h = $('rpm-hint'); if (h) h.textContent = 'كارت جديد جاهز — اخربشه'; }
+      if (left <= 0) { st.me.canScratch = true; t.textContent = ''; paintCover(); prepUnder(null); var h = $('rpm-hint'); if (h) h.textContent = 'كارت جديد جاهز — خربشه'; }
     }
     paint(); tick = setInterval(paint, 1000);
   }
   function prepUnder(card) {
     var u = $('rpm-under'); if (!u) return;
-    if (!card) { u.innerHTML = '<div class="ic">🕯️</div><div class="t">كارت اليوم</div><div class="s">اخربش وشوف ذكرتك إيه</div>'; return; }
+    if (!card) { u.innerHTML = '<div class="ic">🕯️</div><div class="t">كارت اليوم</div><div class="s">خربش وشوف ذكرتك إيه</div>'; return; }
     var m = META[card.type] || META.love, v = LV[card.type] || LV.love;
     u.innerHTML = '<div class="ic">' + m.ic + '</div><div class="t">' + esc(m.ar) + '</div><div class="s">' + esc(m.s) + '</div>' +
       '<div class="s" style="color:#ffd166;font-weight:900">إضاءة ' + an(v.pct) + '٪ — ' + pts(card.pts) + ' نقطة</div>';
@@ -19352,7 +19353,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     else {
       var lc = $('rpm-lampcard'); if (lc) lc.style.display = 'none';
       prepUnder(null);
-      if (st.me && st.me.canScratch) { paintCover(); var h = $('rpm-hint'); if (h) h.textContent = 'اخربش الكارت بإصبعك — كل ساعة كارت واحد'; }
+      if (st.me && st.me.canScratch) { paintCover(); var h = $('rpm-hint'); if (h) h.textContent = 'خربش الكارت بإصبعك — كل ساعة كارت واحد'; }
       else { if (cv) cv.classList.add('gone'); var h2 = $('rpm-hint'); if (h2) h2.textContent = 'الكارت الجاي لسه'; }
     }
     renderScore(); countdown();
@@ -19450,9 +19451,10 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       '<label class="text-xs font-bold">ذكرى فقد (١٠٪) %<input id="rpm-adm-loss" type="number" min="0" max="100" class="rp-adm-in" dir="ltr"></label>' +
       '</div>' +
       '<div class="grid grid-cols-2 gap-2.5 mt-2.5">' +
-      '<label class="text-xs font-bold">كارت كل كام ساعة<input id="rpm-adm-hours" type="number" min="1" max="168" class="rp-adm-in" dir="ltr"></label>' +
+      '<label class="text-xs font-bold">كارت كل كام ساعة<input id="rpm-adm-hours" type="number" min="0.0001" max="168" step="any" class="rp-adm-in" dir="ltr"></label>' +
       '<label class="flex items-center gap-2 text-xs font-bold"><input type="checkbox" id="rpm-adm-iplock"> <span>كارت واحد لكل جهاز/IP في المدة</span></label>' +
       '</div>' +
+      '<div class="rp-adm-note" style="text-align:right">الحقل بياخد كسور — 0.0001 ساعة = ٠٫٣٦ ثانية (للتجربة).</div>' +
       '<div id="rpm-adm-eff" class="rp-adm-note" style="text-align:right;font-weight:800"></div>' +
       '<div class="flex gap-2 flex-wrap mt-3"><button type="button" class="rp-adm-btn" onclick="rpmAdmSave()">💾 حفظ</button>' +
       '<button type="button" class="rp-adm-btn sec" onclick="rpmAdmTry()">🕯️ جرّب المسابقة</button>' +
@@ -19485,7 +19487,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     req('/api/admin/mem', { method: 'POST', body: {
       on: !!($('rpm-adm-on') && $('rpm-adm-on').checked),
       ipLock: !!($('rpm-adm-iplock') && $('rpm-adm-iplock').checked),
-      hours: v('rpm-adm-hours') || 1,
+      hours: (function () { var h = v('rpm-adm-hours'); return h > 0 ? h : 1; })(),
       wLove: v('rpm-adm-love'), wWin: v('rpm-adm-win'), wFail: v('rpm-adm-fail'), wLoss: v('rpm-adm-loss')
     } }).then(function () { flash('اتحفظ ✅'); window.rpmAdmLoad(); }).catch(function (e) { flash(e.message || 'مش قادر أحفظ'); });
   };
