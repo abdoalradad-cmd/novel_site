@@ -18974,7 +18974,15 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
 .rpm-drop{position:absolute;left:50%;top:6%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe8,#ffd166 45%,#f08a1d 100%);box-shadow:0 0 18px 6px rgba(255,209,102,.75);opacity:0;pointer-events:none}
 .rpm-drop.run{animation:rpmDrop .85s cubic-bezier(.5,.05,.6,1) forwards}
 @keyframes rpmDrop{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1;transform:translateY(10px) scale(1)}80%{opacity:1;transform:translateY(150px) scale(.85)}100%{opacity:0;transform:translateY(168px) scale(.4)}}
-.rpm-fp{display:flex;flex-direction:column;align-items:center;gap:4px;margin:2px auto 0;border:0;background:transparent;cursor:pointer;padding:10px 14px;border-radius:20px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.rpm-fp{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px;margin:0 auto;border:0;background:transparent;cursor:pointer;padding:10px 14px;border-radius:20px;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.rpm-fpwrap{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:158px;overflow:hidden;border-radius:18px}
+.rpm-ripple{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:2px solid rgba(233,196,106,.6);opacity:0;pointer-events:none}
+.rpm-fpwrap.holding .rpm-ripple{animation:rpmRipple 1.5s ease-out infinite}
+.rpm-fpwrap.holding .rpm-ripple:nth-of-type(2){animation-delay:.5s}
+.rpm-fpwrap.holding .rpm-ripple:nth-of-type(3){animation-delay:1s}
+@keyframes rpmRipple{0%{transform:scale(.65);opacity:.8}70%{opacity:.2}100%{transform:scale(2.15);opacity:0}}
+.rpm-fpring{fill:none;stroke:#ffd166;stroke-width:3.4;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50px 52px;opacity:0;transition:opacity .15s}
+.rpm-fpwrap.holding .rpm-fpring{opacity:1}
 .rpm-fp svg,.rpm-fp b,.rpm-fp small{pointer-events:none}
 .rpm-fp svg{width:92px;height:92px;color:#e9c46a;filter:drop-shadow(0 0 12px rgba(233,196,106,.4));animation:rpmPulse2 2.4s ease-in-out infinite}
 .rpm-fp b{font-size:.86rem;font-weight:900;color:#e9c46a}
@@ -19067,10 +19075,13 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       '<rect x="88" y="54" width="24" height="9" rx="4.5" fill="url(#rpm-brass)"/>' +
       '<circle cx="100" cy="49" r="4" fill="url(#rpm-brass)"/>' +
       '</svg><div class="rpm-floor" id="rpm-floor"></div><div class="rpm-drop" id="rpm-drop"></div></div>' +
+      '<div class="rpm-fpwrap" id="rpm-fpwrap">' +
+      '<span class="rpm-ripple"></span><span class="rpm-ripple"></span><span class="rpm-ripple"></span>' +
       '<button type="button" class="rpm-fp" id="rpm-fp">' +
       '<svg viewBox="0 0 100 100" aria-hidden="true">' +
       '<defs><radialGradient id="rpm-fpglow"><stop offset="0" stop-color="#e9c46a" stop-opacity=".22"/><stop offset=".6" stop-color="#e9c46a" stop-opacity=".07"/><stop offset="1" stop-color="#e9c46a" stop-opacity="0"/></radialGradient></defs>' +
       '<circle cx="50" cy="52" r="46" fill="url(#rpm-fpglow)"/>' +
+      '<circle class="rpm-fpring" id="rpm-fpring" cx="50" cy="52" r="44" stroke-dasharray="276.5" stroke-dashoffset="276.5"/>' +
       '<g fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M20 74 C 13 55 23 29 50 27 C 77 29 87 55 80 74"/>' +
       '<path d="M29 80 C 23 58 32 36 50 34 C 68 36 77 58 71 80"/>' +
@@ -19079,7 +19090,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       '<path d="M44 67 L44 86"/><path d="M50 69 L50 90"/><path d="M56 67 L56 86"/>' +
       '<path d="M17 68 C 14 58 17 46 23 38"/><path d="M83 68 C 86 58 83 46 77 38"/>' +
       '</g></svg>' +
-      '<b>اضغط هنا</b><small>حط الذكرى في الفتيل</small></button>' +
+      '<b>اضغط هنا</b><small>حط الذكرى في الفتيل</small></button></div>' +
       '<div class="rpm-gain" id="rpm-gain"></div>' +
       '<div class="rpm-note" id="rpm-lampnote"></div>' +
       '</div>' +
@@ -19105,15 +19116,39 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     cv.addEventListener('pointerup', stopDraw);
     cv.addEventListener('pointercancel', stopDraw);
     cv.addEventListener('pointerleave', stopDraw);
-    /* البصمة: لمسة حقيقية على الموبايل. اللمس بيوصل على الـ SVG جوه الزرار، فالاستماع على الزرار نفسه
-       (الأحداث بتطلع له من أي عنصر جواه)، مع حارس حركة عشان السكرول ميشغّلش التوليع بالغلط. */
-    var fpBtn = $('rpm-fp');
+    /* البصمة: ضغط مستمر ٣ ثواني. pointerdown يبدأ، ولو رفع إيده قبل ما يكملوا بيترجع الكارت زي ما كان
+       ومفيش حاجة بتنزل. الحلقة والموجات بتقفل جوه الكارت، ومفيش أي طلب للسيرفر غير عند إكمال الـ٣ ثواني. */
+    var fpBtn = $('rpm-fp'), fpWrap = $('rpm-fpwrap'), fpRing = $('rpm-fpring');
+    var HOLD_MS = 3000, RING_LEN = 276.5, hold = { t0: 0, raf: 0, active: false };
+    function holdStart(e) {
+      if (!cur || cur.lit || busy || hold.active) return;
+      hold.active = true; hold.t0 = Date.now();
+      if (fpWrap) fpWrap.classList.add('holding');
+      if (fpRing) fpRing.style.strokeDashoffset = String(RING_LEN);
+      if (e && e.pointerId !== undefined) { try { fpBtn.setPointerCapture(e.pointerId); } catch (er) {} }
+      loop();
+    }
+    function loop() {
+      var p = Math.min(1, (Date.now() - hold.t0) / HOLD_MS);
+      if (fpRing) fpRing.style.strokeDashoffset = (RING_LEN * (1 - p)).toFixed(1);
+      if (p >= 1) { finish(true); return; }
+      hold.raf = requestAnimationFrame(loop);
+    }
+    function finish(complete) {
+      if (!hold.active) return;
+      hold.active = false;
+      if (hold.raf) { cancelAnimationFrame(hold.raf); hold.raf = 0; }
+      if (fpWrap) fpWrap.classList.remove('holding');
+      if (complete) { if (fpRing) fpRing.style.strokeDashoffset = '0'; light(); }
+      else if (fpRing) { fpRing.style.strokeDashoffset = String(RING_LEN); }
+    }
     if (fpBtn) {
-      var tx0 = 0, ty0 = 0, tMoved = false;
-      fpBtn.addEventListener('touchstart', function (e) { var t = e.changedTouches && e.changedTouches[0]; if (t) { tx0 = t.clientX; ty0 = t.clientY; tMoved = false; } }, { passive: true });
-      fpBtn.addEventListener('touchmove', function (e) { var t = e.changedTouches && e.changedTouches[0]; if (t && (Math.abs(t.clientX - tx0) > 12 || Math.abs(t.clientY - ty0) > 12)) tMoved = true; }, { passive: true });
-      fpBtn.addEventListener('touchend', function (e) { if (!tMoved) { if (e.cancelable) e.preventDefault(); light(); } });
-      fpBtn.addEventListener('click', function (e) { if (e.cancelable) e.preventDefault(); light(); });
+      fpBtn.addEventListener('pointerdown', function (e) { if (e.cancelable) e.preventDefault(); holdStart(e); });
+      fpBtn.addEventListener('pointerup', function () { finish(false); });
+      fpBtn.addEventListener('pointercancel', function () { finish(false); });
+      fpBtn.addEventListener('pointerleave', function () { finish(false); });
+      fpBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      fpBtn.addEventListener('dragstart', function (e) { e.preventDefault(); });
     }
   }
 
@@ -19227,7 +19262,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     if (fp) fp.disabled = !!lit;
     var g = $('rpm-gain'); if (g && lit) g.innerHTML = '+' + pts(cur.pts) + ' نقطة — ' + esc(m.ar) + ' (إضاءة ' + an(v.pct) + '٪)';
     var note = $('rpm-lampnote');
-    if (note) note.textContent = lit ? 'المصباح نور بشدة ' + an(v.pct) + '٪ — والنور ده هو نقطك.' : 'دوس على البصمة تنزّل الذكرى في الفتيل ويولّع المصباح.';
+    if (note) note.textContent = lit ? 'المصباح نور بشدة ' + an(v.pct) + '٪ — والنور ده هو نقطك.' : 'دوس على البصمة واستمر ٣ ثواني لحد ما الذكرى تنزل الفتيل — لو رفعت إيدك بدري مفيش حاجة بتنزل.';
     var hint = $('rpm-hint'); if (hint) hint.textContent = lit ? 'مصباحك ولع ✨' : 'الذكرى ظهرت — نزّل المصباح';
   }
   function light() {
