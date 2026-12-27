@@ -18974,8 +18974,9 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
 .rpm-drop{position:absolute;left:50%;top:6%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe8,#ffd166 45%,#f08a1d 100%);box-shadow:0 0 18px 6px rgba(255,209,102,.75);opacity:0;pointer-events:none}
 .rpm-drop.run{animation:rpmDrop .85s cubic-bezier(.5,.05,.6,1) forwards}
 @keyframes rpmDrop{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1;transform:translateY(10px) scale(1)}80%{opacity:1;transform:translateY(150px) scale(.85)}100%{opacity:0;transform:translateY(168px) scale(.4)}}
-.rpm-fp{display:flex;flex-direction:column;align-items:center;gap:4px;margin:2px auto 0;border:0;background:transparent;cursor:pointer;padding:6px 10px;border-radius:16px}
-.rpm-fp svg{width:74px;height:74px;filter:drop-shadow(0 0 10px rgba(233,196,106,.35));animation:rpmPulse2 2.2s ease-in-out infinite}
+.rpm-fp{display:flex;flex-direction:column;align-items:center;gap:4px;margin:2px auto 0;border:0;background:transparent;cursor:pointer;padding:10px 14px;border-radius:20px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.rpm-fp svg,.rpm-fp b,.rpm-fp small{pointer-events:none}
+.rpm-fp svg{width:92px;height:92px;color:#e9c46a;filter:drop-shadow(0 0 12px rgba(233,196,106,.4));animation:rpmPulse2 2.4s ease-in-out infinite}
 .rpm-fp b{font-size:.86rem;font-weight:900;color:#e9c46a}
 .rpm-fp small{font-size:.68rem;color:#a99568}
 .rpm-fp[disabled]{opacity:.35;cursor:default}
@@ -19067,10 +19068,17 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       '<circle cx="100" cy="49" r="4" fill="url(#rpm-brass)"/>' +
       '</svg><div class="rpm-floor" id="rpm-floor"></div><div class="rpm-drop" id="rpm-drop"></div></div>' +
       '<button type="button" class="rpm-fp" id="rpm-fp">' +
-      '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#e9c46a" stroke-width="2.4" stroke-linecap="round">' +
-      '<path d="M32 10c11 0 19 8 19 19v9"/><path d="M32 18c7 0 11 5 11 12v12"/><path d="M32 26c3 0 5 2 5 5v14"/>' +
-      '<path d="M27 30c-1 2-1 4-1 6v13"/><path d="M19 32c0-3 1-6 3-9"/><path d="M14 41c0-4 0-8 2-12"/>' +
-      '<path d="M23 54c1-4 1-8 1-12"/><path d="M45 48c0 3-1 5-2 7"/><path d="M38 55c1-3 1-6 1-9"/></g></svg>' +
+      '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<defs><radialGradient id="rpm-fpglow"><stop offset="0" stop-color="#e9c46a" stop-opacity=".22"/><stop offset=".6" stop-color="#e9c46a" stop-opacity=".07"/><stop offset="1" stop-color="#e9c46a" stop-opacity="0"/></radialGradient></defs>' +
+      '<circle cx="50" cy="52" r="46" fill="url(#rpm-fpglow)"/>' +
+      '<g fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M20 74 C 13 55 23 29 50 27 C 77 29 87 55 80 74"/>' +
+      '<path d="M29 80 C 23 58 32 36 50 34 C 68 36 77 58 71 80"/>' +
+      '<path d="M38 84 C 33 62 39 45 50 43 C 61 45 67 62 62 84"/>' +
+      '<path d="M50 50 C 57 51 60 58 56 64 C 52 70 45 69 43 63 C 41 57 45 52 50 52"/>' +
+      '<path d="M44 67 L44 86"/><path d="M50 69 L50 90"/><path d="M56 67 L56 86"/>' +
+      '<path d="M17 68 C 14 58 17 46 23 38"/><path d="M83 68 C 86 58 83 46 77 38"/>' +
+      '</g></svg>' +
       '<b>اضغط هنا</b><small>حط الذكرى في الفتيل</small></button>' +
       '<div class="rpm-gain" id="rpm-gain"></div>' +
       '<div class="rpm-note" id="rpm-lampnote"></div>' +
@@ -19088,7 +19096,8 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       if (e.target.closest && e.target.closest('[data-rpm-login]')) { try { (window.__rp && window.__rp.login) ? window.__rp.login() : (location.hash = '#login'); } catch (er) {} return; }
       var pv = e.target.closest && e.target.closest('[data-prev]');
       if (pv) { preview(pv.getAttribute('data-prev')); return; }
-      if (e.target && e.target.id === 'rpm-fp') light();
+      var fpEl = e.target && e.target.closest ? e.target.closest('#rpm-fp') : null;
+      if (fpEl) { if (e.cancelable) e.preventDefault(); light(); return; }
     });
     cv = $('rpm-cv');
     cv.addEventListener('pointerdown', startDraw);
@@ -19096,6 +19105,16 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     cv.addEventListener('pointerup', stopDraw);
     cv.addEventListener('pointercancel', stopDraw);
     cv.addEventListener('pointerleave', stopDraw);
+    /* البصمة: لمسة حقيقية على الموبايل. اللمس بيوصل على الـ SVG جوه الزرار، فالاستماع على الزرار نفسه
+       (الأحداث بتطلع له من أي عنصر جواه)، مع حارس حركة عشان السكرول ميشغّلش التوليع بالغلط. */
+    var fpBtn = $('rpm-fp');
+    if (fpBtn) {
+      var tx0 = 0, ty0 = 0, tMoved = false;
+      fpBtn.addEventListener('touchstart', function (e) { var t = e.changedTouches && e.changedTouches[0]; if (t) { tx0 = t.clientX; ty0 = t.clientY; tMoved = false; } }, { passive: true });
+      fpBtn.addEventListener('touchmove', function (e) { var t = e.changedTouches && e.changedTouches[0]; if (t && (Math.abs(t.clientX - tx0) > 12 || Math.abs(t.clientY - ty0) > 12)) tMoved = true; }, { passive: true });
+      fpBtn.addEventListener('touchend', function (e) { if (!tMoved) { if (e.cancelable) e.preventDefault(); light(); } });
+      fpBtn.addEventListener('click', function (e) { if (e.cancelable) e.preventDefault(); light(); });
+    }
   }
 
   /* ---------- الخربشة ---------- */
