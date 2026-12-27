@@ -19322,6 +19322,18 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     if (tick) { clearInterval(tick); tick = null; }
   }
   window.rpmClose = close;
+  /* رابط مباشر للأدمن بس: #mem بيفتح الصفحة (لو الحساب أدمن). أي حد تاني مفيش حاجة بتفتح. */
+  function hashOpen() {
+    try {
+      if (!/[#&]mem\b/.test(String(location.hash || ''))) return;
+      var u = {};
+      try { u = JSON.parse(localStorage.getItem('rp_user') || '{}') || {}; } catch (e) { u = {}; }
+      if (u.role !== 'admin') return;
+      setTimeout(function () { try { window.rpmOpen(); } catch (e) {} }, 1400);
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hashOpen); else hashOpen();
+  window.addEventListener('hashchange', hashOpen);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var pg = $(PAGE); if (pg && pg.classList.contains('open')) close(); } });
 })();
 </script>
