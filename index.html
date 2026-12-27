@@ -19246,9 +19246,8 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     cv.classList.add('gone');
     var box = $('rpm-scratch');
     if (box) box.style.boxShadow = 'inset 0 0 0 1px rgba(233,196,106,.5),0 0 42px -6px ' + (LV[cur && cur.type] || LV.love).c;
-    var m = $('rpm-msg'); if (m) m.textContent = 'ظهرت الذكرى… نزّل تحت واقراها';
+    var m = $('rpm-msg'); if (m) m.textContent = 'انزل واضغط على البصمة علشان تولع المصباح بالذكرى وتاخد نقط';
     showLamp(false);
-    try { setTimeout(function () { var lc = $('rpm-lampcard'); if (lc) lc.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 260); } catch (e) {}
   }
 
   function scratchRequest() {
@@ -19397,7 +19396,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     else if (st.me && st.me.last && !st.me.last.lit) { cur = { id: st.me.last.id, type: st.me.last.type, pts: st.me.last.pts, lit: false }; }
     else if (st.me && st.me.last && st.me.last.lit && !st.me.canScratch) { cur = { id: st.me.last.id, type: st.me.last.type, pts: st.me.last.pts, lit: true }; }
     if (cur && cur.lit) { prepUnder(cur); if (cv) cv.classList.add('gone'); showLamp(true); var m0 = $('rpm-msg'); if (m0) m0.textContent = ''; }
-    else if (cur) { prepUnder(cur); if (cv) cv.classList.add('gone'); showLamp(false); var m1 = $('rpm-msg'); if (m1) m1.textContent = 'الذكرى ظهرت — كمّل تحت'; }
+    else if (cur) { prepUnder(cur); if (cv) cv.classList.add('gone'); showLamp(false); var m1 = $('rpm-msg'); if (m1) m1.textContent = 'انزل واضغط على البصمة علشان تولع المصباح بالذكرى وتاخد نقط'; }
     else {
       var lc = $('rpm-lampcard'); if (lc) lc.style.display = 'none';
       prepUnder(null);
