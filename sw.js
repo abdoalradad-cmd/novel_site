@@ -3,7 +3,7 @@
    - التحديث ينزل في الخلفية ويُستخدم من الفتحة التالية (مفيش شاشة فاضية ولا إعادة تحميل).
    - بدون إنترنت: الموقع بيفتح عادي من آخر نسخة محفوظة.
    ضع هذا الملف بجانب index.html في مستودع الموقع (بنفس الاسم sw.js). */
-const CACHE = 'radpad-shell-v16'; // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
+const CACHE = 'radpad-shell-v17'; // BUILD 2026-12-28-1535 // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
 const CFG_KEY = '__rp_cfg';
 const NET_TIMEOUT = 7000;
 const BRIDGE = 'android-bridge.js';
@@ -220,23 +220,7 @@ async function shellResponse(e, req) {
        مشاركة توصّل الصفحة الجديدة نفسها — والكاش لسه شغال لو النت بطيء أو مقطوع. */
     /* قاعدة المستند: الشبكة الأول بمهلة قصيرة (علشان أي نشر يوصل من أول فتحة)، والكاش احتياطي
        لو الشبكة فشلت أو اتأخرت. كانت الكاش الأول وده كان بيخلي النشر يوصل من تاني فتحة. */
-    if (true) {
-      try {
-        const net = await withTimeout(fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }), DOC_TIMEOUT);
-        if (net && net.ok && isHtml(net)) {
-          const buf = await net.clone().arrayBuffer();
-          if (buf && buf.byteLength >= 500) {
-            const fresh = new Response(buf, { status: 200, statusText: 'OK', headers: net.headers });
-            if (home) { try { await cache.put(home, fresh.clone()); } catch (err) {} }
-            try { await cache.put(req, fresh.clone()); } catch (err) {}
-            let sig = '';
-            try { sig = sigText(new TextDecoder('utf-8').decode(new Uint8Array(buf))); } catch (err) {}
-            try { await cache.put(META_KEY, new Response(JSON.stringify({ etag: '', len: buf.byteLength, sig: sig, ts: Date.now() }), { headers: { 'Content-Type': 'application/json' } })); } catch (err) {}
-            return noStore(fresh, 'text/html; charset=utf-8');
-          }
-        }
-      } catch (err) {}
-    }
+    /* المستند: الكاش أولًا (فتحة فورية) والتحديث في الخلفية — مفيش أي انتظار شبكة قبل الرسم. */
     /* القاعدة: مفيش أي طلب شبكة قبل ما الصفحة تترسم.
        المحفوظ بيتقدّم على طول، والتحقق من نسخة جديدة بيجري في الخلفية
        وبيدخل مع الفتحة الجاية (مفيش شاشة فاضية ولا انتظار). */
