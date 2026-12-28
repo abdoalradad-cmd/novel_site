@@ -3,7 +3,7 @@
    - التحديث ينزل في الخلفية ويُستخدم من الفتحة التالية (مفيش شاشة فاضية ولا إعادة تحميل).
    - بدون إنترنت: الموقع بيفتح عادي من آخر نسخة محفوظة.
    ضع هذا الملف بجانب index.html في مستودع الموقع (بنفس الاسم sw.js). */
-const CACHE = 'radpad-shell-v18'; // BUILD 2026-12-28-1535 // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
+const CACHE = 'radpad-shell-v19'; // BUILD 2026-12-28-1535 // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
 const CFG_KEY = '__rp_cfg';
 const NET_TIMEOUT = 7000;
 const BRIDGE = 'android-bridge.js';
@@ -88,7 +88,7 @@ self.addEventListener('activate', (e) => {
 });
 
 // طلبات لا نخزّنها أبدًا (بيانات حيّة)
-const SKIP = /(\/api\/(me|my|admin|login|register|password|tts)|firebaseio\.com|identitytoolkit|securetoken|firebaseinstallations|google-analytics|googletagmanager|youtube\.com|ytimg\.com|googlevideo\.com)/i;
+const SKIP = /(\/api\/|abdelrahmanalradad\.workers\.dev|firebaseio\.com|identitytoolkit|securetoken|firebaseinstallations|google-analytics|googletagmanager|youtube\.com|ytimg\.com|googlevideo\.com)/i;
 
 function withTimeout(promise, ms) {
   return new Promise((resolve, reject) => {
