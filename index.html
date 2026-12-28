@@ -19851,4 +19851,39 @@ html.dark .rp-sbtn .ic{color:#2a1f04;background:linear-gradient(135deg,#f7e6ac 0
   setInterval(ensure, 1500);
 })();
 </script>
+<style id="rp-sb-css">
+#rp-sb{position:fixed;left:0;top:88px;width:8px;height:40px;background:#04493b;border-radius:999px;z-index:2147483000;opacity:.85;transition:opacity .2s ease,transform .05s linear;pointer-events:none;display:none}
+@media (max-width:820px){
+html{scrollbar-width:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+#rp-sb{display:block}
+}
+</style>
+<script id="rp-sb-js">
+(function(){
+  try{
+    if(!window.matchMedia) return;
+    var mq=window.matchMedia('(max-width:820px)');
+    var el=null,t=null,TOP=88,LEN=40;
+    function ensure(){
+      if(!el){ el=document.createElement('div'); el.id='rp-sb'; (document.body||document.documentElement).appendChild(el); }
+      return el;
+    }
+    function upd(){
+      if(!mq.matches){ if(el) el.style.display='none'; return; }
+      var e=ensure(); e.style.display='block';
+      var se=document.scrollingElement||document.documentElement;
+      var max=Math.max(1,se.scrollHeight-se.clientHeight);
+      var p=Math.min(1,Math.max(0,se.scrollTop/max));
+      var travel=Math.max(0,window.innerHeight-TOP-LEN-8);
+      e.style.transform='translateY('+(p*travel).toFixed(1)+'px)';
+      e.style.opacity='1';
+      if(t) clearTimeout(t);
+      t=setTimeout(function(){ if(el) el.style.opacity='.85'; },900);
+    }
+    function boot(){ ensure(); upd(); window.addEventListener('scroll',upd,{passive:true}); window.addEventListener('resize',upd); if(mq.addEventListener) mq.addEventListener('change',upd); }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+  }catch(e){}
+})();
+</script>
 </body></html>
