@@ -10421,14 +10421,7 @@ document.addEventListener('click', function (e) {
   });
   /* خطافات الإشعار: أي إشعار بفصل جديد يخلي التحديث فوري */
   window.rpNotifyPoke = function () { try { window.rpVerPoke(); } catch (e) {} };
-  try {
-    if ('serviceWorker' in navigator && navigator.serviceWorker.addEventListener) {
-      navigator.serviceWorker.addEventListener('message', function (ev) {
-        var d = ev && ev.data;
-        if (d && (d.type === 'rp-push' || d.type === 'new-chapter' || d.type === 'rp-notify')) { try { window.rpNotifyPoke(); } catch (e) {} }
-      });
-    }
-  } catch (e) {}
+
   try {
     var __rpOpenN = window.rpOpenNotifications;
     if (typeof __rpOpenN === 'function' && !__rpOpenN.__rpPoke) {
@@ -17215,72 +17208,6 @@ window.addEventListener('load', () => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.addEventListener('load', function () { setTimeout(restore, 200); });
 
-  /* السيرفس وركر على الموقع كمان: بيجيب الصفحة من الشبكة دايمًا (مفيش نسخة قديمة تظهر الأول) */
-  try {
-    if ('serviceWorker' in navigator && location.protocol === 'https:') {
-      var rpHidAt = 0;
-      /* بنرد على السيرفس وركر لو سأل: الصفحة دي شغالة فعلاً (مش مستند بايظ) */
-      var rpSwappedBuild = '';
-      try {
-        ['pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll'].forEach(function (t) {
-          window.addEventListener(t, function () { window.__rpTouched = true; }, { passive: true, once: true });
-        });
-      } catch (e) {}
-      /* حاكم إعادة التحميل الذاتية: مرة واحدة بالكتير كل 10 دقايق، وفي أول 10 ثواني بس،
-         وبس لو القارئ لسه ما لمسش حاجة. غير كده بنحدّث الكاش في السكوت والنسخة الجديدة تظهر في الفتحة الجاية.
-         السبب: الفتحة الأولى بعد أي تحديث كانت بتعيد تحميل نفسها أكتر من مرة، وكل مرة تعيد بناء الصفحة كلها. */
-      window.__rpCanSelfReload = function () {
-        try {
-          var born = (window.performance && performance.timeOrigin) ? performance.timeOrigin : 0;
-          if (!born || (Date.now() - born) > 10000) return false;
-          if (window.__rpTouched) return false;
-          var k = 'rp_selfreload_at', last = 0;
-          try { last = parseInt(localStorage.getItem(k) || '0', 10) || 0; } catch (e) { last = 0; }
-          if (last && (Date.now() - last) < 600000) return false;
-          try { localStorage.setItem(k, String(Date.now())); } catch (e) {}
-          return true;
-        } catch (e) { return false; }
-      };
-      navigator.serviceWorker.addEventListener('message', function (ev) {
-        if (ev && ev.data && ev.data.type === 'rp-ping' && ev.ports && ev.ports[0]) { try { ev.ports[0].postMessage({ type: 'rp-pong' }); } catch (e) {} return; }
-        /* نسخة جديدة نزلت في الخلفية: لو الصفحة لسه فريشة بنعيد التحميل على طول،
-           والمستند الجديد بيتقدّم من الكاش فمفيش شاشة فاضية ولا انتظار شبكة.
-           لو القارئ بقاله فترة بيقرأ، بنسيبها للفتحة الجاية. */
-        if (ev && ev.data && ev.data.type === 'rp-shell-updated') {
-          try {
-            var key = String(ev.data.key || ev.data.len || '');
-            if (!key || rpSwappedBuild === key) return;
-            if (sessionStorage.getItem('rp_swapped_' + key)) return;
-            /* لو القارئ بدأ يتفاعل (لمس/سكرول/كتابة) منعطّلش اللي بيعمله */
-            rpSwappedBuild = key;
-            sessionStorage.setItem('rp_swapped_' + key, '1');
-            /* مفيش إعادة تحميل خلاص: إعادة تحميل الصفحة بعد التحديث كانت بتعيد تحليل المستند كله (1.85 ميجا)
-               وترسمه من الأول، وده اللي كان بيبان كأنه تجميد على الموبايل. النسخة الجديدة بقت في الكاش،
-               والصفحة تاخدها في الفتحة اللي بعدها — من غير أي قطع للقارئ. */
-          } catch (e) {}
-        }
-      });
-      /* ---------- رجوع للنسخة القديمة: السيرفس وركر اتشال بالكامل ----------
-   بنلغي أي تسجيل قديم على الجهاز ونمسح كل الكاشات اللي عملها، مرة واحدة، ومبنعملش تسجيل تاني. */
-(function () {
-  try {
-    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-      navigator.serviceWorker.getRegistrations().then(function (rs) {
-        for (var i = 0; i < rs.length; i++) { try { rs[i].unregister(); } catch (e) {} }
-      }).catch(function () {});
-    }
-    if (window.caches && caches.keys) {
-      caches.keys().then(function (ks) {
-        for (var i = 0; i < ks.length; i++) { try { caches.delete(ks[i]); } catch (e) {} }
-      }).catch(function () {});
-    }
-  } catch (e) {}
-})();
-          } catch (e) {}
-        });
-      }).catch(function () {});
-    }
-  } catch (e) {}
 })();
 
   /* ---------- تليين ظل كارت صفحة الرواية على الموبايل: الظل الأبيض كان بيبان كمربع فاضي عند الحواف ---------- */
