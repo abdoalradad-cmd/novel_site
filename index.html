@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="scroll-smooth rp-rows" style="--brand-primary: #065f46; --brand-primary-dark: #022c22; --brand-primary-rgb: 6, 95, 70; --brand-accent: #f59e0b; --ui-font: 'Cairo', sans-serif; --card-radius: 1.5rem; " data-view="home"><head>
+<html lang="ar" dir="rtl" class="scroll-smooth rp-rows" style="--brand-primary: #065f46; --brand-primary-dark: #022c22; --brand-primary-rgb: 6, 95, 70; --brand-accent: #f59e0b; --ui-font: 'Cairo', sans-serif; --card-radius: 1.5rem; " data-view="home"><head><style id="rp-firstpaint">html{background:#0b1220}html::before{content:"";position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:radial-gradient(120% 80% at 50% 0%,#0f3b30 0%,#0b1220 62%);animation:rpFpHide 0s 9s forwards}html::after{content:"RadPad";position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:2147483001;pointer-events:none;color:#e9f5ef;font:800 30px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.5px;animation:rpFpHide 0s 9s forwards}html.rp-fp-off::before,html.rp-fp-off::after{display:none!important}@keyframes rpFpHide{to{opacity:0;visibility:hidden}}</style><script id="rp-firstpaint-off">(function(){var h=document.documentElement;function off(){try{h.classList.add("rp-fp-off")}catch(e){}}try{if(document.readyState==="complete"){setTimeout(off,200)}else{window.addEventListener("load",function(){setTimeout(off,200)})}}catch(e){}var n=0,iv=setInterval(function(){n++;var r=document.getElementById("rp-rows");if((r&&r.children.length>0)||n>80){clearInterval(iv);setTimeout(off,100)}},100);setTimeout(off,8000)})();</script>
 <!-- rp-build: 2026-12-26-0014 -->
 <script id="rp-appmode-early">(function(){try{var w=(/; wv\)/.test(navigator.userAgent))||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());if(!w)return;var h=document.documentElement;h.classList.add("is-native-app");h.style.setProperty("--sat","28px");}catch(e){}})();</script><script id="rp-skel">
 (function () {
@@ -19050,7 +19050,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   function devHello() {
     var h = { 'X-Device': dev() }, t = tok();
     if (t) h.Authorization = 'Bearer ' + t;
-    return fetch(base() + '/api/mem/dev', { method: 'POST', headers: h, cache: 'no-store' })
+    var _c = null, _t = null; try { if (window.AbortController) { _c = new AbortController(); _t = setTimeout(function () { try { _c.abort(); } catch (e) {} }, 8000); } } catch (e) {} return fetch(base() + '/api/mem/dev', { method: 'POST', headers: h, cache: 'no-store', signal: _c ? _c.signal : undefined }).then(function (r) { clearTimeout(_t); return r; }, function (e) { clearTimeout(_t); throw e; })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (d) { setDevSig(d.sig || ''); return d.sig || ''; });
   }
