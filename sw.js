@@ -3,7 +3,7 @@
    - التحديث ينزل في الخلفية ويُستخدم من الفتحة التالية (مفيش شاشة فاضية ولا إعادة تحميل).
    - بدون إنترنت: الموقع بيفتح عادي من آخر نسخة محفوظة.
    ضع هذا الملف بجانب index.html في مستودع الموقع (بنفس الاسم sw.js). */
-const CACHE = 'radpad-shell-v17'; // BUILD 2026-12-28-1535 // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
+const CACHE = 'radpad-shell-v18'; // BUILD 2026-12-28-1535 // INSTANT-SHELL-6 // الكاش بيتحفظ بين النسخ — مبنمسحوش عند التحديث
 const CFG_KEY = '__rp_cfg';
 const NET_TIMEOUT = 7000;
 const BRIDGE = 'android-bridge.js';
@@ -26,7 +26,7 @@ self.addEventListener('install', (e) => {
       try {
         const hit = await cache.match(u, { ignoreSearch: true });
         if (hit) continue;
-        const res = await fetch(u, { cache: 'no-cache' });
+        const res = await fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + '_swi=' + Date.now(), { cache: 'no-cache' });
         if (res && res.ok) {
           await cache.put(u, res.clone());
           /* المستند نفسه بيتخزن مرة واحدة وبنتسخدمه من العنوانين */
@@ -174,7 +174,10 @@ function sigText(t) {
    مابيرجّعش ETag خالص، وكان ده اللي بيخلي كل فتحة تنزّل الصفحة كلها. */
 async function refreshShell(e, req, cache, home) {
   try {
-    const res = await withTimeout(fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }), NET_TIMEOUT);
+    /* جيت هاب بيخزّن المستند على الحافة ١٠ دقايق (max-age=600) — بنكسر الكاش ببارامتر فريد
+       علشان النشر الجديد يبان في التحديث الخلفي فورًا مش بعد ١٠ دقايق */
+    let bust = req.url; try { const uu = new URL(req.url); uu.searchParams.set('_swr', String(Date.now())); bust = uu.toString(); } catch (err) {}
+    const res = await withTimeout(fetch(bust, { cache: 'no-store', credentials: 'same-origin' }), NET_TIMEOUT);
     if (!res || !res.ok || !isHtml(res)) return;
     const buf = await res.clone().arrayBuffer();
     if (!buf || buf.byteLength < 500) return;
