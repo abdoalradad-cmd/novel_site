@@ -231,6 +231,7 @@
 <noscript></noscript>
 <script id="rp-webapp-boot">(function(){try{var off=/[?&]appmode=0\b/.test(location.search);if(off)return;var mq=window.matchMedia?window.matchMedia("(max-width:899px)"):null;function ap(){var on=!mq||mq.matches;document.documentElement.classList.toggle("is-native-app",on);var ra=false;try{ra=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());}catch(e){}document.documentElement.classList.toggle("rp-in-app",ra);}ap();if(mq){if(mq.addEventListener)mq.addEventListener("change",ap);else if(mq.addListener)mq.addListener(ap);}window.__rpWebApp=true;}catch(e){}})();</script>
 <script src="android-bridge.js?v=48" async></script>
+<script id="rp-sw-reg">(function(){try{if(!("serviceWorker" in navigator))return;if(location.protocol!=="https:")return;navigator.serviceWorker.register("sw.js",{scope:"./",updateViaCache:"none"}).catch(function(){});}catch(e){}})();</script>
 <script>/* شبكة أمان لشاشة البداية: لو السبلاش الأصلي أو سبلاش الجسر علّق لأي سبب (نت بطيء/كاش قديم)، بنقفل الأصلي بدري والبصمة بتاعتنا بتغطي، وبنشيل أي سبلاش فاضل بعد 5 ثواني */
 (function(){try{
 function hn(){try{var C=window.Capacitor;if(C&&C.Plugins&&C.Plugins.SplashScreen&&C.Plugins.SplashScreen.hide){C.Plugins.SplashScreen.hide();}}catch(e){}}
@@ -688,7 +689,7 @@ html.rp-boot #view-home{opacity:1!important}
 #author-bio-card{display:none!important}
 html.rp-rows .rp-libsec{display:none!important}
 html.rp-rows #nx-shelves{display:none!important}
-#hero-banner-wrapper{min-height:168px}
+#hero-banner-wrapper{min-height:168px;background:linear-gradient(135deg,#0b3d31 0%,#064e3b 55%,#022c22 100%);border-radius:22px}
 #hero-banner-wrapper > div:not(.rp-hc){display:none!important}
 #rp-rows{display:flex;flex-direction:column;gap:26px}
 .rp-rsec h3{margin:0;font:900 1.12rem Cairo,sans-serif;display:flex;align-items:center;gap:8px;color:#0f172a}
@@ -8038,7 +8039,29 @@ document.addEventListener('click', function (e) {
      إضافات الموقع:
      1) ترتيب الروايات من لوحة التحكم
      2) الاستماع للفصل بصوت عربي (تحكم كامل: تقديم / رجوع / سرعة / صوت)
-     الصق هذا الكود كامل قبل </body> في آخر الملف
+     الصق هذا الكود كامل قبل <script id="rp-cover-kick">
+/* أغلفة الروايات: أي كارت جديد يتعمله flush فورًا بدل ما يفضل مستطيل فاضي لحد ما حد يلمس الصفحة */
+(function () {
+  var t = 0;
+  function kick() {
+    if (t) return;
+    t = setTimeout(function () {
+      t = 0;
+      try { window.__rpCoverFlush && window.__rpCoverFlush(); } catch (e) {}
+    }, 120);
+  }
+  function start() {
+    var h = document.getElementById('rp-rows');
+    if (!h) { setTimeout(start, 200); return; }
+    try { new MutationObserver(kick).observe(h, { childList: true, subtree: true }); } catch (e) {}
+    kick();
+    setTimeout(kick, 1200);
+    setTimeout(kick, 4000);
+  }
+  start();
+})();
+</script>
+</body> في آخر الملف
      ========================================================== -->
 <script id="novel-order-and-audio-addon">
 (function () {
@@ -14958,7 +14981,7 @@ function actBox() {
   ];
   function slideHtml(b, i) {
     return '<div class="rp-hc-s"><img class="rp-hc-img" src="banner/' + b[0] + '.webp" alt="' + esc(b[1]) + '"' +
-      (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async" draggable="false"></div>';
+      (i === 0 ? ' fetchpriority="high"' : ' fetchpriority="low" decoding="async"') + ' decoding="async" draggable="false"></div>';
   }
   function novelSlide() {
     try {
