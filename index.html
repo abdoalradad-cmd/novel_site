@@ -17261,12 +17261,12 @@ window.addEventListener('load', () => {
           } catch (e) {}
         }
       });
-      /* مفيش سيرفس وركر خلاص: بنشيل أي تسجيل قديم على الجهاز ومفيش تسجيل جديد.
-         السبب: التسجيل كان بيعيد تركيب الوركر ويمسح الكاشات مع كل فتحة، وده كان بيعمل تجميد. */
-      if (navigator.serviceWorker.getRegistrations) {
-        navigator.serviceWorker.getRegistrations().then(function (rs) {
-          for (var i = 0; i < rs.length; i++) { try { rs[i].unregister(); } catch (e) {} }
-        }).catch(function () {});
+      /* السيرفس وركر بقى network-first: أونلاين بيجيب النسخة الجديدة دايمًا (مفيش رجوع لنسخة قديمة)،
+         وأوفلاين بيخدم آخر نسخة متخزنة عشان التطبيق يفتح ويقرا الروايات المحمّلة. */
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        try {
+          navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(function () {});
+        } catch (e) {}
       }
           } catch (e) {}
         });
