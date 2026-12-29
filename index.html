@@ -17392,7 +17392,13 @@ window.addEventListener('load', () => {
           try { seen = !!sessionStorage.getItem(key); } catch (e) {}
           if (seen) { running = false; return; }
           try { sessionStorage.setItem(key, '1'); } catch (e) {}
-          running = false; if (window.__rpCanSelfReload()) { try { location.reload(); } catch (e) {} }
+          running = false;
+          /* على جهاز بطيء أو شبكة ضعيفة مابنعملش reload تاني: كان بيخلّي الفتحة تحمّل الملف 1.9 ميجا مرتين */
+          var nv = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+          var cnn = navigator.connection || {};
+          var et = String(cnn.effectiveType || '');
+          var slowOpen = (nv.duration || 0) > 4000 || et === 'slow-2g' || et === '2g' || et === '3g';
+          if (!slowOpen && window.__rpCanSelfReload()) { try { location.reload(); } catch (e) {} }
         }).catch(function () { running = false; });
       }
       /* فحص متكرر محدود بعد الفتح: 3s ثم 10s ثم 30s ثم 60s ثم 120s وبعدها يقف.
