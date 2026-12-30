@@ -464,6 +464,7 @@
 (function () {
   'use strict';
   var FORCED = /[?&]appmode=1\b/.test(location.search);
+  function nativeNow() { var C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform()); }
   var NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || /; wv\)/.test(navigator.userAgent);
   /* نفس طبقة واجهة التطبيق تشتغل على الموقع في المتصفح.
      بنستنى إشارة __rpWebApp (بتتحدد مع أول رسم) بدل ما نخرج فورًا — علشان الشريط السفلي يظهر بدري. */
