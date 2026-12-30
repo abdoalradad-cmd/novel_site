@@ -91,9 +91,11 @@ async function fetchLive(url) {
 }
 
 async function live(localPath) {
+  // الحارس بيرجّع الكوميت بس لو الملف نفسه (المرفوع) ناقص علامات أو فيه خطأ صياغة.
+  // فحص اللايف تحذيري: بطء النشر أو وقوع استضافة مؤقتًا مش سبب نرجّع شغل سليم.
   const local = readFileSync(localPath, 'utf8');
   const okLocal = checkHtml(local, 'الملف المرفوع');
-  // بنستنى النشر: لحد 5 دقايق، محاولة كل 20 ثانية، على الاستضافتين.
+  if (!okLocal) return 1;
   const deadline = Date.now() + 5 * 60 * 1000;
   let last = {};
   while (Date.now() < deadline) {
@@ -102,23 +104,20 @@ async function live(localPath) {
       try {
         const html = await fetchLive(url);
         const ok = checkHtml(html, 'لايف: ' + url);
-        last[url] = ok;
+        last[url] = ok ? 'سليمة' : 'قديمة أو ناقصة';
         if (!ok) allOk = false;
       } catch (e) {
         console.log(`… ${url}: ${e.message} (بنعيد المحاولة)`);
-        last[url] = false;
+        last[url] = 'مش متاحة: ' + e.message;
         allOk = false;
       }
     }
-    if (allOk) {
-      console.log('\n✅ النسخة اللايف سليمة على الاستضافتين.');
-      return okLocal ? 0 : 1;
-    }
+    if (allOk) { console.log('\n✅ النسخة اللايف سليمة على الاستضافتين.'); return 0; }
     await new Promise((r) => setTimeout(r, 20000));
   }
-  console.error('\n❌ النسخة اللايف ناقصة علامات بعد 5 دقايق:');
-  for (const [u, ok] of Object.entries(last)) console.error(`   - ${u}: ${ok ? 'سليمة' : 'ناقصة'}`);
-  return 1;
+  for (const [u, st] of Object.entries(last)) console.log(`::warning::${u}: ${st}`);
+  console.log('⚠️ اللايف لسه مش مطابق بعد 5 دقايق — تحذير بس، مفيش رجوع لأن الملف المرفوع نفسه سليم.');
+  return 0;
 }
 
 const mode = process.argv[2] || 'check';

@@ -1,0 +1,60 @@
+name: Deploy Site to Cloudflare Pages
+
+# بينشر نفس ملفات الموقع على Cloudflare Pages (radpad-novels.pages.dev) جنب GitHub Pages.
+# محتاج Secrets في مستودع الموقع: CLOUDFLARE_API_TOKEN (صلاحية Cloudflare Pages: Edit) و CLOUDFLARE_ACCOUNT_ID.
+# لو مش موجودين بيعدّي من غير ما يفشل، وبيكتب تنبيه.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'android-bridge.js'
+      - 'sw.js'
+      - 'version.json'
+      - 'oauth.html'
+      - 'privacy.html'
+      - '_headers'
+      - 'quran.js'
+      - 'quran.json'
+      - 'adhkar.json'
+      - 'banner/**'
+      - 'sounds/**'
+      - '.github/workflows/deploy-pages.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: فحص قبل النشر
+        run: node .github/workflows/site-guard.mjs check index.html
+      - name: تجهيز الملفات
+        run: |
+          set -e
+          mkdir -p _site
+          rsync -a --exclude='.git' --exclude='.github' --exclude='_site' \
+            --exclude='*new-index.html' --exclude='*new-sw.js' --exclude='*new-bridge.js' \
+            --exclude='2-android-bridge.js' --exclude='5-z-preview-anim.html' --exclude='quran-sources.md' ./ _site/
+          ls _site | head -30
+      - name: نشر على Cloudflare Pages
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::ناقص CLOUDFLARE_API_TOKEN أو CLOUDFLARE_ACCOUNT_ID في Secrets مستودع novel_site — اتخطّى نشر Pages"
+            exit 0
+          fi
+          npx --yes wrangler@4 pages deploy _site --project-name=radpad-novels --branch=main --commit-dirty=true

@@ -8,20 +8,45 @@ on:
       - '*new-bridge.js'
 permissions:
   contents: write
+  actions: write
 jobs:
   swap:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: move build into place
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: pick newest upload and verify before publishing
+        id: pick
         run: |
           set -e
           shopt -s nullglob
-          for f in *new-index.html; do git mv -f "$f" index.html; done
-          for f in *new-sw.js; do git mv -f "$f" sw.js; done
-          for f in *new-bridge.js; do git mv -f "$f" android-bridge.js; done
+          # أحدث ملف مرفوع بس (حسب وقت الكوميت)، والباقي بيتشال من غير ما يتنشر
+          newest() { local best="" bt=0 f t; for f in "$@"; do t=$(git log -1 --format=%ct -- "$f"); if [ "$t" -ge "$bt" ]; then best="$f"; bt=$t; fi; done; echo "$best"; }
+          IDX=$(newest *new-index.html); SW=$(newest *new-sw.js); BR=$(newest *new-bridge.js)
+          if [ -n "$IDX" ]; then
+            echo "فحص $IDX قبل النشر"
+            node .github/workflows/site-guard.mjs check "$IDX"
+          fi
+          if [ -n "$BR" ]; then node --check "$BR"; fi
+          if [ -n "$SW" ]; then node --check "$SW"; fi
+          for f in *new-index.html; do if [ "$f" = "$IDX" ]; then git mv -f "$f" index.html; else git rm -qf "$f"; fi; done
+          for f in *new-sw.js; do if [ "$f" = "$SW" ]; then git mv -f "$f" sw.js; else git rm -qf "$f"; fi; done
+          for f in *new-bridge.js; do if [ "$f" = "$BR" ]; then git mv -f "$f" android-bridge.js; else git rm -qf "$f"; fi; done
           git config user.name radpad-bot
           git config user.email radpad-bot@users.noreply.github.com
           git add -A
-          git commit -m "deploy site files" || true
+          if git diff --cached --quiet; then echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -m "deploy site files"
           git push
+          echo "changed=1" >> "$GITHUB_OUTPUT"
+      - name: trigger guard and Cloudflare Pages deploy (pushes by GITHUB_TOKEN do not trigger other workflows)
+        if: steps.pick.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run guard-site.yml --ref main || echo "تعذر تشغيل الحارس"
+          gh workflow run deploy-pages.yml --ref main || echo "تعذر تشغيل نشر Pages"

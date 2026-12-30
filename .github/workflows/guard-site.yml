@@ -65,10 +65,14 @@ jobs:
         if: steps.live.outputs.live_exit != '0'
         run: |
           set -e
+          # رجوع بس لو الكوميت غيّر index.html فعلًا (مش version.json أو privacy مثلًا)
+          if ! git diff-tree --no-commit-id --name-only -r "${{ github.sha }}" | grep -qx 'index.html'; then
+            echo "الكوميت ما غيّرش index.html — مفيش رجوع"; exit 0
+          fi
           echo "::error::النسخة اللايف ناقصة علامات — بنرجّع الكوميت ${{ github.sha }}"
           git config user.name "radpad-guard"
           git config user.email "radpad-guard@users.noreply.github.com"
-          git revert --no-edit "${{ github.sha }}" || {
+          git revert --no-edit -m 1 "${{ github.sha }}" 2>/dev/null || git revert --no-edit "${{ github.sha }}" || {
             echo "::error::فشل الرجوع التلقائي — محتاج تدخل يدوي فورًا"
             exit 1
           }
