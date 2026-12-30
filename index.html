@@ -11050,7 +11050,7 @@ document.addEventListener('click', function (e) {
   }
   function renderAuth() {
     setTitle('حسابي'); nmCss(); socLoad();
-    var reg = S.mode === 'register', logo = '<div class="nmb"><svg viewBox="0 0 100 100"><use href="#rp-logo-sym"/></svg></div>';
+    var reg = S.mode === 'register', logo = '<div class="nmb"><svg viewBox="0 0 100 100"><use href="#rp-logo-sym" xlink:href="#rp-logo-sym"/></svg></div>';
     if (S.forgot) {
       body().innerHTML = '<div class="nmw"><div class="c c1"></div><div class="c c2"></div><div class="c c3"></div><div class="nmc">' + logo + '<h2>نسيت الباسورد؟</h2>' +
         (S.forgotSent
@@ -11162,7 +11162,7 @@ document.addEventListener('click', function (e) {
     d.id = 'rp-forced-pass'; d.className = 'nmw';
     d.style.cssText = 'position:fixed;inset:0;z-index:99999;overflow:auto;padding:18px;display:flex';
     d.innerHTML = '<div class="nmc" style="margin:auto;max-width:420px;width:100%">' +
-      '<div class="nmb"><svg viewBox="0 0 100 100"><use href="#rp-logo-sym"/></svg></div>' +
+      '<div class="nmb"><svg viewBox="0 0 100 100"><use href="#rp-logo-sym" xlink:href="#rp-logo-sym"/></svg></div>' +
       '<h2>غيّر الباسورد</h2><p class="sub">دخلت بباسورد مؤقت. حط باسورد جديد من اختيارك علشان تكمّل.</p>' +
       nmField('rp-fc-new', 'password', 'lock', 'الباسورد الجديد (8 حروف أو أكتر)', 'dir="ltr" autocomplete="new-password"') +
       nmField('rp-fc-new2', 'password', 'shield-halved', 'تأكيد الباسورد الجديد', 'dir="ltr" autocomplete="new-password"') +
@@ -14978,7 +14978,7 @@ function actBox() {
     { bg: 'linear-gradient(135deg,#0e7490 0%,#0891b2 55%,#67e8f9 130%)', art: 'bell', tag: ['fa-bell', 'التنبيهات'], h: 'أول واحد يعرف بالفصل الجديد', p: 'إشعار فوري لما ينزل فصل جديد، وتقدر تشارك رأيك في التعليقات.', chips: ['إشعارات', 'تعليقات'] },
     { bg: 'linear-gradient(135deg,#14532d 0%,#15803d 52%,#facc15 140%)', art: 'wallet', tag: ['fa-wallet', 'المحفظة'], h: 'اكسب فلوس على محفظتك', p: 'علّق وقيّم الفصول وافتح التطبيق كل يوم، واجمع نقاط بتتحوّل لفلوس تسحبها على محفظتك أو انستا باي.', chips: ['تقييم وتعليق', 'حضور يومي', 'سحب فلوس'], btn: ['ابدأ اجمع نقاطك', 'window.__rpOpenWallet&&window.__rpOpenWallet()'] }
   ];
-  var LOGO = '<span class="rp-hc-logo"><svg viewBox="0 0 100 100"><use href="#rp-logo-sym"></use></svg>RadPad</span>';
+  var LOGO = '<span class="rp-hc-logo"><svg viewBox="0 0 100 100"><use href="#rp-logo-sym" xlink:href="#rp-logo-sym"></use></svg>RadPad</span>';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* الكروت التسعة صور جاهزة (WebP) — مفيش رسومات SVG ولا حركات جواها */
