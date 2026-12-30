@@ -5,6 +5,7 @@
 // مفيش أي مكتبات خارجية.
 
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 
 // ===== العلامات =====
 // كل واحدة مربوطة بمسار أو إصلاح موجود فعلًا في الموقع. لو اختفت، يبقى في حاجة اتشالت بالغلط.
@@ -62,6 +63,17 @@ function checkHtml(html, label) {
   if (html.length < MIN_BYTES) missing.push(`الملف صغير أوي (${html.length} بايت) — غالبًا نسخة ناقصة`);
   const ext = (html.match(/<script[^>]+src="(?!data:)[^"]+"/g) || []).length;
   if (ext > MAX_EXTERNAL_SCRIPTS) missing.push(`سكربتات خارجية أكتر من المسموح (${ext}) — الملف لازم يفضل واحد`);
+  // فحص صياغة كل سكربت داخلي: خطأ واحد بيعطّل السكربت كله (حصل مع سكربت القارئ الأسود)
+  const re = /<script([^>]*)>([\s\S]*?)<\/script>/g; let sm;
+  while ((sm = re.exec(html))) {
+    if (/\ssrc=/.test(sm[1]) && !sm[2].trim()) continue;
+    const ty = (sm[1].match(/type="([^"]*)"/) || [])[1];
+    if (ty && !/javascript/.test(ty)) continue;
+    try { new vm.Script(sm[2]); } catch (e) {
+      const id = (sm[1].match(/id="([^"]*)"/) || [])[1] || '(بدون id)';
+      missing.push(`خطأ صياغة في سكربت ${id}: ${e.message}`);
+    }
+  }
   if (missing.length) {
     console.error(`\n❌ ${label}: ناقص ${missing.length} علامة:\n`);
     for (const m of missing) console.error('   - ' + m);
