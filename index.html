@@ -18838,7 +18838,9 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       if (!n || !n.wheel) return;
       var box = document.getElementById('novel-details-content');
       if (!box || box.querySelector('.rpw-cta')) return;
-      box.insertAdjacentHTML('afterbegin', ctaHtml());
+      var put = function () { var bx = document.getElementById('novel-details-content'); if (bx && !bx.querySelector('.rpw-cta')) bx.insertAdjacentHTML('afterbegin', ctaHtml()); };
+      /* قايمة الروايات ممكن تبقى مخزّنة قديمة، فبنسأل السيرفر لو المسابقة لسه شغالة قبل ما نظهر الزرار */
+      req('/api/wheel/state?_=' + Date.now()).then(function (st) { if (st && st.on === false) { try { var o = document.querySelector('#novel-details-content .rpw-cta'); if (o) o.remove(); } catch (e) {} return; } put(); }).catch(put);
     } catch (e) {}
   }
   var origOpen = window.openNovelDetails;
