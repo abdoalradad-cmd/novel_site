@@ -18706,11 +18706,91 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     if (!silent) msg('بنجهّز المسابقة…', '');
     return req(api('state')).then(function (d) {
       st = d; st.__at = Date.now(); render(); startTick();
+      try { celebrate(); } catch (e) {}
       if (!st.me) msg('لازم تسجل دخول بحسابك علشان تلف البكرة', 'bad');
       else if (st.me.full && !st.me.gateOk) msg('جمعت كل الحروف — كمّل شروط الفوز بالكتاب تحت وتبقى فايز', 'win');
       else if (st.me.blocked) msg(blockText(st.me), st.me.blocked === 'wait' ? '' : 'bad');
       else msg('', '');
     }).catch(function (e) { msg(e.message || 'مش قادر أجيب المسابقة، جرّب تحديث الصفحة', 'bad'); });
+  }
+
+  /* ---------- شاشة الاحتفال: الفايز شاشة باسمه، وباقي المستخدمين شاشة إعلان لما الفايزين يكملوا ---------- */
+  var celShown = false, celTimer = 0, celRaf = 0, celParts = [];
+  function celClose() {
+    celShown = true;
+    if (celTimer) { clearInterval(celTimer); celTimer = 0; }
+    if (celRaf) { cancelAnimationFrame(celRaf); celRaf = 0; }
+    celParts = [];
+    var o = document.getElementById('rpw-cel'); if (o && o.parentNode) o.parentNode.removeChild(o);
+  }
+  function celStyle() {
+    if (document.getElementById('rpw-cel-css')) return;
+    var c = document.createElement('style'); c.id = 'rpw-cel-css';
+    c.textContent = '#rpw-cel{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;background:radial-gradient(circle at 50% 30%,#14634a,#06241b 75%);overflow:auto;animation:rpwCelIn .35s ease}' +
+      '@keyframes rpwCelIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}' +
+      '#rpw-cel canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}' +
+      '#rpw-cel .cb{position:relative;z-index:1;max-width:440px;width:100%;text-align:center;color:#fff;font-family:inherit}' +
+      '#rpw-cel .em{font-size:64px;line-height:1;animation:rpwBounce 1s ease-in-out infinite}' +
+      '@keyframes rpwBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.12)}}' +
+      '#rpw-cel h2{margin:12px 0 6px;font-size:30px;font-weight:900;line-height:1.35;color:#ffd25e;text-shadow:0 2px 14px rgba(0,0,0,.4)}' +
+      '#rpw-cel .nm{font-size:34px;font-weight:900;line-height:1.4;margin:6px 0 10px;word-break:break-word}' +
+      '#rpw-cel .ln{font-size:19px;line-height:1.8;font-weight:700;margin:6px 0}' +
+      '#rpw-cel .bk{color:#ffd25e}' +
+      '#rpw-cel .box{margin:16px 0 4px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,210,94,.7);border-radius:18px;padding:14px 16px;backdrop-filter:blur(4px)}' +
+      '#rpw-cel .box b{display:block;font-size:15px;color:#ffd25e;margin-bottom:4px}' +
+      '#rpw-cel .box span{font-size:21px;font-weight:900;line-height:1.7}' +
+      '#rpw-cel .nx{margin-top:16px;font-size:16px;line-height:1.9;font-weight:700;background:rgba(0,0,0,.22);border-radius:16px;padding:12px 14px}' +
+      '#rpw-cel .ok{margin-top:18px;display:inline-block;min-width:150px;padding:13px 26px;border:0;border-radius:16px;font-size:18px;font-weight:900;background:#ffd25e;color:#06241b;cursor:pointer}';
+    document.head.appendChild(c);
+  }
+  function celBurst(cv) {
+    var W = cv.width, H = cv.height, cols = ['#ffd25e', '#ff5d73', '#4cd6a2', '#6ec1ff', '#ffffff', '#c78bff', '#ff9f43'];
+    for (var k = 0; k < 2; k++) {
+      var x = W * (0.15 + Math.random() * 0.7), y = H * (0.12 + Math.random() * 0.3);
+      for (var i = 0; i < 46; i++) {
+        var a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 6.5;
+        celParts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, g: 0.09 + Math.random() * 0.05, r: 3 + Math.random() * 4, c: cols[(Math.random() * cols.length) | 0], life: 70 + Math.random() * 50, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4 });
+      }
+    }
+  }
+  function celLoop(cv) {
+    var ctx = cv.getContext('2d');
+    (function f() {
+      celRaf = requestAnimationFrame(f);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      for (var i = celParts.length - 1; i >= 0; i--) {
+        var p = celParts[i]; p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= 0.992; p.rot += p.vr; p.life--;
+        if (p.life <= 0 || p.y > cv.height + 20) { celParts.splice(i, 1); continue; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = Math.min(1, p.life / 30); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore();
+      }
+    })();
+  }
+  function celebrate() {
+    if (celShown || PFX !== 'rpw-' || !st || !st.winners) return;
+    var wins = st.winners || [], mine = (st.me && st.me.won) || 0, full = wins.length >= (st.maxWinners || 2);
+    if (!mine && !full) return;
+    celShown = true; celClose(); celShown = true; celStyle();
+    var title = String(st.title || 'لِم حشرتني أعمى'), book = '«لم حشرتني أعمى»';
+    var names = wins.slice().sort(function (a, b) { return a.rank - b.rank; }).map(function (w) { return esc(w.name); });
+    var next = '<div class="nx">🔥 لسه المسابقات ما خلصتش!<br>استنّوا مسابقة <b class="bk">كرييتف أوي</b> يوم <b class="bk">١٠/١</b> على نسختين من الكتاب بردو — والتنافس فيهم أقوى بكتير!</div>';
+    var h;
+    if (mine) {
+      var ord = mine === 1 ? 'أول' : 'تاني';
+      h = '<div class="em">🎉</div><h2>مبروك!</h2><div class="nm">' + esc((st.me && st.me.name) || '') + '</div>' +
+        '<div class="ln">أنت <b class="bk">' + ord + ' واحد</b> تكسب كتاب <b class="bk">' + book + '</b></div>' +
+        '<div class="box"><b>📍 مكان استلام الكتاب</b><span>المعرض — صالة 2<br>جناح D69</span></div>' +
+        (full ? '<div class="nx">🏆 الفايزين بالكتاب: ' + names.join(' و ') + '</div>' + next : '');
+    } else {
+      h = '<div class="em">🏆</div><h2>مبروك لـ</h2><div class="nm" style="font-size:38px">' + names.join('<br>و<br>') + '</div>' +
+        '<div class="ln">كسبوا <b class="bk">نسخة ورقية</b> من كتاب <b class="bk">' + book + '</b></div>' + next;
+    }
+    var o = document.createElement('div'); o.id = 'rpw-cel';
+    o.innerHTML = '<canvas></canvas><div class="cb">' + h + '<button type="button" class="ok">تمام</button></div>';
+    document.body.appendChild(o);
+    var cv = o.querySelector('canvas'); cv.width = window.innerWidth; cv.height = window.innerHeight;
+    o.querySelector('.ok').onclick = celClose;
+    celBurst(cv); celLoop(cv);
+    celTimer = setInterval(function () { celBurst(cv); }, mine ? 1000 : 2200);
   }
   function msg(t, cls) { var m = $('msg'); if (m) { m.textContent = t || ''; m.className = 'rpw-msg ' + (cls || ''); } }
   function animate(letter, done) {
@@ -18735,7 +18815,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     req(api('spin'), { method: 'POST', body: { ticket: st.me.ticket } }).then(function (d) {
       if (b) b.textContent = 'البكرة بتلف…';
       animate(d.result === 'letter' ? d.letter : null, function () {
-        if (d.won) msg('🎉 مبروك! جمعت كل الحروف وكنت رقم ' + d.won + ' في الفايزين', 'win');
+        if (d.won) { celShown = false; msg('🎉 مبروك! جمعت كل الحروف وكنت رقم ' + d.won + ' في الفايزين', 'win'); }
         else if (d.pendingWin) msg('جمعت كل الحروف! باقي شروط الفوز بالكتاب تحت — كمّلها وتبقى فايز', 'win');
         else if (d.result === 'letter') msg('طلعلك حرف «' + d.letter + '» — اتحفظ في مربعه', 'ok');
         else msg('حظ أوفر، اللفة الجاية', 'bad');
@@ -18755,7 +18835,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     if (btn) { btn.disabled = true; btn.textContent = '…'; }
     req(api('gate'), { method: 'POST', body: { k: k } }).then(function (d) {
       st = d; render(); startTick();
-      if (d.won) msg('🎉 مبروك! كسبت الكتاب وكنت رقم ' + d.won + ' في الفايزين', 'win');
+      if (d.won) { celShown = false; msg('🎉 مبروك! كسبت الكتاب وكنت رقم ' + d.won + ' في الفايزين', 'win'); }
       else if (d.me && d.me.full) msg('اتحفظ ✓ — كمّل باقي شروط الفوز وتبقى فايز', 'ok');
       else msg('اتحفظ ✓ — دي شروط الفوز بالكتاب، مش شرط للف', 'ok');
     })
@@ -18767,10 +18847,12 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     var pg = document.getElementById(PAGE); if (!pg) return;
     pg.classList.add('open'); pg.setAttribute('aria-hidden', 'false'); pg.scrollTop = 0;
     document.documentElement.style.overflow = 'hidden';
+    celShown = false;
     if (!st) { st = { letters: [], winners: [], links: {}, me: null }; paintWheel(); }
     load(false);
   };
   function close() {
+    try { celClose(); } catch (e) {}
     var pg = document.getElementById(PAGE); if (pg) { pg.classList.remove('open'); pg.setAttribute('aria-hidden', 'true'); }
     document.documentElement.style.overflow = '';
     if (tick) { clearInterval(tick); tick = null; }
