@@ -18839,24 +18839,38 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     });
   }
   try { setTimeout(function () { rpwCheckOn().catch(function () {}); }, 2500); } catch (e) {} /* تحديث الحالة المخزّنة أول ما التطبيق يفتح */
-  function maybeButton(novelId) {
+  var rpwCur = '', rpwTmr = 0;
+  function rpwNovel(id) { try { if (typeof novels !== 'undefined' && novels && novels.filter) return novels.filter(function (x) { return String(x.id) === String(id); })[0] || null; } catch (e) {} return null; }
+  function rpwEnsure() {
     try {
-      var n = null;
-      try { if (typeof novels !== 'undefined' && novels && novels.filter) n = novels.filter(function (x) { return String(x.id) === String(novelId); })[0] || null; } catch (e) {}
-      if (!n || !n.wheel) return;
-      var box = document.getElementById('novel-details-content');
-      if (!box || box.querySelector('.rpw-cta')) return;
-      var put = function () { var bx = document.getElementById('novel-details-content'); if (bx && !bx.querySelector('.rpw-cta')) bx.insertAdjacentHTML('afterbegin', ctaHtml()); };
+      var n = rpwNovel(rpwCur); if (!n || !n.wheel) return;
+      var bx = document.getElementById('novel-details-content'); if (!bx || bx.querySelector('.rpw-cta') || !bx.firstChild) return;
       var cached = ''; try { cached = localStorage.getItem('rp_wh_on') || ''; } catch (e) {}
-      if (cached !== '0') put(); /* يظهر فورًا بآخر حالة معروفة، وبعدها بنتأكد من السيرفر في الخلفية */
-      rpwCheckOn().then(function (on) { if (on === false) { try { var o = document.querySelector('#novel-details-content .rpw-cta'); if (o) o.remove(); } catch (e) {} } else if (on === true) put(); }).catch(function () {});
+      if (cached !== '0') bx.insertAdjacentHTML('afterbegin', ctaHtml());
     } catch (e) {}
   }
+  function maybeButton(novelId) {
+    try {
+      rpwCur = novelId;
+      rpwEnsure();
+      rpwCheckOn().then(function (on) {
+        if (on === false) { try { var o = document.querySelectorAll('#novel-details-content .rpw-cta'); for (var i = 0; i < o.length; i++) o[i].remove(); } catch (e) {} }
+        else if (on === true) { try { localStorage.setItem('rp_wh_on', '1'); } catch (e) {} rpwEnsure(); }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  /* صفحة الرواية بتتبني أكتر من مرة (كل موديول بيعيد رسمها)، فبنراقبها ونرجّع الزرار فورًا لو اتمسح */
+  try {
+    var rpwMo = new MutationObserver(function () { clearTimeout(rpwTmr); rpwTmr = setTimeout(rpwEnsure, 20); });
+    var rpwHook = function () { var h = document.getElementById('novel-details-content'); if (h && !h.__rpwMo) { h.__rpwMo = 1; rpwMo.observe(h, { childList: true }); } };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rpwHook); else rpwHook();
+  } catch (e) {}
   var origOpen = window.openNovelDetails;
   if (typeof origOpen === 'function') {
     window.openNovelDetails = function (novelId) {
+      rpwCur = novelId;
       var r = origOpen.apply(this, arguments);
-      try { setTimeout(function () { maybeButton(novelId); }, 0); } catch (e) {}
+      try { maybeButton(novelId); } catch (e) {}
       return r;
     };
   }
