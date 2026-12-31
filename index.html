@@ -51,7 +51,7 @@
   var iv = setInterval(function () { paint(); hero(); if (Date.now() - T0 > 20000) { clearInterval(iv); handoff(); } }, 150);
 })();
 </script>
-<script id="rp-fetchcache">(function(){try{var of=window.fetch,c={},TTL=10000;window.fetch=function(i,o){try{var u=typeof i==="string"?i:(i&&i.url)||"",m=(((o&&o.method)||(i&&i.method))||"GET").toUpperCase();if(u.indexOf("/api/")<0)return of.apply(window,arguments);if(m!=="GET"){c={};return of.apply(window,arguments)}var h=c[u];if(h&&Date.now()-h.t<TTL)return h.p.then(function(r){return r.clone()});var p=of.apply(window,arguments);c[u]={t:Date.now(),p:p};p.catch(function(){if(c[u]&&c[u].p===p)delete c[u]});return p.then(function(r){return r.clone()})}catch(e){}return of.apply(window,arguments)}}catch(e){}})();</script><script id="rp-nolink">/* اتشال: كان بيمسح ?novel=&chapter= من العنوان قبل أي كود — بقى rp-url-nav هو المسؤول */</script>
+<script id="rp-fetchcache">(function(){try{var of=window.fetch,c={},TTL=10000;window.fetch=function(i,o){try{var u=typeof i==="string"?i:(i&&i.url)||"",m=(((o&&o.method)||(i&&i.method))||"GET").toUpperCase();if(u.indexOf("/api/")<0)return of.apply(window,arguments);if(m!=="GET"){c={};return of.apply(window,arguments)}var h=c[u];if(h&&Date.now()-h.t<TTL)return h.p.then(function(r){return r.clone()});var p;if(typeof i==="string"&&!(o&&o.signal)&&window.AbortController){var ac=new AbortController(),tm=setTimeout(function(){try{ac.abort()}catch(e){}},15000),o2=Object.assign({},o||{},{signal:ac.signal});p=of.call(window,i,o2);p.then(function(){clearTimeout(tm)},function(){clearTimeout(tm)})}else p=of.apply(window,arguments);c[u]={t:Date.now(),p:p};p.catch(function(){if(c[u]&&c[u].p===p)delete c[u]});return p.then(function(r){return r.clone()})}catch(e){}return of.apply(window,arguments)}}catch(e){}})();</script><script id="rp-nolink">/* اتشال: كان بيمسح ?novel=&chapter= من العنوان قبل أي كود — بقى rp-url-nav هو المسؤول */</script>
     <meta charset="UTF-8">
     <meta id="main-viewport" name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="RadPad — منصة الروايات العربية: اقرأ واستمع وحمّل أحدث الروايات والأعمال الأدبية، واكتب روايتك بنفسك.">
@@ -691,7 +691,7 @@ html.rp-boot #view-home{opacity:1!important}
 #author-bio-card{display:none!important}
 html.rp-rows .rp-libsec{display:none!important}
 html.rp-rows #nx-shelves{display:none!important}
-#hero-banner-wrapper{min-height:168px;background:linear-gradient(135deg,#0b3d31 0%,#064e3b 55%,#022c22 100%);border-radius:22px}
+#hero-banner-wrapper{min-height:0;aspect-ratio:1080/504;overflow:hidden;background:linear-gradient(135deg,#0b3d31 0%,#064e3b 55%,#022c22 100%);border-radius:22px}
 #hero-banner-wrapper > div:not(.rp-hc){display:none!important}
 #rp-rows{display:flex;flex-direction:column;gap:26px}
 .rp-rsec h3{margin:0;font:900 1.12rem Cairo,sans-serif;display:flex;align-items:center;gap:8px;color:#0f172a}
@@ -10236,7 +10236,8 @@ document.addEventListener('click', function (e) {
       if (!cur() && lastFail && (Date.now() - lastFail) < 15000) return Promise.resolve('');
       waiting = new Promise(function (res) {
         if (cur()) return res(cur());
-        fetch(base() + '/api/novels/ver', { cache: 'no-store' })
+        var vac = window.AbortController ? new AbortController() : null, vtm = vac ? setTimeout(function () { try { vac.abort(); } catch (e) {} }, 5000) : 0;
+        fetch(base() + '/api/novels/ver', vac ? { cache: 'no-store', signal: vac.signal } : { cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : null; })
           .catch(function () { return null; })
           .then(function (d) {
