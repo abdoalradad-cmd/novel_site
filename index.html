@@ -11176,7 +11176,7 @@ document.addEventListener('click', function (e) {
       if (a.length < 8) { err.textContent = 'الباسورد الجديد لازم يكون 8 حروف أو أكتر'; return; }
       if (a !== b2) { err.textContent = 'الباسوردين مش متطابقين'; return; }
       btn.disabled = true;
-      api('/api/password', { method: 'PUT', body: { oldPassword: oldPass || '', newPassword: a } }).then(function () {
+      api('/api/password', { method: 'PUT', body: { oldPassword: oldPass || '', newPassword: a } }).then(function (r) { try { if (r && r.token) localStorage.setItem('rp_token', r.token); } catch (e) {}
         d.remove(); document.documentElement.style.overflow = ''; flash('تم تغيير الباسورد');
         try { location.reload(); } catch (e) {}
       }).catch(function (e) { btn.disabled = false; err.textContent = e.message; });
@@ -12792,7 +12792,7 @@ document.addEventListener('click', function (e) {
     else if (a === 'viewprofile') { if (window.rpOpenProfile) window.rpOpenProfile(me().id); }
     else if (a === 'pickav') { var af = $('rp-av-file'); if (af) af.click(); }
     else if (a === 'rename') { var nn = ($('rp-s-name').value || '').trim(); if (nn.length >= 2) api('/api/me', { method: 'PUT', body: { name: nn, bio: ($('rp-s-bio') || {}).value || '', links: { facebook: ($('rp-s-fb') || {}).value || '', wattpad: ($('rp-s-wp') || {}).value || '', youtube: ($('rp-s-yt') || {}).value || '' } } }).then(function (d) { lsSet(USER_KEY, JSON.stringify(d.user)); render(); flash('تم حفظ البروفايل ✅'); }).catch(function (x) { flash(x.message); }); else flash('الاسم قصير'); }
-    else if (a === 'savepass') api('/api/password', { method: 'PUT', body: { oldPassword: $('rp-p-old').value, newPassword: $('rp-p-new').value } }).then(function () { flash('تم تغيير الباسورد ✅'); $('rp-p-old').value = ''; $('rp-p-new').value = ''; $('rp-p-err').textContent = ''; }).catch(function (x) { $('rp-p-err').textContent = x.message; });
+    else if (a === 'savepass') api('/api/password', { method: 'PUT', body: { oldPassword: $('rp-p-old').value, newPassword: $('rp-p-new').value } }).then(function (r) { try { if (r && r.token) localStorage.setItem('rp_token', r.token); } catch (e) {} flash('تم تغيير الباسورد ✅'); $('rp-p-old').value = ''; $('rp-p-new').value = ''; $('rp-p-err').textContent = ''; }).catch(function (x) { $('rp-p-err').textContent = x.message; });
     else if (a === 'new') { S.ed = blankEd(); S.edTab = 'basic'; S.view = 'editor'; S.dirty = false; S.draftBanner = false; try { var dr = JSON.parse(localStorage.getItem(EDK()) || 'null'); if (dr && dr.ed) { S.draft = dr; S.draftBanner = true; } } catch (x) {} render(); top(); }
     else if (a === 'edit') {
       api('/api/my/novels/' + id).then(function (d) { S.ed = fromApi(d.novel); S.edTab = 'basic'; S.view = 'editor'; S.dirty = false; S.draftBanner = false; try { var dr = JSON.parse(localStorage.getItem(EDK()) || 'null'); if (dr && dr.ed && dr.t > (d.novel.updatedAt || 0)) { S.draft = dr; S.draftBanner = true; } } catch (x) {} render(); top(); }).catch(function (x) { flash(x.message); });
