@@ -40,6 +40,25 @@ jobs:
       - name: فحص العلامات
         run: node .github/workflows/site-guard.mjs check index.html
 
+  startup:
+    name: اختبار بداية التشغيل (فريز / أخطاء / ظهور الكروت)
+    needs: markers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: تثبيت المتصفح
+        run: |
+          mkdir -p /tmp/pwt && cd /tmp/pwt && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: تشغيل الاختبار
+        run: |
+          cp .github/workflows/startup-test.mjs /tmp/pwt/startup-test.mjs
+          cp index.html /tmp/pwt/index.html
+          cd /tmp/pwt && node startup-test.mjs
+
   live:
     name: فحص النسخة اللايف بعد النشر
     needs: markers
