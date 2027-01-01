@@ -19193,6 +19193,12 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
 .rpm-score{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(233,196,106,.07);border:1px solid rgba(233,196,106,.18);margin-bottom:8px}
 .rpm-score b{font-size:1.3rem;font-weight:900;color:#ffd166}
 .rpm-score small{display:block;font-size:.68rem;color:#a99568}
+.rpm-how{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid rgba(233,196,106,.14);background:rgba(233,196,106,.05);margin-bottom:8px}
+.rpm-how .ic{font-size:1.5rem;line-height:1;flex:0 0 auto}
+.rpm-how>div{flex:1;min-width:0}
+.rpm-how b{display:block;font-size:.88rem;font-weight:900;color:#f3e9d2}
+.rpm-how small{display:block;font-size:.74rem;color:#b9a878;line-height:1.7;margin-top:2px}
+.rpm-how em{font-style:normal;flex:0 0 auto;min-width:44px;text-align:center;font-size:1rem;font-weight:900;color:#1a1206;background:#ffd166;border-radius:12px;padding:5px 8px}
 .rpm-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .rpm-stat{text-align:center;padding:12px 6px;border-radius:16px;background:rgba(233,196,106,.07);border:1px solid rgba(233,196,106,.18)}
 .rpm-stat b{display:block;font-size:1.35rem;font-weight:900;color:#ffd166;line-height:1.3}
@@ -19341,6 +19347,13 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       '<button type="button" class="rpm-chip" data-prev="love">حب ١٠٠٪</button><button type="button" class="rpm-chip" data-prev="win">نجاح ٧٠٪</button>' +
       '<button type="button" class="rpm-chip" data-prev="fail">فشل ٣٠٪</button><button type="button" class="rpm-chip" data-prev="loss">فقد ١٠٪</button></div></div>' +
       '<div class="rpm-card rpm-login" id="rpm-login" style="display:none"><b>لازم تسجل دخول الأول</b><br><button type="button" data-rpm-login="1">تسجيل الدخول</button></div>' +
+      '<div class="rpm-card"><h3 class="rpm-h"><i class="fa-solid fa-circle-info"></i> إزاي بتتحسب نقطك؟</h3>' +
+      '<div class="rpm-note" style="text-align:right;margin:0 0 10px;font-size:.78rem">كل ما تحرق ذكرى، المصباح بيتولّع بشدة إضاءة معينة على حسب نوع الذكرى، والنقط اللي بتاخدها بتساوي شدة الإضاءة دي.</div>' +
+      '<div class="rpm-how"><span class="ic">❤️</span><div><b>لو حرقت ذكرى حب</b><small>شدة الإضاءة بتاعة الذكرى هتكون ' + an(100) + '٪ وهتاخد نقطة كاملة</small></div><em>' + an(1) + '</em></div>' +
+      '<div class="rpm-how"><span class="ic">🏆</span><div><b>لو حرقت ذكرى نجاح</b><small>شدة الإضاءة بتاعة الذكرى هتكون ' + an(70) + '٪ وهتاخد ' + pts(0.7) + ' نقطة</small></div><em>' + pts(0.7) + '</em></div>' +
+      '<div class="rpm-how"><span class="ic">🥀</span><div><b>لو حرقت ذكرى فشل</b><small>شدة الإضاءة بتاعة الذكرى هتكون ' + an(30) + '٪ وهتاخد ' + pts(0.3) + ' نقطة</small></div><em>' + pts(0.3) + '</em></div>' +
+      '<div class="rpm-how"><span class="ic">🕯️</span><div><b>لو حرقت ذكرى فقد</b><small>شدة الإضاءة بتاعة الذكرى هتكون ' + an(10) + '٪ وهتاخد ' + pts(0.1) + ' نقطة</small></div><em>' + pts(0.1) + '</em></div>' +
+      '</div>' +
       '</div>';
     document.body.appendChild(d);
     d.addEventListener('click', function (e) {
@@ -19516,7 +19529,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     var fp = $('rpm-fp');
     if (fp) fp.disabled = !!lit;
     var g = $('rpm-gain');
-    if (g) { if (lit) g.innerHTML = '+' + pts(cur.pts) + ' نقطة — ' + esc(m.ar) + ' (إضاءة ' + an(v.pct) + '٪)'; else g.innerHTML = ''; }
+    if (g) { if (lit) g.innerHTML = 'كسبت ' + pts(cur.pts) + ' نقطة لأنك ولّعت ' + esc(m.ar) + '، ودي شدة الإضاءة بتاعتها ' + an(v.pct) + '٪'; else g.innerHTML = ''; }
     var note = $('rpm-lampnote');
     if (note) note.textContent = lit ? 'المصباح نور بشدة ' + an(v.pct) + '٪ — والنور ده هو نقطك.' : 'دوس على البصمة واستمر ٣ ثواني لحد ما الذكرى تنزل الفتيل — لو رفعت إيدك بدري مفيش حاجة بتنزل.';
     var hint = $('rpm-hint'); if (hint) hint.textContent = lit ? 'مصباحك ولع ✨' : 'الذكرى ظهرت — نزّل المصباح';
