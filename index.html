@@ -19193,6 +19193,24 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
 .rpm-score{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(233,196,106,.07);border:1px solid rgba(233,196,106,.18);margin-bottom:8px}
 .rpm-score b{font-size:1.3rem;font-weight:900;color:#ffd166}
 .rpm-score small{display:block;font-size:.68rem;color:#a99568}
+.rpm-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rpm-stat{text-align:center;padding:12px 6px;border-radius:16px;background:rgba(233,196,106,.07);border:1px solid rgba(233,196,106,.18)}
+.rpm-stat b{display:block;font-size:1.35rem;font-weight:900;color:#ffd166;line-height:1.3}
+.rpm-stat small{display:block;font-size:.7rem;color:#a99568;margin-top:2px}
+.rpm-pnum{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 10px;font-size:.78rem;color:#cbb27a;font-weight:800}
+.rpm-pnum b{font-size:.95rem;font-weight:900;color:#ffd166}
+.rpm-prow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;border:1px solid rgba(233,196,106,.12);background:rgba(233,196,106,.04);margin-bottom:7px}
+.rpm-prow.win{border-color:rgba(245,158,11,.6);background:rgba(245,158,11,.1)}
+.rpm-prow.me{box-shadow:inset 0 0 0 1.5px rgba(255,209,102,.7)}
+.rpm-prow .rk{min-width:24px;text-align:center;font-weight:900;color:#cbb27a;font-size:.8rem}
+.rpm-prow .pav{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#2a2113}
+.rpm-prow .pav0{display:flex;align-items:center;justify-content:center;font-weight:900;color:#ffd166;background:rgba(233,196,106,.18);font-size:.95rem}
+.rpm-prow .pi{flex:1;min-width:0}
+.rpm-prow .pi b{display:block;font-size:.86rem;font-weight:900;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rpm-prow .pi b em{font-style:normal;font-size:.62rem;background:#ffd166;color:#1a1206;border-radius:999px;padding:1px 7px;margin-right:4px;vertical-align:middle}
+.rpm-prow .pi small{display:block;font-size:.68rem;color:#a99568;margin-top:1px}
+.rpm-prow .pt{font-size:1rem;font-weight:900;color:#ffd166;text-align:center;line-height:1.2;flex:0 0 auto}
+.rpm-prow .pt i{display:block;font-style:normal;font-size:.6rem;color:#a99568;font-weight:700}
 .rpm-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;border:1px solid rgba(233,196,106,.12);background:rgba(233,196,106,.04);margin-bottom:7px}
 .rpm-row .rk{width:24px;text-align:center;font-weight:900;color:#cbb27a;font-size:.8rem}
 .rpm-row .nm{flex:1;min-width:0;font-size:.86rem;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -19317,7 +19335,8 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       '<div class="rpm-note" id="rpm-lampnote"></div>' +
       '</div>' +
       '<div class="rpm-card"><h3 class="rpm-h"><i class="fa-solid fa-star"></i> <span id="rpm-scoreh">نقاطك هذا الأسبوع</span></h3><div id="rpm-score"></div><div class="rpm-note" id="rpm-weeknote"></div></div>' +
-      '<div class="rpm-card"><h3 class="rpm-h"><i class="fa-solid fa-ranking-star"></i> <span id="rpm-boardh">أعلى ٢ في نهاية الأسبوع</span></h3><div id="rpm-board"></div><div id="rpm-winners"></div><div class="rpm-note" id="rpm-boardnote">النقط بتتراكم من السبت لآخر الجمعة، وأعلى ٢ في نهاية الأسبوع هما اللي يكسبوا.</div></div>' +
+      '<div class="rpm-card" id="rpm-wincard" style="display:none"><h3 class="rpm-h"><i class="fa-solid fa-trophy"></i> <span id="rpm-winh">الفايزين</span></h3><div id="rpm-winners"></div></div>' +
+      '<div class="rpm-card"><h3 class="rpm-h"><i class="fa-solid fa-users"></i> <span id="rpm-boardh">المشاركين في المسابقة</span></h3><div id="rpm-board"></div><div class="rpm-note" id="rpm-boardnote"></div></div>' +
       '<div class="rpm-card" id="rpm-admprev" style="display:none"><h3 class="rpm-h"><i class="fa-solid fa-eye"></i> معاينة شدة الإضاءة (للأدمن بس — مش بتتحسب)</h3><div class="rpm-chips">' +
       '<button type="button" class="rpm-chip" data-prev="love">حب ١٠٠٪</button><button type="button" class="rpm-chip" data-prev="win">نجاح ٧٠٪</button>' +
       '<button type="button" class="rpm-chip" data-prev="fail">فشل ٣٠٪</button><button type="button" class="rpm-chip" data-prev="loss">فقد ١٠٪</button></div></div>' +
@@ -19546,10 +19565,11 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     var box = $('rpm-score'); if (!box || !st || !st.me) return;
     var tm = !!(st.timed || (st.week && st.week.timed));
     var sh = $('rpm-scoreh'); if (sh) sh.textContent = tm ? 'نقاطك في المسابقة' : 'نقاطك هذا الأسبوع';
-    var bh = $('rpm-boardh'); if (bh) bh.textContent = tm ? 'أعلى ٢ في المسابقة' : 'أعلى ٢ في نهاية الأسبوع';
     var bn = $('rpm-boardnote'); if (bn) bn.textContent = tm ? 'النقط بتتجمع طول مدة المسابقة، وأعلى ٢ لما تنتهي هما اللي يكسبوا.' : 'النقط بتتراكم من السبت لآخر الجمعة، وأعلى ٢ في نهاية الأسبوع هما اللي يكسبوا.';
-    box.innerHTML = '<div><b>' + pts(st.me.pts) + '</b><small>' + (tm ? 'نقطة في المسابقة' : 'نقطة هذا الأسبوع') + '</small></div>' +
-      '<div style="text-align:left"><b>' + an(st.me.lit) + '</b><small>مصباح ولّع</small></div>';
+    var myRank = 0; (st.board || []).forEach(function (r) { if (r.me) myRank = r.rank; });
+    box.innerHTML = '<div class="rpm-stats"><div class="rpm-stat"><b>' + pts(st.me.pts) + '</b><small>نقطة</small></div>' +
+      '<div class="rpm-stat"><b>' + an(st.me.lit) + '</b><small>مصباح ولّع</small></div>' +
+      '<div class="rpm-stat"><b>' + (myRank ? an(myRank) : '—') + '</b><small>ترتيبك</small></div></div>';
     var wk = $('rpm-weeknote');
     if (wk) {
       var e = new Date(st.week.end), days = Math.max(0, Math.ceil((e - Date.now()) / 86400000));
@@ -19558,16 +19578,22 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       else wk.textContent = 'الأسبوع ده بينتهي بعد ' + an(days) + ' يوم — أعلى ٢ ياخدوا نسخة موقّعة.';
     }
     var bd = $('rpm-board');
+    function avOf(r) { return r.avatar ? '<img class="pav" src="' + esc(r.avatar) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<span class="pav pav0">' + esc(String(r.name || 'ق').trim().charAt(0) || 'ق') + '</span>'; }
     if (bd) {
+      var tot = st.boardTotal || (st.board || []).length;
       bd.innerHTML = (st.board && st.board.length)
-        ? st.board.map(function (r) { return '<div class="rpm-row' + (r.rank <= 2 ? ' win' : '') + '"><span class="rk">' + (r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : an(r.rank)) + '</span><span class="nm">' + esc(r.name) + '</span><span class="pt">' + pts(r.pts) + '</span></div>'; }).join('')
-        : '<div class="rpm-note">لسه محدش ولّع مصباح الأسبوع ده.</div>';
+        ? '<div class="rpm-pnum"><span>إجمالي المشاركين:</span><b>' + an(tot) + '</b></div>' + st.board.map(function (r) {
+          return '<div class="rpm-prow' + (r.rank <= 2 ? ' win' : '') + (r.me ? ' me' : '') + '"><span class="rk">' + (r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : an(r.rank)) + '</span>' + avOf(r) +
+            '<div class="pi"><b>' + esc(r.name) + (r.me ? ' <em>أنت</em>' : '') + '</b>' + (r.n ? '<small>' + an(r.n) + ' مصباح ولّع</small>' : '') + '</div><span class="pt">' + pts(r.pts) + '<i>نقطة</i></span></div>';
+        }).join('') + (tot > st.board.length ? '<div class="rpm-note">ظاهر أعلى ' + an(st.board.length) + ' من ' + an(tot) + ' مشارك.</div>' : '')
+        : '<div class="rpm-note" style="margin:6px 0">لسه محدش ولّع مصباح في المسابقة — كن أول واحد.</div>';
     }
-    var wbox = $('rpm-winners');
+    var wbox = $('rpm-winners'), wc = $('rpm-wincard');
     if (wbox) {
-      wbox.innerHTML = (st.winners && st.winners.length)
-        ? '<div class="rpm-h" style="margin-top:10px">' + (st.timed ? '🏆 الفايزين' : 'فايزين الأسبوع اللي فات') + '</div>' + st.winners.map(function (r) { return '<div class="rpm-row win"><span class="rk">' + (r.rank === 1 ? '🥇' : '🥈') + '</span><span class="nm">' + esc(r.name) + '</span><span class="pt">' + pts(r.pts) + '</span></div>'; }).join('')
-        : '';
+      var hasW = !!(st.winners && st.winners.length);
+      if (wc) wc.style.display = hasW ? '' : 'none';
+      var wh = $('rpm-winh'); if (wh) wh.textContent = st.timed ? 'الفايزين' : 'فايزين الأسبوع اللي فات';
+      wbox.innerHTML = hasW ? st.winners.map(function (r) { return '<div class="rpm-prow win ' + (r.rank === 1 ? 'first' : 'second') + '"><span class="rk">' + (r.rank === 1 ? '🥇' : '🥈') + '</span>' + avOf(r) + '<div class="pi"><b>' + esc(r.name) + '</b><small>المركز ' + (r.rank === 1 ? 'الأول' : 'التاني') + '</small></div><span class="pt">' + pts(r.pts) + '<i>نقطة</i></span></div>'; }).join('') : '';
     }
     var pv = $('rpm-admprev'); if (pv) pv.style.display = st.hidden ? '' : 'none';
   }
