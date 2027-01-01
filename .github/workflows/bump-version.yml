@@ -1,0 +1,39 @@
+name: bump-version
+# بعد كل تعديل على الموقع: نزوّد رقم النسخة (version.json + الرقم اللي جوه index.html) بنفس القيمة،
+# فالتطبيق/المتصفح اللي شايل نسخة قديمة بيلقط الفرق ويحمّل الجديدة علطول من غير ما يستنى كاش GitHub (10 دقايق).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'android-bridge.js'
+permissions:
+  contents: write
+concurrency:
+  group: bump-version
+  cancel-in-progress: false
+jobs:
+  bump:
+    if: "${{ !startsWith(github.event.head_commit.message, 'chore: bump version') }}"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: bump
+        run: |
+          set -e
+          for i in 1 2 3; do
+            git pull --rebase -q origin main
+            V="published_$(date +%s%3N)"
+            printf '{"v":"%s"}' "$V" > version.json
+            if grep -q 'const EXPORT_BUILD_VERSION = "published_[0-9]*";' index.html; then
+              sed -i "s/const EXPORT_BUILD_VERSION = \"published_[0-9]*\";/const EXPORT_BUILD_VERSION = \"$V\";/" index.html
+            fi
+            git config user.name "radpad-bot"; git config user.email "bot@users.noreply.github.com"
+            git add version.json index.html
+            git commit -q -m "chore: bump version $V" || exit 0
+            if git push -q origin HEAD:main; then exit 0; fi
+            git reset -q --hard origin/main; sleep 3
+          done
+          exit 1
