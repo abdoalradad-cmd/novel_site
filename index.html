@@ -10845,6 +10845,8 @@ document.addEventListener('click', function (e) {
   window.rpOpenFeedNovel = function (nid) {
     try { window.rpCloseNotifications && window.rpCloseNotifications(); } catch (e) {}
     if (nid === 'ord' || nid === 'ordadm') { setTimeout(function () { try { window.rpOpenAccount(); setTimeout(function () { try { if (nid === 'ordadm' && window.__rpOpenSales) window.__rpOpenSales(); } catch (e) {} }, 250); } catch (e) {} }, 150); return; }
+    if (nid === 'wheel') { setTimeout(function () { try { window.rpwOpen(); } catch (e) {} }, 150); return; }
+    if (nid === 'mem') { setTimeout(function () { try { window.rpmOpen(); } catch (e) {} }, 150); return; }
     if (/^wheel(win1|win2|final)$/.test(String(nid))) { window.__rpwPend = String(nid); setTimeout(function () { try { window.rpwOpen(); } catch (e) {} }, 150); return; }
     if (nid === 'news') { setTimeout(function () { try { window.rpOpenAccount(); setTimeout(function () { try { window.__rpOpenNews(); } catch (e) {} }, 250); } catch (e) {} }, 150); return; }
     if (nid === 'msgs' || nid === 'pend') { setTimeout(function () { try { window.rpOpenAccount(); setTimeout(function () { try { (nid === 'msgs' ? window.__rpOpenMsgs : window.__rpOpenPending)(); } catch (e) {} }, 250); } catch (e) {} }, 150); return; }
