@@ -18498,6 +18498,88 @@ html.dark .rpw-prow{background:#111c2e;border-color:#1e293b}
 html.dark .rpw-mbox{border-color:#334155;color:#475569}
 html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
 </style>
+<script id="rp-cel-module">
+/* شاشة احتفال مشتركة (مسابقة البكرة ومسابقة الذكريات): زينة بتضرب + اسم الفايز + تفاصيل الاستلام */
+(function () {
+  if (window.__rpCel) return;
+  var timer = 0, raf = 0, parts = [];
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function close() {
+    if (timer) { clearInterval(timer); timer = 0; }
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    parts = [];
+    var o = document.getElementById('rpw-cel'); if (o && o.parentNode) o.parentNode.removeChild(o);
+  }
+  function style() {
+    if (document.getElementById('rpw-cel-css')) return;
+    var c = document.createElement('style'); c.id = 'rpw-cel-css';
+    c.textContent = '#rpw-cel{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;background:radial-gradient(circle at 50% 30%,#14634a,#06241b 75%);overflow:auto;animation:rpwCelIn .35s ease}' +
+      '@keyframes rpwCelIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}' +
+      '#rpw-cel canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}' +
+      '#rpw-cel .cb{position:relative;z-index:1;max-width:440px;width:100%;text-align:center;color:#fff;font-family:inherit}' +
+      '#rpw-cel .em{font-size:64px;line-height:1;animation:rpwBounce 1s ease-in-out infinite}' +
+      '@keyframes rpwBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.12)}}' +
+      '#rpw-cel h2{margin:12px 0 6px;font-size:30px;font-weight:900;line-height:1.35;color:#ffd25e;text-shadow:0 2px 14px rgba(0,0,0,.4)}' +
+      '#rpw-cel .nm{font-size:34px;font-weight:900;line-height:1.4;margin:6px 0 10px;word-break:break-word}' +
+      '#rpw-cel .ln{font-size:19px;line-height:1.8;font-weight:700;margin:6px 0}' +
+      '#rpw-cel .bk{color:#ffd25e}' +
+      '#rpw-cel .box{margin:16px 0 4px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,210,94,.7);border-radius:18px;padding:14px 16px;backdrop-filter:blur(4px)}' +
+      '#rpw-cel .box b{display:block;font-size:15px;color:#ffd25e;margin-bottom:4px}' +
+      '#rpw-cel .box span{font-size:21px;font-weight:900;line-height:1.7}' +
+      '#rpw-cel .nx{margin-top:16px;font-size:16px;line-height:1.9;font-weight:700;background:rgba(0,0,0,.22);border-radius:16px;padding:12px 14px}' +
+      '#rpw-cel .ok{margin-top:18px;display:inline-block;min-width:150px;padding:13px 26px;border:0;border-radius:16px;font-size:18px;font-weight:900;background:#ffd25e;color:#06241b;cursor:pointer}';
+    document.head.appendChild(c);
+  }
+  function burst(cv) {
+    var W = cv.width, H = cv.height, cols = ['#ffd25e', '#ff5d73', '#4cd6a2', '#6ec1ff', '#ffffff', '#c78bff', '#ff9f43'];
+    for (var k = 0; k < 2; k++) {
+      var x = W * (0.15 + Math.random() * 0.7), y = H * (0.12 + Math.random() * 0.3);
+      for (var i = 0; i < 46; i++) {
+        var a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 6.5;
+        parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, g: 0.09 + Math.random() * 0.05, r: 3 + Math.random() * 4, c: cols[(Math.random() * cols.length) | 0], life: 70 + Math.random() * 50, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4 });
+      }
+    }
+  }
+  function loop(cv) {
+    var ctx = cv.getContext('2d');
+    (function f() {
+      raf = requestAnimationFrame(f);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      for (var i = parts.length - 1; i >= 0; i--) {
+        var p = parts[i]; p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= 0.992; p.rot += p.vr; p.life--;
+        if (p.life <= 0 || p.y > cv.height + 20) { parts.splice(i, 1); continue; }
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = Math.min(1, p.life / 30); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore();
+      }
+    })();
+  }
+
+  function show(o) {
+    close(); style();
+    var book = '«' + esc(o.prize || '') + '»', wins = (o.winners || []).slice().sort(function (a, b) { return a.rank - b.rank; });
+    var names = wins.map(function (w) { return esc(w.name); });
+    var next = o.next ? '<div class="nx">🔥 ' + o.next + '</div>' : '';
+    var h;
+    if (o.mine) {
+      h = '<div class="em">🎉</div><h2>مبروك!</h2><div class="nm">' + esc(o.name || '') + '</div>' +
+        '<div class="ln">أنت <b class="bk">' + (o.mine === 1 ? 'أول' : 'تاني') + ' واحد</b> تكسب كتاب <b class="bk">' + book + '</b></div>' +
+        (o.pickup ? '<div class="box"><b>📍 مكان الاستلام</b><span>' + esc(o.pickup).replace(/ — /g, '<br>') + '</span></div>' : '') +
+        (o.full ? '<div class="nx">🏆 الفايزين: ' + names.join(' و ') + '</div>' + next : '');
+    } else {
+      h = '<div class="em">🏆</div><h2>مبروك لـ</h2><div class="nm" style="font-size:38px">' + names.join('<br>و<br>') + '</div>' +
+        '<div class="ln">كسبوا <b class="bk">نسخة ورقية</b> من كتاب <b class="bk">' + book + '</b></div>' + next;
+    }
+    var d = document.createElement('div'); d.id = 'rpw-cel';
+    d.innerHTML = '<canvas></canvas><div class="cb">' + h + '<button type="button" class="ok">تمام</button></div>';
+    document.body.appendChild(d);
+    var cv = d.querySelector('canvas'); cv.width = window.innerWidth; cv.height = window.innerHeight;
+    d.querySelector('.ok').onclick = function (e) { try { e.stopPropagation(); e.preventDefault(); } catch (x) {} close(); };
+    d.onclick = function (e) { try { e.stopPropagation(); } catch (x) {} };
+    burst(cv); loop(cv);
+    timer = setInterval(function () { burst(cv); }, o.mine ? 1000 : 2200);
+  }
+  window.__rpCel = { show: show, close: close };
+})();
+</script>
 <script id="rp-wheel-module">
 /* مسابقة البكرة: زر على صفحة الرواية + صفحة المسابقة. كل النتيجة والقرار على السيرفر، والصفحة مش بتفتح إلا لما حد يدوس الزر. */
 (function () {
@@ -18723,83 +18805,15 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   }
 
   /* ---------- شاشة الاحتفال: الفايز شاشة باسمه، وباقي المستخدمين شاشة إعلان لما الفايزين يكملوا ---------- */
-  var celShown = false, celTimer = 0, celRaf = 0, celParts = [];
-  function celClose() {
-    celShown = true;
-    if (celTimer) { clearInterval(celTimer); celTimer = 0; }
-    if (celRaf) { cancelAnimationFrame(celRaf); celRaf = 0; }
-    celParts = [];
-    var o = document.getElementById('rpw-cel'); if (o && o.parentNode) o.parentNode.removeChild(o);
-  }
-  function celStyle() {
-    if (document.getElementById('rpw-cel-css')) return;
-    var c = document.createElement('style'); c.id = 'rpw-cel-css';
-    c.textContent = '#rpw-cel{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;background:radial-gradient(circle at 50% 30%,#14634a,#06241b 75%);overflow:auto;animation:rpwCelIn .35s ease}' +
-      '@keyframes rpwCelIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}' +
-      '#rpw-cel canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}' +
-      '#rpw-cel .cb{position:relative;z-index:1;max-width:440px;width:100%;text-align:center;color:#fff;font-family:inherit}' +
-      '#rpw-cel .em{font-size:64px;line-height:1;animation:rpwBounce 1s ease-in-out infinite}' +
-      '@keyframes rpwBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.12)}}' +
-      '#rpw-cel h2{margin:12px 0 6px;font-size:30px;font-weight:900;line-height:1.35;color:#ffd25e;text-shadow:0 2px 14px rgba(0,0,0,.4)}' +
-      '#rpw-cel .nm{font-size:34px;font-weight:900;line-height:1.4;margin:6px 0 10px;word-break:break-word}' +
-      '#rpw-cel .ln{font-size:19px;line-height:1.8;font-weight:700;margin:6px 0}' +
-      '#rpw-cel .bk{color:#ffd25e}' +
-      '#rpw-cel .box{margin:16px 0 4px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,210,94,.7);border-radius:18px;padding:14px 16px;backdrop-filter:blur(4px)}' +
-      '#rpw-cel .box b{display:block;font-size:15px;color:#ffd25e;margin-bottom:4px}' +
-      '#rpw-cel .box span{font-size:21px;font-weight:900;line-height:1.7}' +
-      '#rpw-cel .nx{margin-top:16px;font-size:16px;line-height:1.9;font-weight:700;background:rgba(0,0,0,.22);border-radius:16px;padding:12px 14px}' +
-      '#rpw-cel .ok{margin-top:18px;display:inline-block;min-width:150px;padding:13px 26px;border:0;border-radius:16px;font-size:18px;font-weight:900;background:#ffd25e;color:#06241b;cursor:pointer}';
-    document.head.appendChild(c);
-  }
-  function celBurst(cv) {
-    var W = cv.width, H = cv.height, cols = ['#ffd25e', '#ff5d73', '#4cd6a2', '#6ec1ff', '#ffffff', '#c78bff', '#ff9f43'];
-    for (var k = 0; k < 2; k++) {
-      var x = W * (0.15 + Math.random() * 0.7), y = H * (0.12 + Math.random() * 0.3);
-      for (var i = 0; i < 46; i++) {
-        var a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 6.5;
-        celParts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, g: 0.09 + Math.random() * 0.05, r: 3 + Math.random() * 4, c: cols[(Math.random() * cols.length) | 0], life: 70 + Math.random() * 50, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4 });
-      }
-    }
-  }
-  function celLoop(cv) {
-    var ctx = cv.getContext('2d');
-    (function f() {
-      celRaf = requestAnimationFrame(f);
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      for (var i = celParts.length - 1; i >= 0; i--) {
-        var p = celParts[i]; p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= 0.992; p.rot += p.vr; p.life--;
-        if (p.life <= 0 || p.y > cv.height + 20) { celParts.splice(i, 1); continue; }
-        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = Math.min(1, p.life / 30); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore();
-      }
-    })();
-  }
+  var celShown = false;
+  function celClose() { celShown = true; try { window.__rpCel.close(); } catch (e) {} }
   function celebrate() {
     if (celShown || PFX !== 'rpw-' || !st || !st.winners) return;
     var wins = st.winners || [], mine = (st.me && st.me.won) || 0, full = wins.length >= (st.maxWinners || 2);
     if (!mine && !full) return;
-    celShown = true; celClose(); celShown = true; celStyle();
-    var title = String(st.title || 'لِم حشرتني أعمى'), book = '«لم حشرتني أعمى»';
-    var names = wins.slice().sort(function (a, b) { return a.rank - b.rank; }).map(function (w) { return esc(w.name); });
-    var next = '<div class="nx">🔥 لسه المسابقات ما خلصتش!<br>استنّوا مسابقة <b class="bk">كرييتف أوي</b> يوم <b class="bk">١٠/١</b> على نسختين من الكتاب بردو — والتنافس فيهم أقوى بكتير!</div>';
-    var h;
-    if (mine) {
-      var ord = mine === 1 ? 'أول' : 'تاني';
-      h = '<div class="em">🎉</div><h2>مبروك!</h2><div class="nm">' + esc((st.me && st.me.name) || '') + '</div>' +
-        '<div class="ln">أنت <b class="bk">' + ord + ' واحد</b> تكسب كتاب <b class="bk">' + book + '</b></div>' +
-        '<div class="box"><b>📍 مكان استلام الكتاب</b><span>المعرض — صالة 2<br>جناح D69</span></div>' +
-        (full ? '<div class="nx">🏆 الفايزين بالكتاب: ' + names.join(' و ') + '</div>' + next : '');
-    } else {
-      h = '<div class="em">🏆</div><h2>مبروك لـ</h2><div class="nm" style="font-size:38px">' + names.join('<br>و<br>') + '</div>' +
-        '<div class="ln">كسبوا <b class="bk">نسخة ورقية</b> من كتاب <b class="bk">' + book + '</b></div>' + next;
-    }
-    var o = document.createElement('div'); o.id = 'rpw-cel';
-    o.innerHTML = '<canvas></canvas><div class="cb">' + h + '<button type="button" class="ok">تمام</button></div>';
-    document.body.appendChild(o);
-    var cv = o.querySelector('canvas'); cv.width = window.innerWidth; cv.height = window.innerHeight;
-    o.querySelector('.ok').onclick = function (e) { try { e.stopPropagation(); e.preventDefault(); } catch (x) {} celClose(); };
-    o.onclick = function (e) { try { e.stopPropagation(); } catch (x) {} };
-    celBurst(cv); celLoop(cv);
-    celTimer = setInterval(function () { celBurst(cv); }, mine ? 1000 : 2200);
+    celShown = true;
+    window.__rpCel.show({ mine: mine, name: st.me && st.me.name, winners: wins, full: full, prize: 'لم حشرتني أعمى', pickup: 'المعرض — صالة 2 — جناح D69',
+      next: 'لسه المسابقات ما خلصتش!<br>استنّوا مسابقة <b class="bk">كرييتف أوي</b> يوم <b class="bk">١٠/١</b> على نسختين من الكتاب بردو — والتنافس فيهم أقوى بكتير!' });
   }
   function msg(t, cls) { var m = $('msg'); if (m) { m.textContent = t || ''; m.className = 'rpw-msg ' + (cls || ''); } }
   function animate(letter, done) {
@@ -19239,7 +19253,8 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     d.innerHTML =
       '<div class="rpm-top"><button type="button" class="rpm-back" data-rpm-close="1" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button><h2>🕯️ مسابقة الذكريات</h2><span style="width:38px"></span></div>' +
       '<div class="rpm-body">' +
-      '<div class="rpm-card rpm-hero">' +
+      '<div class="rpm-card" id="rpm-phase" style="display:none;text-align:center"></div>' +
+      '<div class="rpm-card rpm-hero" id="rpm-herocard">' +
       '<div class="rpm-hint" id="rpm-hint">خربش الكارت بإصبعك — كل ساعة كارت واحد</div>' +
       '<div class="rpm-scratch" id="rpm-scratch"><div class="rpm-under" id="rpm-under"></div><canvas class="rpm-cv" id="rpm-cv"></canvas></div>' +
       '<div class="rpm-timer" id="rpm-timer"></div><div class="rpm-msg" id="rpm-msg"></div>' +
@@ -19286,8 +19301,8 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       '<div class="rpm-gain" id="rpm-gain"></div>' +
       '<div class="rpm-note" id="rpm-lampnote"></div>' +
       '</div>' +
-      '<div class="rpm-card"><h3 class="rpm-h"><i class="fa-solid fa-star"></i> نقاطك هذا الأسبوع</h3><div id="rpm-score"></div><div class="rpm-note" id="rpm-weeknote"></div></div>' +
-      '<div class="rpm-card"><h3 class="rpm-h"><i class="fa-solid fa-ranking-star"></i> أعلى ٢ في نهاية الأسبوع</h3><div id="rpm-board"></div><div id="rpm-winners"></div><div class="rpm-note">النقط بتتراكم من السبت لآخر الجمعة، وأعلى ٢ في نهاية الأسبوع هما اللي يكسبوا.</div></div>' +
+      '<div class="rpm-card"><h3 class="rpm-h"><i class="fa-solid fa-star"></i> <span id="rpm-scoreh">نقاطك هذا الأسبوع</span></h3><div id="rpm-score"></div><div class="rpm-note" id="rpm-weeknote"></div></div>' +
+      '<div class="rpm-card"><h3 class="rpm-h"><i class="fa-solid fa-ranking-star"></i> <span id="rpm-boardh">أعلى ٢ في نهاية الأسبوع</span></h3><div id="rpm-board"></div><div id="rpm-winners"></div><div class="rpm-note" id="rpm-boardnote">النقط بتتراكم من السبت لآخر الجمعة، وأعلى ٢ في نهاية الأسبوع هما اللي يكسبوا.</div></div>' +
       '<div class="rpm-card" id="rpm-admprev" style="display:none"><h3 class="rpm-h"><i class="fa-solid fa-eye"></i> معاينة شدة الإضاءة (للأدمن بس — مش بتتحسب)</h3><div class="rpm-chips">' +
       '<button type="button" class="rpm-chip" data-prev="love">حب ١٠٠٪</button><button type="button" class="rpm-chip" data-prev="win">نجاح ٧٠٪</button>' +
       '<button type="button" class="rpm-chip" data-prev="fail">فشل ٣٠٪</button><button type="button" class="rpm-chip" data-prev="loss">فقد ١٠٪</button></div></div>' +
@@ -19514,12 +19529,18 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   /* ---------- الرسم ---------- */
   function renderScore() {
     var box = $('rpm-score'); if (!box || !st || !st.me) return;
-    box.innerHTML = '<div><b>' + pts(st.me.pts) + '</b><small>نقطة هذا الأسبوع</small></div>' +
+    var tm = !!(st.timed || (st.week && st.week.timed));
+    var sh = $('rpm-scoreh'); if (sh) sh.textContent = tm ? 'نقاطك في المسابقة' : 'نقاطك هذا الأسبوع';
+    var bh = $('rpm-boardh'); if (bh) bh.textContent = tm ? 'أعلى ٢ في المسابقة' : 'أعلى ٢ في نهاية الأسبوع';
+    var bn = $('rpm-boardnote'); if (bn) bn.textContent = tm ? 'النقط بتتجمع طول مدة المسابقة، وأعلى ٢ لما تنتهي هما اللي يكسبوا.' : 'النقط بتتراكم من السبت لآخر الجمعة، وأعلى ٢ في نهاية الأسبوع هما اللي يكسبوا.';
+    box.innerHTML = '<div><b>' + pts(st.me.pts) + '</b><small>' + (tm ? 'نقطة في المسابقة' : 'نقطة هذا الأسبوع') + '</small></div>' +
       '<div style="text-align:left"><b>' + an(st.me.lit) + '</b><small>مصباح ولّع</small></div>';
     var wk = $('rpm-weeknote');
     if (wk) {
       var e = new Date(st.week.end), days = Math.max(0, Math.ceil((e - Date.now()) / 86400000));
-      wk.textContent = 'الأسبوع ده بينتهي بعد ' + an(days) + ' يوم — أعلى ٢ ياخدوا نسخة موقّعة.';
+      if (st.timed && st.phase === 'ended') wk.textContent = 'المسابقة خلصت.';
+      else if (st.timed) wk.textContent = 'المسابقة بتنتهي ' + whenTxt(st.endAt) + ' — أعلى ٢ هما الفايزين.';
+      else wk.textContent = 'الأسبوع ده بينتهي بعد ' + an(days) + ' يوم — أعلى ٢ ياخدوا نسخة موقّعة.';
     }
     var bd = $('rpm-board');
     if (bd) {
@@ -19530,7 +19551,7 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     var wbox = $('rpm-winners');
     if (wbox) {
       wbox.innerHTML = (st.winners && st.winners.length)
-        ? '<div class="rpm-h" style="margin-top:10px">فايزين الأسبوع اللي فات</div>' + st.winners.map(function (r) { return '<div class="rpm-row win"><span class="rk">' + (r.rank === 1 ? '🥇' : '🥈') + '</span><span class="nm">' + esc(r.name) + '</span><span class="pt">' + pts(r.pts) + '</span></div>'; }).join('')
+        ? '<div class="rpm-h" style="margin-top:10px">' + (st.timed ? '🏆 الفايزين' : 'فايزين الأسبوع اللي فات') + '</div>' + st.winners.map(function (r) { return '<div class="rpm-row win"><span class="rk">' + (r.rank === 1 ? '🥇' : '🥈') + '</span><span class="nm">' + esc(r.name) + '</span><span class="pt">' + pts(r.pts) + '</span></div>'; }).join('')
         : '';
     }
     var pv = $('rpm-admprev'); if (pv) pv.style.display = st.hidden ? '' : 'none';
@@ -19566,6 +19587,37 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       '<div class="s" style="color:#ffd166;font-weight:900">إضاءة ' + an(v.pct) + '٪ — ' + pts(card.pts) + ' نقطة</div>';
   }
 
+  /* التاريخ والساعة بتوقيت القاهرة، بنظام ١٢ ساعة (ص / م) */
+  function whenTxt(ms) {
+    try {
+      var d = new Date(ms), o = { timeZone: 'Africa/Cairo' };
+      var day = d.toLocaleDateString('ar-EG', Object.assign({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, o));
+      var tm = d.toLocaleTimeString('ar-EG', Object.assign({ hour: 'numeric', minute: '2-digit', hour12: true }, o));
+      return day + ' الساعة ' + tm;
+    } catch (e) { return new Date(ms).toLocaleString(); }
+  }
+  var celDone = false, phTimer = 0;
+  function paintPhase() {
+    var box = $('rpm-phase'), hero = $('rpm-herocard'), lc = $('rpm-lampcard'); if (!box) return;
+    var ph = (st && st.phase) || 'live';
+    if (ph === 'live') { box.style.display = 'none'; if (hero) hero.style.display = ''; return; }
+    if (hero) hero.style.display = 'none'; if (lc) lc.style.display = 'none';
+    box.style.display = '';
+    if (ph === 'soon') {
+      box.innerHTML = '<div style="font-size:2.2rem">⏳</div><div style="font-size:1.15rem;font-weight:900;margin:6px 0;color:#ffd166">المسابقة لسه ما بدأتش</div>' +
+        '<div style="font-weight:800;line-height:1.9">بتبدأ <b>' + esc(whenTxt(st.startAt)) + '</b><br>وبتنتهي <b>' + esc(whenTxt(st.endAt)) + '</b></div>';
+    } else {
+      box.innerHTML = '<div style="font-size:2.2rem">🏁</div><div style="font-size:1.15rem;font-weight:900;margin:6px 0;color:#ffd166">المسابقة خلصت</div>' +
+        '<div style="font-weight:800;line-height:1.9">' + (st.finished ? 'اتحدد الفايزين — شوفهم تحت 👇' : 'بنحسب النتيجة ونعلن الفايزين لحظات…') + '</div>';
+    }
+  }
+  function celebrateMem() {
+    if (celDone || !st || !st.timed || !st.finished || !window.__rpCel) return;
+    var wins = st.winners || [], mine = (st.me && st.me.won) || 0;
+    if (!wins.length) return;
+    celDone = true;
+    window.__rpCel.show({ mine: mine, name: st.me && st.me.name, winners: wins, full: wins.length >= (st.maxWinners || 2), prize: st.prize || '', pickup: st.pickup || '', next: esc(st.next || '') });
+  }
   function apply() {
     if (!st) return;
     var login = $('rpm-login'); if (login) login.style.display = tok() ? 'none' : '';
@@ -19581,7 +19633,17 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       if (st.me && st.me.canScratch) { paintCover(); var h = $('rpm-hint'); if (h) h.textContent = 'خربش الكارت بإصبعك — كل ساعة كارت واحد'; }
       else { if (cv) cv.classList.add('gone'); var h2 = $('rpm-hint'); if (h2) h2.textContent = 'الكارت الجاي لسه'; }
     }
+    try { /* لما ميعاد النهاية يعدّي والصفحة مفتوحة: نحدّث لوحدنا ونعلن الفايزين */
+      clearTimeout(phTimer); var nowMs = Date.now(), wait = 0;
+      if (st.timed && st.phase === 'live') wait = st.endAt - nowMs + 22000;
+      else if (st.timed && st.phase === 'ended' && !st.finished) wait = 8000;
+      else if (st.timed && st.phase === 'soon') wait = st.startAt - nowMs + 1500;
+      if (wait > 0 && wait < 2147000000) phTimer = setTimeout(function () { try { load(); } catch (e) {} }, wait);
+    } catch (e) {}
+    paintPhase();
+    if (st.phase && st.phase !== 'live') { var h3 = $('rpm-timer'); if (h3) h3.textContent = ''; stopTick(); }
     renderScore(); countdown();
+    try { celebrateMem(); } catch (e) {}
   }
 
   function load() {
@@ -19592,11 +19654,13 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   }
   window.rpmOpen = function () {
     build();
+    celDone = false;
     var pg = $(PAGE); if (pg) { pg.classList.add('open'); pg.setAttribute('aria-hidden', 'false'); document.documentElement.style.overflow = 'hidden'; }
     if (!tok()) { var l = $('rpm-login'); if (l) l.style.display = ''; return; }
     load();
   };
   function close() {
+    try { window.__rpCel && window.__rpCel.close(); } catch (e) {}
     var pg = $(PAGE); if (pg) { pg.classList.remove('open'); pg.setAttribute('aria-hidden', 'true'); }
     document.documentElement.style.overflow = '';
     if (tick) { clearInterval(tick); tick = null; }
@@ -19681,6 +19745,20 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       '</div>' +
       '<div class="rp-adm-note" style="text-align:right">الحقل بياخد كسور — 0.0001 ساعة = ٠٫٣٦ ثانية (للتجربة).</div>' +
       '<div id="rpm-adm-eff" class="rp-adm-note" style="text-align:right;font-weight:800"></div>' +
+      '<div class="rp-adm-note" style="text-align:right;font-weight:800;margin-top:10px">⏱️ ميعاد المسابقة (بتوقيت القاهرة) — سيب الأربع خانات فاضيين لو عايزها أسبوعية زي الأول</div>' +
+      '<div class="grid grid-cols-1 gap-2.5 mt-1">' +
+      '<div style="border:1.5px solid rgba(120,120,120,.35);border-radius:14px;padding:10px"><b class="text-sm">🟢 بداية المسابقة</b>' +
+      '<label class="text-xs font-bold block mt-2">التاريخ<input id="rpm-adm-sd" type="date" class="rp-adm-in" dir="ltr"></label>' +
+      '<label class="text-xs font-bold block mt-2">الساعة (ص / م)<input id="rpm-adm-st" type="time" class="rp-adm-in" dir="ltr"></label></div>' +
+      '<div style="border:1.5px solid rgba(120,120,120,.35);border-radius:14px;padding:10px"><b class="text-sm">🔴 نهاية المسابقة</b>' +
+      '<label class="text-xs font-bold block mt-2">التاريخ<input id="rpm-adm-ed" type="date" class="rp-adm-in" dir="ltr"></label>' +
+      '<label class="text-xs font-bold block mt-2">الساعة (ص / م)<input id="rpm-adm-et" type="time" class="rp-adm-in" dir="ltr"></label></div>' +
+      '</div>' +
+      '<div id="rpm-adm-when" class="rp-adm-note" style="text-align:right;font-weight:800"></div>' +
+      '<div class="rp-adm-note" style="text-align:right;font-weight:800;margin-top:10px">🎁 رسالة الفايزين (بتظهر لهم في شاشة التهنئة)</div>' +
+      '<label class="text-xs font-bold block mt-1">اسم الكتاب<input id="rpm-adm-prize" type="text" class="rp-adm-in" maxlength="120"></label>' +
+      '<label class="text-xs font-bold block mt-2">مكان الاستلام<input id="rpm-adm-pickup" type="text" class="rp-adm-in" maxlength="160"></label>' +
+      '<label class="text-xs font-bold block mt-2">رسالة تحت الإعلان (اختياري، مثلًا المسابقة الجاية)<input id="rpm-adm-next" type="text" class="rp-adm-in" maxlength="400"></label>' +
       '<div class="flex gap-2 flex-wrap mt-3"><button type="button" class="rp-adm-btn" onclick="rpmAdmSave()">💾 حفظ</button>' +
       '<button type="button" class="rp-adm-btn sec" onclick="rpmAdmTry()">🕯️ جرّب المسابقة</button>' +
       '<button type="button" class="rp-adm-btn sec" onclick="rpmAdmReset(\'mine\')">امسح كروتي أنا</button>' +
@@ -19697,6 +19775,11 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     if ($('rpm-adm-loss')) $('rpm-adm-loss').value = c.wLoss;
     if ($('rpm-adm-hours')) $('rpm-adm-hours').value = c.hours;
     if ($('rpm-adm-iplock')) $('rpm-adm-iplock').checked = c.ipLock !== false;
+    var sl = String(c.startLocal || ''), el = String(c.endLocal || '');
+    if ($('rpm-adm-sd')) $('rpm-adm-sd').value = sl.slice(0, 10); if ($('rpm-adm-st')) $('rpm-adm-st').value = sl.slice(11, 16);
+    if ($('rpm-adm-ed')) $('rpm-adm-ed').value = el.slice(0, 10); if ($('rpm-adm-et')) $('rpm-adm-et').value = el.slice(11, 16);
+    if ($('rpm-adm-prize')) $('rpm-adm-prize').value = c.prize || ''; if ($('rpm-adm-pickup')) $('rpm-adm-pickup').value = c.pickup || ''; if ($('rpm-adm-next')) $('rpm-adm-next').value = c.next || '';
+    paintWhen();
     var o = d.odds || {};
     var eff = $('rpm-adm-eff');
     if (eff) eff.innerHTML = 'النسبة الفعلية: حب <b>' + (o.love || 0) + '٪</b> — نجاح <b>' + (o.win || 0) + '٪</b> — فشل <b>' + (o.fail || 0) + '٪</b> — فقد <b>' + (o.loss || 0) + '٪</b>';
@@ -19706,14 +19789,33 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   window.rpmAdmLoad = function () {
     return req('/api/admin/mem').then(fill).catch(function (e) { var s = $('rpm-adm-status'); if (s) s.textContent = '❌ ' + (e.message || 'مش قادر أجيب الإعدادات'); });
   };
+  function ar12(dv, tv) {
+    if (!dv) return '';
+    try {
+      var p = dv.split('-'), t = (tv || '00:00').split(':'), h = +t[0], m = t[1] || '00', ap = h >= 12 ? 'م' : 'ص', h12 = h % 12 === 0 ? 12 : h % 12;
+      var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12));
+      return d.toLocaleDateString('ar-EG', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' — ' + h12 + ':' + m + ' ' + ap;
+    } catch (e) { return dv + ' ' + (tv || ''); }
+  }
+  function paintWhen() {
+    var w = $('rpm-adm-when'); if (!w) return;
+    var a = ar12($('rpm-adm-sd').value, $('rpm-adm-st').value), b = ar12($('rpm-adm-ed').value, $('rpm-adm-et').value);
+    w.innerHTML = (a || b) ? ('تبدأ: <b>' + (a || '—') + '</b><br>تنتهي: <b>' + (b || '—') + '</b>') : 'مفيش ميعاد — المسابقة بتشتغل أسبوعي (السبت لآخر الجمعة).';
+  }
+  document.addEventListener('input', function (e) { if (e.target && /^rpm-adm-(sd|st|ed|et)$/.test(e.target.id || '')) paintWhen(); });
   window.rpmAdmSave = function () {
     if (!lastConf) { flash('استنى التحميل يخلص لحظة'); return; }
+    var sd = $('rpm-adm-sd').value, st0 = $('rpm-adm-st').value, ed = $('rpm-adm-ed').value, et = $('rpm-adm-et').value;
+    if ((sd && !st0) || (ed && !et)) { flash('اكتب الساعة مع التاريخ (ص / م)'); return; }
+    if ((sd && !ed) || (!sd && ed)) { flash('حدّد بداية ونهاية المسابقة مع بعض'); return; }
     var v = function (i) { var e = $(i); return e ? +e.value : 0; };
     req('/api/admin/mem', { method: 'POST', body: {
       on: !!($('rpm-adm-on') && $('rpm-adm-on').checked),
       ipLock: !!($('rpm-adm-iplock') && $('rpm-adm-iplock').checked),
       hours: (function () { var h = v('rpm-adm-hours'); return h > 0 ? h : 1; })(),
-      wLove: v('rpm-adm-love'), wWin: v('rpm-adm-win'), wFail: v('rpm-adm-fail'), wLoss: v('rpm-adm-loss')
+      wLove: v('rpm-adm-love'), wWin: v('rpm-adm-win'), wFail: v('rpm-adm-fail'), wLoss: v('rpm-adm-loss'),
+      startLocal: sd ? sd + 'T' + st0 : '', endLocal: ed ? ed + 'T' + et : '',
+      prize: $('rpm-adm-prize').value, pickup: $('rpm-adm-pickup').value, next: $('rpm-adm-next').value
     } }).then(function () { flash('اتحفظ ✅'); window.rpmAdmLoad(); }).catch(function (e) { flash(e.message || 'مش قادر أحفظ'); });
   };
   window.rpmAdmReset = function (what) {
