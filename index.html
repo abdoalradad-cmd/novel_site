@@ -9309,7 +9309,7 @@ document.addEventListener('click', function (e) {
     var b = String(cfg().apiUrl || '').replace(/\/+$/, ''); if (!b) return;
     fetch(b + '/api/bcast').then(function (r) { return r.json(); }).then(function (d) {
       var __prevBc = (window.__rpBc || []).map(function (x) { return x.id; });
-      window.__rpBc = (d.items || []).map(function (e) { return { id: e.id, ts: e.ts, title: e.title, text: e.text + (e.url && String(e.text).indexOf(e.url) < 0 ? '\n' + e.url : '') }; });
+      window.__rpBc = (d.items || []).map(function (e) { return { id: e.id, ts: e.ts, title: e.title, text: e.text + (e.url && !/^wheel(win1|win2|final)$/.test(e.url) && String(e.text).indexOf(e.url) < 0 ? '\n' + e.url : ''), nid: /^wheel(win1|win2|final)$/.test(e.url || '') ? e.url : undefined }; });
       try {
         var __freshBc = __prevBc.length && window.__rpBc.some(function (x) { return __prevBc.indexOf(x.id) < 0; });
         if (__freshBc && window.rpNotifyPoke) window.rpNotifyPoke();
@@ -10845,6 +10845,7 @@ document.addEventListener('click', function (e) {
   window.rpOpenFeedNovel = function (nid) {
     try { window.rpCloseNotifications && window.rpCloseNotifications(); } catch (e) {}
     if (nid === 'ord' || nid === 'ordadm') { setTimeout(function () { try { window.rpOpenAccount(); setTimeout(function () { try { if (nid === 'ordadm' && window.__rpOpenSales) window.__rpOpenSales(); } catch (e) {} }, 250); } catch (e) {} }, 150); return; }
+    if (/^wheel(win1|win2|final)$/.test(String(nid))) { window.__rpwPend = String(nid); setTimeout(function () { try { window.rpwOpen(); } catch (e) {} }, 150); return; }
     if (nid === 'news') { setTimeout(function () { try { window.rpOpenAccount(); setTimeout(function () { try { window.__rpOpenNews(); } catch (e) {} }, 250); } catch (e) {} }, 150); return; }
     if (nid === 'msgs' || nid === 'pend') { setTimeout(function () { try { window.rpOpenAccount(); setTimeout(function () { try { (nid === 'msgs' ? window.__rpOpenMsgs : window.__rpOpenPending)(); } catch (e) {} }, 250); } catch (e) {} }, 150); return; }
     if (nid === 'pay') { setTimeout(function () { try { window.rpOpenAccount(); setTimeout(function () { try { if (window.__rpOpenPremium) window.__rpOpenPremium(); } catch (e) {} }, 250); } catch (e) {} }, 150); return; }
@@ -18559,7 +18560,10 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     var names = wins.map(function (w) { return esc(w.name); });
     var next = o.next ? '<div class="nx">🔥 ' + o.next + '</div>' : '';
     var h;
-    if (o.mine) {
+    if (o.only) {
+      h = '<div class="em">🎉</div><h2>ألف مبروك!</h2><div class="nm" style="font-size:38px">' + esc(o.only.name) + '</div>' +
+        '<div class="ln">طلع <b class="bk">مركز ' + (o.only.rank === 1 ? 'أول' : 'تاني') + '</b> في مسابقة تجميع الحروف<br>وكسب <b class="bk">نسخة ورقية</b> من رواية <b class="bk">' + book + '</b> 🏆</div>';
+    } else if (o.mine) {
       h = '<div class="em">🎉</div><h2>مبروك!</h2><div class="nm">' + esc(o.name || '') + '</div>' +
         '<div class="ln">أنت <b class="bk">' + (o.mine === 1 ? 'أول' : 'تاني') + ' واحد</b> تكسب كتاب <b class="bk">' + book + '</b></div>' +
         (o.pickup ? '<div class="box"><b>📍 مكان الاستلام</b><span>' + esc(o.pickup).replace(/ — /g, '<br>') + '</span></div>' : '') +
@@ -18575,7 +18579,10 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
     d.querySelector('.ok').onclick = function (e) { try { e.stopPropagation(); e.preventDefault(); } catch (x) {} close(); };
     d.onclick = function (e) { try { e.stopPropagation(); } catch (x) {} };
     burst(cv); loop(cv);
-    timer = setInterval(function () { burst(cv); }, o.mine ? 1000 : 2200);
+    var gap = (o.mine || o.only) ? 1000 : 2200, t0 = Date.now(), my = timer = setInterval(function () {
+      burst(cv);
+      if (o.only && Date.now() - t0 >= 30000) { clearInterval(my); if (timer === my) timer = 0; }
+    }, gap);
   }
   window.__rpCel = { show: show, close: close };
 })();
@@ -18810,6 +18817,12 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   function celebrate() {
     if (celShown || PFX !== 'rpw-' || !st || !st.winners) return;
     var wins = st.winners || [], mine = (st.me && st.me.won) || 0, full = wins.length >= (st.maxWinners || 2);
+    var pend = window.__rpwPend; window.__rpwPend = '';
+    var pr = pend === 'wheelwin1' ? 1 : pend === 'wheelwin2' ? 2 : 0;
+    if (pr && !mine) {
+      var pw = null; wins.forEach(function (w) { if (w.rank === pr) pw = w; });
+      if (pw) { celShown = true; window.__rpCel.show({ only: pw, prize: 'لم حشرتني أعمى' }); return; }
+    }
     if (!mine && !full) return;
     celShown = true;
     window.__rpCel.show({ mine: mine, name: st.me && st.me.name, winners: wins, full: full, prize: 'لم حشرتني أعمى', pickup: 'المعرض — صالة 2 — جناح D69',
