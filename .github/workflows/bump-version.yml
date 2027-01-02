@@ -1,5 +1,5 @@
 name: bump-version
-# بعد كل تعديل على الموقع: نزوّد رقم النسخة (version.json + الرقم اللي جوه index.html) بنفس القيمة،
+# بعد كل تعديل على الموقع: نزوّد رقم النسخة (version.json + RP_SITE_BUILD جوه index.html — مش EXPORT_BUILD_VERSION عشان تغييره بيمسح داتا القارئ) بنفس القيمة،
 # فالتطبيق/المتصفح اللي شايل نسخة قديمة بيلقط الفرق ويحمّل الجديدة علطول من غير ما يستنى كاش GitHub (10 دقايق).
 on:
   push:
@@ -27,8 +27,8 @@ jobs:
             git pull --rebase -q origin main
             V="published_$(date +%s%3N)"
             printf '{"v":"%s"}' "$V" > version.json
-            if grep -q 'const EXPORT_BUILD_VERSION = "published_[0-9]*";' index.html; then
-              sed -i "s/const EXPORT_BUILD_VERSION = \"published_[0-9]*\";/const EXPORT_BUILD_VERSION = \"$V\";/" index.html
+            if grep -q 'const RP_SITE_BUILD = "published_[0-9]*";' index.html; then
+              sed -i "s/const RP_SITE_BUILD = \"published_[0-9]*\";/const RP_SITE_BUILD = \"$V\";/" index.html
             fi
             git config user.name "radpad-bot"; git config user.email "bot@users.noreply.github.com"
             git add version.json index.html
