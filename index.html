@@ -15699,11 +15699,18 @@ window.addEventListener('load', () => {
                 .then(r => r.ok ? r.json() : null)
                 .then(j => {
                     if (!j || !j.v || num(j.v) <= num(typeof RP_SITE_BUILD !== 'undefined' ? RP_SITE_BUILD : (typeof EXPORT_BUILD_VERSION !== 'undefined' ? EXPORT_BUILD_VERSION : ''))) return;
-                    const guard = 'alradad_reload_' + j.v;
-                    if (sessionStorage.getItem(guard)) return;
-                    sessionStorage.setItem(guard, '1');
-                    const u = new URL(location.href); u.searchParams.set('v', j.v);
-                    location.replace(u.toString());
+                    /* تحديث هادي في الخلفية: بننزّل النسخة الجديدة ونحدّث الكاش من غير ما نقفل الصفحة ولا نعيد تحميلها
+                       (إعادة التحميل كانت بتبيّض الشاشة وتفريز التطبيق لحد ما الصفحة الكبيرة تنزل على نت بطيء).
+                       النسخة الجديدة بتظهر أول ما التطبيق يتفتح المرة الجاية. */
+                    const guard = 'alradad_bgup_' + j.v;
+                    try { if (localStorage.getItem(guard)) return; } catch (e) {}
+                    const cn = navigator.connection || {};
+                    if (cn.saveData) return;
+                    setTimeout(() => {
+                        fetch(location.href.split('#')[0], { cache: 'reload' })
+                            .then(r => { if (r && r.ok) return r.arrayBuffer().then(() => { try { localStorage.setItem(guard, '1'); } catch (e) {} }); })
+                            .catch(() => {});
+                    }, 6000);
                 }).catch(() => {});
         } catch (e) {}
     })();
