@@ -18478,6 +18478,7 @@ html.dark .rpw-gate{background:#111c2e;border-color:#1e293b}
 .rpw-login button{margin-top:12px;border:0;border-radius:14px;padding:12px 22px;background:#065f46;color:#fff;font-weight:900;font-size:.95rem;cursor:pointer}
 .rpw-note{font-size:.72rem;color:#64748b;text-align:center;margin-top:10px;line-height:1.7}
 .rpw-cta{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;margin:0 0 18px;padding:14px 16px;border-radius:20px;border:1.5px solid rgba(245,158,11,.6);background:linear-gradient(135deg,#065f46,#0b3d2e);color:#fff;box-shadow:0 10px 26px -14px rgba(6,95,70,.9);animation:rpwPulse 2.6s ease-in-out infinite;cursor:pointer;text-align:right}
+.rpw-cta.mem{background:linear-gradient(135deg,#1a1206,#3b2a0c);color:#ffe9b0;border-color:rgba(233,196,106,.65);box-shadow:0 10px 26px -14px rgba(233,196,106,.6)}
 .rpw-cta:after{content:"";position:absolute;top:-20%;bottom:-20%;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:rpwShine 3.4s ease-in-out infinite}
 .rpw-cta .ic{width:44px;height:44px;border-radius:14px;background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.5);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex:0 0 auto}
 .rpw-cta .tx{flex:1;min-width:0}
@@ -18951,6 +18952,16 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
   function ctaHtml() {
     return '<button type="button" class="rpw-cta" onclick="rpwOpen()"><span class="ic">🎡</span><span class="tx"><b>مسابقة الرواية</b><small>اجمع حروف اسم الرواية من البكرة — واللي يكمّلها يكسب</small></span><span class="go">يلا →</span></button>';
   }
+  function memCtaHtml() {
+    return '<button type="button" class="rpw-cta mem" onclick="rpmOpen()"><span class="ic">🕯️</span><span class="tx"><b>مسابقة الذكريات</b><small>اخربش كارت، ولّع مصباح الذكرى، واجمع نقط — وأعلى ٢ يكسبوا</small></span><span class="go">يلا →</span></button>';
+  }
+  function memCheckOn() {
+    return req('/api/mem/on?_=' + Date.now()).then(function (d) {
+      var on = !!(d && d.on);
+      try { localStorage.setItem('rp_mem_on', on ? '1' : '0'); } catch (e) {}
+      return on;
+    });
+  }
   function rpwCheckOn() {
     return req('/api/wheel/state?_=' + Date.now()).then(function (st) {
       var on = st && st.on === false ? false : (st && st.on ? true : null);
@@ -18958,15 +18969,20 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       return on;
     });
   }
-  try { setTimeout(function () { rpwCheckOn().catch(function () {}); }, 2500); } catch (e) {} /* تحديث الحالة المخزّنة أول ما التطبيق يفتح */
+  try { setTimeout(function () { rpwCheckOn().catch(function () {}); memCheckOn().catch(function () {}); }, 2500); } catch (e) {} /* تحديث الحالة المخزّنة أول ما التطبيق يفتح */
   var rpwCur = '', rpwTmr = 0;
   function rpwNovel(id) { try { if (typeof novels !== 'undefined' && novels && novels.filter) return novels.filter(function (x) { return String(x.id) === String(id); })[0] || null; } catch (e) {} return null; }
   function rpwEnsure() {
     try {
-      var n = rpwNovel(rpwCur); if (!n || !n.wheel) return;
+      var n = rpwNovel(rpwCur); if (!n) return;
+      var isBook = !!n.wheel || /حشرتني/.test(String(n.title || n.name || ''));
+      if (!isBook) return;
+      try { if (n.wheel) localStorage.setItem('rp_wh_nid', String(n.id)); } catch (e) {}
       var bx = document.getElementById('novel-details-content'); if (!bx || bx.querySelector('.rpw-cta') || !bx.firstChild) return;
-      var cached = ''; try { cached = localStorage.getItem('rp_wh_on') || ''; } catch (e) {}
-      if (cached !== '0') bx.insertAdjacentHTML('afterbegin', ctaHtml());
+      var cached = '', mcached = ''; try { cached = localStorage.getItem('rp_wh_on') || ''; mcached = localStorage.getItem('rp_mem_on') || ''; } catch (e) {}
+      /* البكرة ليها الأولوية لو شغالة؛ لو مخفية ومسابقة الذكريات شغالة يظهر زرارها في نفس المكان */
+      if (n.wheel && cached !== '0') bx.insertAdjacentHTML('afterbegin', ctaHtml());
+      else if (mcached === '1') bx.insertAdjacentHTML('afterbegin', memCtaHtml());
     } catch (e) {}
   }
   function maybeButton(novelId) {
@@ -18974,8 +18990,12 @@ html.dark .rpw-mbox.on{border-color:#10b981;background:#064e3b;color:#a7f3d0}
       rpwCur = novelId;
       rpwEnsure();
       rpwCheckOn().then(function (on) {
-        if (on === false) { try { var o = document.querySelectorAll('#novel-details-content .rpw-cta'); for (var i = 0; i < o.length; i++) o[i].remove(); } catch (e) {} }
-        else if (on === true) { try { localStorage.setItem('rp_wh_on', '1'); } catch (e) {} rpwEnsure(); }
+        if (on === false) { try { var o = document.querySelectorAll('#novel-details-content .rpw-cta:not(.mem)'); for (var i = 0; i < o.length; i++) o[i].remove(); } catch (e) {} rpwEnsure(); }
+        else if (on === true) { try { localStorage.setItem('rp_wh_on', '1'); var m0 = document.querySelectorAll('#novel-details-content .rpw-cta.mem'); for (var j = 0; j < m0.length; j++) m0[j].remove(); } catch (e) {} rpwEnsure(); }
+      }).catch(function () {});
+      memCheckOn().then(function (mon) {
+        if (!mon) { try { var q = document.querySelectorAll('#novel-details-content .rpw-cta.mem'); for (var k = 0; k < q.length; k++) q[k].remove(); } catch (e) {} }
+        else rpwEnsure();
       }).catch(function () {});
     } catch (e) {}
   }
